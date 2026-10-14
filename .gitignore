@@ -1,0 +1,11 @@
+# Lake stores all build output and fetched dependencies here, including
+# mathlib itself (several GB).  Everything under it is reconstructible from
+# lake-manifest.json and lean-toolchain via `bash scripts/setup.sh`.
+/.lake/
+/docbuild/.lake/
+
+# Created by `lake exe cache get` when no home directory is available
+/.cache/
+
+# macOS
+.DS_Store

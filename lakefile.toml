@@ -1,0 +1,29 @@
+name = "ipm"
+version = "0.1.0"
+defaultTargets = ["Formal"]
+
+[leanOptions]
+pp.unicode.fun = true
+relaxedAutoImplicit = false
+
+# Mathlib at the same pin as the Palomar starter template (PalomarRegistry/PalomarTemplate),
+# which follows the registry's current requirements: Lean v4.35.0-rc2 or later, the first
+# toolchain that ships `lake comparator`.  The exact commit is recorded in
+# lake-manifest.json.  Lake fetches it into .lake/packages/ (gitignored, and marked so that
+# Dropbox does not sync it); `lake exe cache get` then downloads its prebuilt .olean files
+# rather than compiling them.
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.35.0-rc2"
+
+[[lean_lib]]
+name = "Formal"
+
+# Palomar layout: `Challenge` states the main theorems with `sorry` bodies and imports only
+# Mathlib.  It is generated from the development by `scripts/make-challenge.py` and is not a
+# default target; build it with `lake build Challenge`.  `Solution` (proofs, importing the
+# development) and `comparator.json` (the names for `lake comparator`) come with the first
+# proved theorem.
+[[lean_lib]]
+name = "Challenge"

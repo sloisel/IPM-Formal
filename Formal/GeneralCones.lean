@@ -1,6 +1,6 @@
 module
 
-public import Formal.Defs.GeneralCones
+public import Formal.LimitStab
 
 /-!
 # The limit of the stability constant for general cones (Section 5)
@@ -30,16 +30,21 @@ theorem solution_and_path (P : ConicProgram X) (hP : P.Standing) (D : P.Nondeg)
       Tendsto (fun μ => P.centralDual μ (xc μ)) (𝓝[>] 0) (𝓝 D.ls) ∧
       ∀ k ∈ D.act,
         Tendsto (fun μ => μ * P.θ k * D.ν k / D.ρ k (P.u (xc μ) k)) (𝓝[>] 0) (𝓝 (D.τ k)) := by
-  sorry
+  have hpu : ∀ x, P.IsSolution x → x = D.xs := fun x hx => hD.primal_unique hP hx
+  have hdu : ∀ l, P.IsDualSolution l → l = D.ls := fun l hl => hD.dual_unique hP hl
+  have hx := central_tendsto_primal hP hD.1 hpu xc hxc
+  have hl := central_tendsto_dual hP hD.1 hD.2.1 hdu xc hxc
+  exact ⟨hpu, hdu, hx, hl, fun k hk => tau_tendsto hP hD xc hxc hx hl hk⟩
 
 /-- **Theorem 5.3: the limit.**  Under the nondegeneracy assumption, the stability constant
 `Λ_∞(u(μ))` of the central path converges as `μ → 0` to the limit `Λ₀`, which lies between
-`max(1, Λ*)` and `(1 + Λ*²)^{1/2}`. -/
-theorem limit_of_stability (P : ConicProgram X) (hP : P.Standing) (D : P.Nondeg)
+`max(1, Λ*)` and `(1 + Λ*²)^{1/2}`.  (The space `X` is nontrivial: for `X = 0` there is no active
+node, the maxima over the active nodes defining `Λ*` and `Λ₀` are empty, and `Λ₀ ≥ 1` fails.) -/
+theorem limit_of_stability [Nontrivial X] (P : ConicProgram X) (hP : P.Standing) (D : P.Nondeg)
     (hD : P.IsNondeg D) (xc : ℝ → X) (hxc : ∀ μ, 0 < μ → P.IsCentral μ (xc μ)) :
     Tendsto (fun μ => P.stab (P.u (xc μ))) (𝓝[>] 0) (𝓝 D.lamZero) ∧
-      max 1 D.lamStar ≤ D.lamZero ∧ D.lamZero ≤ Real.sqrt (1 + D.lamStar ^ 2) := by
-  sorry
+      max 1 D.lamStar ≤ D.lamZero ∧ D.lamZero ≤ Real.sqrt (1 + D.lamStar ^ 2) :=
+  ⟨hD.stab_tendsto hP xc hxc, hD.lamZero_bounds hP hD.act_nonempty⟩
 
 end ConicProgram
 

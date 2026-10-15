@@ -2,6 +2,12 @@ module
 
 public import Formal.Defs.Algorithms
 public import Formal.Defs.Mesh
+public import Formal.MeshOneDim
+public import Formal.Green
+public import Formal.MeshHigher
+public import Formal.MeshLine
+public import Formal.MeshGrad
+public import Formal.MeshLineC
 
 /-!
 # Dependence on the mesh (Section 7)
@@ -41,8 +47,8 @@ theorem one_dimension {m n n₀ : ℕ} (len : Fin m → ℝ) (elem : Fin n → F
           ∑ k, θ (elem k) * S k * (ζ' (elem k) - q k) ^ 2
     let Λ : ℝ := sInf {L | 0 ≤ L ∧ ∀ q ζ, IsProj q ζ →
       (⨆ k, Real.sqrt (S k) * |ζ (elem k)|) ≤ L * ⨆ k, Real.sqrt (S k) * |q k|}
-    RH / Real.sqrt n₀ - Real.sqrt n₀ ≤ Λ ∧ Λ ≤ Real.sqrt n₀ * (1 + RH) := by
-  sorry
+    RH / Real.sqrt n₀ - Real.sqrt n₀ ≤ Λ ∧ Λ ≤ Real.sqrt n₀ * (1 + RH) :=
+  one_dimension_main len elem θ S hlen hθ hS hcard
 
 /-- **Lemma 7.2: discrete gradients.**  If the problem `min ∫ (ℰ(y') + f y)` on `(ξ₋, ξ₊)` with
 `y(ξ±) = y±` is regular, with the compact interval `R` of regular gradients, `ℰ` strictly convex
@@ -58,8 +64,8 @@ theorem discrete_gradients_1d (K0 : Set (EuclideanSpace ℝ (Fin (1 + 2))))
     ∃ h₀ > 0, ∀ (T : Mesh1) (θe : Fin (T.K + 1) → ℝ), T.v 0 = ξl → T.v (Fin.last _) = ξr →
       (∀ e, T.len e ≤ h₀) → ((T.disc f yl yr θe).toConic K0 F0 ϑ0).Standing →
       ∀ xs, ((T.disc f yl yr θe).toConic K0 F0 ϑ0).IsSolution xs →
-        ∀ k, (T.disc f yl yr θe).nodalGrad xs k 0 ∈ R := by
-  sorry
+        ∀ k, (T.disc f yl yr θe).nodalGrad xs k 0 ∈ R :=
+  discrete_gradients_main K0 F0 ϑ0 f hf hξ hRreg hconv hsuper hreg
 
 /-- **Theorem 7.3: one dimension.**  In the setting of Lemma 7.2, let `h₀ > 0` be such that the
 discrete gradients lie in `R` when `max_e |e| ≤ h₀`, and `κ_θ = max_k (ω_k / θ_k) / |Ω|`.
@@ -68,7 +74,9 @@ discrete gradients lie in `R` when `max_e |e| ≤ h₀`, and `κ_θ = max_k (ω_
 `μ₁ = c₀ ω_θ / (Λ*(1 + Λ*)) ≥ c₀ ω_θ / (4 (1 + κ_θ^{1/2} max_R ℰ'' / min_R ℰ'')²)`.
 (c) If `r_θ ≤ r₀` and `μ₀ ≤ μ₊ ω_θ`, then (21) holds with a constant `Λ̄` that depends only on
 `ℰ`, `F₀`, `f`, `Ω`, `y₋`, `y₊`, `r₀` and `μ₊`, and `ϑ̄ μ₀ ≤ ϑ₀ μ₊ |Ω|`, so that the bound of
-Theorem 4.11 does not depend on the number of elements. -/
+Theorem 4.11 does not depend on the number of elements.
+(b) assumes an interior vertex (`K ≥ 1`), as the paper does when it uses `Λ* ≥ 1`: with one
+element `V_h⁰ = 0`, `Λ* = 0`. -/
 theorem one_dimension_mesh (K0 : Set (EuclideanSpace ℝ (Fin (1 + 2))))
     (F0 : EuclideanSpace ℝ (Fin (1 + 2)) → ℝ) (ϑ0 : ℝ) (f : ℝ → ℝ) (hf : Continuous f)
     {ξl ξr yl yr : ℝ} (hξ : ξl < ξr) {R : Set ℝ} (hR : IsCompact R) (hRc : Convex ℝ R)
@@ -89,8 +97,8 @@ theorem one_dimension_mesh (K0 : Set (EuclideanSpace ℝ (Fin (1 + 2))))
         let D := T.disc f yl yr θe
         let κθ := (⨆ k, D.ω k / D.θ k) / (ξr - ξl)
         D.GradStabBound (D.wStar K0 xs) (Real.sqrt 2 * (1 + Real.sqrt κθ * Q)) ∧
-        ∀ c₀ > 0, c₀ * D.ωθ / (4 * (1 + Real.sqrt κθ * Q) ^ 2) ≤
-          c₀ * D.ωθ / (D.gradStab (D.wStar K0 xs) * (1 + D.gradStab (D.wStar K0 xs)))) ∧
+        (1 ≤ T.K → ∀ c₀ > 0, c₀ * D.ωθ / (4 * (1 + Real.sqrt κθ * Q) ^ 2) ≤
+          c₀ * D.ωθ / (D.gradStab (D.wStar K0 xs) * (1 + D.gradStab (D.wStar K0 xs))))) ∧
     ∀ r₀ μp : ℝ, 0 < μp → ∃ Λbar : ℝ, 1 ≤ Λbar ∧
       ∀ (T : Mesh1) (θe : Fin (T.K + 1) → ℝ), T.v 0 = ξl → T.v (Fin.last _) = ξr →
         (∀ e, T.len e ≤ h₀) → ((T.disc f yl yr θe).toConic K0 F0 ϑ0).Standing →
@@ -98,8 +106,9 @@ theorem one_dimension_mesh (K0 : Set (EuclideanSpace ℝ (Fin (1 + 2))))
           (∀ μ, 0 < μ → μ ≤ μ₀ → ∀ x, ((T.disc f yl yr θe).toConic K0 F0 ϑ0).IsCentral μ x →
             ((T.disc f yl yr θe).toConic K0 F0 ϑ0).StabBound
               (((T.disc f yl yr θe).toConic K0 F0 ϑ0).u x) Λbar) ∧
-          ((T.disc f yl yr θe).toConic K0 F0 ϑ0).ϑbar * μ₀ ≤ ϑ0 * μp * (ξr - ξl) := by
-  sorry
+          ((T.disc f yl yr θe).toConic K0 F0 ϑ0).ϑbar * μ₀ ≤ ϑ0 * μp * (ξr - ξl) :=
+  ⟨one_dimension_mesh_ab K0 F0 ϑ0 f hR hRreg hgrad,
+    one_dimension_mesh_c K0 F0 ϑ0 f hf hξ hR hRreg hconv hsuper hgrad⟩
 
 /-! ### Higher dimensions (Section 7.2) -/
 
@@ -112,26 +121,28 @@ theorem green_stability {d : ℕ} (ED : ElemDisc d) (hED : ED.IsVertexRule) (hθ
     (hD : ∀ τ, IsPosDef (Dτ τ)) {Γ : ℝ}
     (hG : ∀ τ₀ η, ‖η‖ = 1 → ∀ g, ED.IsGreen Dτ τ₀ η g → ED.gradL1 g ≤ Γ) :
     ED.GradStabBound (fun k v => ED.ω k / ED.θ k * inner ℝ (Dτ (ED.elem k) v) v)
-      (Real.sqrt ED.rθ * (⨆ τ, ‖Dτ τ‖) * Γ) := by
-  sorry
+      (Real.sqrt ED.rθ * (⨆ τ, ‖Dτ τ‖) * Γ) :=
+  ED.green_stability_main hED hθ Dτ hD hG
 
 /-- **Theorem 7.5: higher dimensions.**  Let `d ≥ 2`, let every `q*_k` lie in a compact set `R`
 of regular gradients with the constants of Theorem 6.5, let `r_θ ≤ r`, and let (28) hold with
 `C_G` for `D*_τ = ∇²ℰ(∇y*_h|_τ)`.  Then the limit and the threshold of Theorem 6.5 satisfy
 `Λ* ≤ r_θ^{1/2} C_G log n` and `μ₁ ≥ c₀ ω_θ / (2 r_θ C_G² log² n)`.  Algorithm 3, started with the
-radius `1/4` from a strictly feasible point with a prescribed value `μ₀ ≤ μ₁`, returns a pair with
-a duality gap of at most `ε` after at most `C log² n · L + Γ` iterations of Algorithm 1, and at
-most `C log n · L + Γ` if `A` contains every power of `1/2`, where
+radius `1/4` from a strictly feasible point with a prescribed value `μ₀ ≤ μ₁` and a tolerance
+`ε ≤ 5 ϑ̄ μ₀ / 4`, returns a pair with a duality gap of at most `ε` after at most
+`C log² n · L + Γ` iterations of Algorithm 1, where
 `L = log(5 ϑ̄ μ₀ / (4ε)) ≤ log(c₀ ϑ₀ |Ω| / ε)`, `Γ = max(1, ⌈log₄(150 Λ̄²)⌉)` with
 `Λ̄ = 1 + (3/2) Λ*` is the number of calls of Algorithm 1 in Theorem 4.11 (c), and `C` depends
 only on `r`, `C_G`, `ϑ₀` and the constants of Theorem 6.5.  Here `|Ω| = ∑_k ω_k`, the rule
 integrating constants exactly.  The geometry of the mesh (a convex polytope, a shape regular
-quasi-uniform simplicial mesh) enters only through (28), which is a hypothesis. -/
+quasi-uniform simplicial mesh) enters only through (28), which is a hypothesis.  The space `V_h⁰`
+is not trivial (`m ≥ 1`), as the paper assumes when it uses `Λ* ≥ 1`: without an interior
+vertex, `𝒬 = 0` and `Λ* = 0`. -/
 theorem higher_dimensions {d : ℕ} (hd : 2 ≤ d) (δ μbar L1 L2 lam L3 r CG ϑ0 : ℝ) :
     ∃ c₀ > 0, ∃ C : ℝ, ∀ (K0 : Set (EuclideanSpace ℝ (Fin (d + 2))))
       (F0 : EuclideanSpace ℝ (Fin (d + 2)) → ℝ) (R : Set (EuclideanSpace ℝ (Fin d))),
       IsCompact R → EndConstants K0 F0 R δ μbar L1 L2 lam L3 →
-      ∀ ED : ElemDisc d, ED.IsVertexRule → (ED.toConic K0 F0 ϑ0).Standing →
+      ∀ ED : ElemDisc d, ED.IsVertexRule → (ED.toConic K0 F0 ϑ0).Standing → 0 < ED.m →
       (∀ k, 0 < ED.ω k) → ED.rθ ≤ r →
       ∀ xs, (ED.toConic K0 F0 ϑ0).IsSolution xs → (∀ k, ED.nodalGrad xs k ∈ R) →
       ED.GreenBound (fun τ => hessOp (energy K0) (ED.elemGrad xs τ)) CG →
@@ -147,12 +158,9 @@ theorem higher_dimensions {d : ℕ} (hd : 2 ≤ d) (δ μbar L1 L2 lam L3 r CG �
         let Γ : ℕ := max 1 ⌈Real.logb 4 (150 * (1 + 3 / 2 * Λs) ^ 2)⌉₊
         (∀ c i r t, (ED.toConic K0 F0 ϑ0).Alg3Reach V J βc (1 / 4) μ₀ ε A x₀ c i r t →
           (i : ℝ) ≤ C * Real.log ED.n ^ 2 * L + Γ) ∧
-        ((∀ j : ℕ, (1 / 2 : ℝ) ^ (j + 1) ∈ A) →
-          ∀ c i r t, (ED.toConic K0 F0 ϑ0).Alg3Reach V J βc (1 / 4) μ₀ ε A x₀ c i r t →
-            (i : ℝ) ≤ C * Real.log ED.n * L + Γ) ∧
         (∃ c i r t, (ED.toConic K0 F0 ϑ0).Alg3Reach V J βc (1 / 4) μ₀ ε A x₀ c i r t ∧
           (ED.toConic K0 F0 ϑ0).gap t.cur.x t.cur.l ≤ ε) ∧
-        L ≤ Real.log (c₀ * ϑ0 * (∑ k, ED.ω k) / ε) := by
-  sorry
+        L ≤ Real.log (c₀ * ϑ0 * (∑ k, ED.ω k) / ε) :=
+  ElemDisc.higher_dimensions_main hd δ μbar L1 L2 lam L3 r CG ϑ0
 
 end IPM

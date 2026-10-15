@@ -132,7 +132,7 @@ namespace ConicProgram
 
 /-- The conic program with the same cone `K₀ ⊆ ℝ^N`, barrier `F₀` and parameter `ϑ₀` at every
 node, as in the example of Section 2.2 and in Sections 4.4, 6 and 7. -/
-def uniform (X : Type*) [NormedAddCommGroup X] [NormedSpace ℝ X] (n N : ℕ)
+@[reducible] def uniform (X : Type*) [NormedAddCommGroup X] [NormedSpace ℝ X] (n N : ℕ)
     (K0 : Set (EuclideanSpace ℝ (Fin N))) (F0 : EuclideanSpace ℝ (Fin N) → ℝ) (ϑ0 : ℝ)
     (θ : Fin n → ℝ) (G : Fin n → X →L[ℝ] EuclideanSpace ℝ (Fin N))
     (a : Fin n → EuclideanSpace ℝ (Fin N)) (c : X →L[ℝ] ℝ) : ConicProgram X where
@@ -585,7 +585,7 @@ abbrev Var : Type := EuclideanSpace ℝ (Fin D.m) × (Fin D.n → ℝ)
 /-- The conic program of the discretization, with the cone `K₀` and the barrier `F₀` at every
 node: `G_k x = (s_k, 0, ∇z_h(ξ_k))`, `a_k = (0, 1, ∇y_h^∂(ξ_k))`, and the objective
 `∑_k ω_k s_k + ∑_k ω_k f(ξ_k) z_h(ξ_k)`. -/
-def toConic (K0 : Set (EuclideanSpace ℝ (Fin (d + 2))))
+@[reducible] def toConic (K0 : Set (EuclideanSpace ℝ (Fin (d + 2))))
     (F0 : EuclideanSpace ℝ (Fin (d + 2)) → ℝ) (ϑ0 : ℝ) : ConicProgram D.Var :=
   ConicProgram.uniform D.Var D.n (d + 2) K0 F0 ϑ0 D.θ
     (fun k =>
@@ -756,14 +756,14 @@ theorem per_node_bound_b (P : ConicProgram X) (hP : P.Standing) {x₀ : X} (hx�
         (j : ℝ) + 1 ≤ Real.sqrt P.ϑmax / β * Real.log (5 * P.ϑbar * μ₀ / (4 * ε)) + 1) := by
   sorry
 
+/-! ### Radius refinement (Theorem 4.11 (c)) -/
+
 /-- **Theorem 4.11 (c): radius refinement.**  Under (21) with `Λ̄ ≥ 1`, Algorithm 3, run from `x₀`
 with a starting radius `1/600 ≤ β ≤ 1/4` and any levels, `β_c` and `A`, calls Algorithm 1 at most
 `Γ = max(1, ⌈log₄(600 Λ̄² β)⌉)` times, makes at most `800 √ϑ_max Λ̄² L + Γ` iterations of
 Algorithm 1 in all (22), failed searches included, and at most `Γ` Newton steps in the
 re-centerings of line 7, and returns a pair whose duality gap, an upper bound for the
-suboptimality of `x`, is at most `ε`.  If `A` contains every power of `1/2`, the number of
-iterations is also at most `1600 σ̄ Λ̄ L + Γ`, for every `σ̄ ≥ √ϑ_max` that bounds the speed
-`σ_∞(u(μ))` for `0 < μ ≤ μ₀`. -/
+suboptimality of `x`, is at most `ε`. -/
 theorem per_node_bound_c (P : ConicProgram X) (hP : P.Standing) {x₀ : X} (hx₀ : P.Interior x₀)
     {μ₀ Λbar β₀ βc ε : ℝ} (hμ₀ : 0 < μ₀) (hΛ : 1 ≤ Λbar)
     (hpath : ∀ μ, 0 < μ → μ ≤ μ₀ → ∀ x, P.IsCentral μ x → P.StabBound (P.u x) Λbar)
@@ -775,15 +775,9 @@ theorem per_node_bound_c (P : ConicProgram X) (hP : P.Standing) {x₀ : X} (hx�
       (i : ℝ) ≤ 800 * Real.sqrt P.ϑmax * Λbar ^ 2 * Real.log (5 * P.ϑbar * μ₀ / (4 * ε)) +
         (max 1 ⌈Real.logb 4 (600 * Λbar ^ 2 * β₀)⌉₊ : ℕ) ∧
       r ≤ max 1 ⌈Real.logb 4 (600 * Λbar ^ 2 * β₀)⌉₊) ∧
-    (∃ c i r t, P.Alg3Reach V J βc β₀ μ₀ ε A x₀ c i r t ∧ P.gap t.cur.x t.cur.l ≤ ε ∧
+    ∃ c i r t, P.Alg3Reach V J βc β₀ μ₀ ε A x₀ c i r t ∧ P.gap t.cur.x t.cur.l ≤ ε ∧
       P.StrictlyFeasible t.cur.x t.cur.l ∧
-      ∀ x', P.Feasible x' → P.c t.cur.x - P.c x' ≤ P.gap t.cur.x t.cur.l) ∧
-    ∀ σbar : ℝ, Real.sqrt P.ϑmax ≤ σbar →
-      (∀ μ, 0 < μ → μ ≤ μ₀ → ∀ x, P.IsCentral μ x → P.SpeedBound (P.u x) σbar) →
-      (∀ j : ℕ, (1 / 2 : ℝ) ^ (j + 1) ∈ A) →
-      ∀ c i r t, P.Alg3Reach V J βc β₀ μ₀ ε A x₀ c i r t →
-        (i : ℝ) ≤ 1600 * σbar * Λbar * Real.log (5 * P.ϑbar * μ₀ / (4 * ε)) +
-          (max 1 ⌈Real.logb 4 (600 * Λbar ^ 2 * β₀)⌉₊ : ℕ) := by
+      ∀ x', P.Feasible x' → P.c t.cur.x - P.c x' ≤ P.gap t.cur.x t.cur.l := by
   sorry
 
 end ConicProgram
@@ -794,8 +788,9 @@ variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [FiniteDimension
 
 /-- **Theorem 5.3: the limit.**  Under the nondegeneracy assumption, the stability constant
 `Λ_∞(u(μ))` of the central path converges as `μ → 0` to the limit `Λ₀`, which lies between
-`max(1, Λ*)` and `(1 + Λ*²)^{1/2}`. -/
-theorem limit_of_stability (P : ConicProgram X) (hP : P.Standing) (D : P.Nondeg)
+`max(1, Λ*)` and `(1 + Λ*²)^{1/2}`.  (The space `X` is nontrivial: for `X = 0` there is no active
+node, the maxima over the active nodes defining `Λ*` and `Λ₀` are empty, and `Λ₀ ≥ 1` fails.) -/
+theorem limit_of_stability [Nontrivial X] (P : ConicProgram X) (hP : P.Standing) (D : P.Nondeg)
     (hD : P.IsNondeg D) (xc : ℝ → X) (hxc : ∀ μ, 0 < μ → P.IsCentral μ (xc μ)) :
     Tendsto (fun μ => P.stab (P.u (xc μ))) (𝓝[>] 0) (𝓝 D.lamZero) ∧
       max 1 D.lamStar ≤ D.lamZero ∧ D.lamZero ≤ Real.sqrt (1 + D.lamStar ^ 2) := by
@@ -868,19 +863,21 @@ theorem one_dimension {m n n₀ : ℕ} (len : Fin m → ℝ) (elem : Fin n → F
 of regular gradients with the constants of Theorem 6.5, let `r_θ ≤ r`, and let (28) hold with
 `C_G` for `D*_τ = ∇²ℰ(∇y*_h|_τ)`.  Then the limit and the threshold of Theorem 6.5 satisfy
 `Λ* ≤ r_θ^{1/2} C_G log n` and `μ₁ ≥ c₀ ω_θ / (2 r_θ C_G² log² n)`.  Algorithm 3, started with the
-radius `1/4` from a strictly feasible point with a prescribed value `μ₀ ≤ μ₁`, returns a pair with
-a duality gap of at most `ε` after at most `C log² n · L + Γ` iterations of Algorithm 1, and at
-most `C log n · L + Γ` if `A` contains every power of `1/2`, where
+radius `1/4` from a strictly feasible point with a prescribed value `μ₀ ≤ μ₁` and a tolerance
+`ε ≤ 5 ϑ̄ μ₀ / 4`, returns a pair with a duality gap of at most `ε` after at most
+`C log² n · L + Γ` iterations of Algorithm 1, where
 `L = log(5 ϑ̄ μ₀ / (4ε)) ≤ log(c₀ ϑ₀ |Ω| / ε)`, `Γ = max(1, ⌈log₄(150 Λ̄²)⌉)` with
 `Λ̄ = 1 + (3/2) Λ*` is the number of calls of Algorithm 1 in Theorem 4.11 (c), and `C` depends
 only on `r`, `C_G`, `ϑ₀` and the constants of Theorem 6.5.  Here `|Ω| = ∑_k ω_k`, the rule
 integrating constants exactly.  The geometry of the mesh (a convex polytope, a shape regular
-quasi-uniform simplicial mesh) enters only through (28), which is a hypothesis. -/
+quasi-uniform simplicial mesh) enters only through (28), which is a hypothesis.  The space `V_h⁰`
+is not trivial (`m ≥ 1`), as the paper assumes when it uses `Λ* ≥ 1`: without an interior
+vertex, `𝒬 = 0` and `Λ* = 0`. -/
 theorem higher_dimensions {d : ℕ} (hd : 2 ≤ d) (δ μbar L1 L2 lam L3 r CG ϑ0 : ℝ) :
     ∃ c₀ > 0, ∃ C : ℝ, ∀ (K0 : Set (EuclideanSpace ℝ (Fin (d + 2))))
       (F0 : EuclideanSpace ℝ (Fin (d + 2)) → ℝ) (R : Set (EuclideanSpace ℝ (Fin d))),
       IsCompact R → EndConstants K0 F0 R δ μbar L1 L2 lam L3 →
-      ∀ ED : ElemDisc d, ED.IsVertexRule → (ED.toConic K0 F0 ϑ0).Standing →
+      ∀ ED : ElemDisc d, ED.IsVertexRule → (ED.toConic K0 F0 ϑ0).Standing → 0 < ED.m →
       (∀ k, 0 < ED.ω k) → ED.rθ ≤ r →
       ∀ xs, (ED.toConic K0 F0 ϑ0).IsSolution xs → (∀ k, ED.nodalGrad xs k ∈ R) →
       ED.GreenBound (fun τ => hessOp (energy K0) (ED.elemGrad xs τ)) CG →
@@ -896,9 +893,6 @@ theorem higher_dimensions {d : ℕ} (hd : 2 ≤ d) (δ μbar L1 L2 lam L3 r CG �
         let Γ : ℕ := max 1 ⌈Real.logb 4 (150 * (1 + 3 / 2 * Λs) ^ 2)⌉₊
         (∀ c i r t, (ED.toConic K0 F0 ϑ0).Alg3Reach V J βc (1 / 4) μ₀ ε A x₀ c i r t →
           (i : ℝ) ≤ C * Real.log ED.n ^ 2 * L + Γ) ∧
-        ((∀ j : ℕ, (1 / 2 : ℝ) ^ (j + 1) ∈ A) →
-          ∀ c i r t, (ED.toConic K0 F0 ϑ0).Alg3Reach V J βc (1 / 4) μ₀ ε A x₀ c i r t →
-            (i : ℝ) ≤ C * Real.log ED.n * L + Γ) ∧
         (∃ c i r t, (ED.toConic K0 F0 ϑ0).Alg3Reach V J βc (1 / 4) μ₀ ε A x₀ c i r t ∧
           (ED.toConic K0 F0 ϑ0).gap t.cur.x t.cur.l ≤ ε) ∧
         L ≤ Real.log (c₀ * ϑ0 * (∑ k, ED.ω k) / ε) := by

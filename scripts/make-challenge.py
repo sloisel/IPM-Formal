@@ -38,7 +38,8 @@ MAIN = [
 MAX_LINES = 1000
 MAX_BYTES = 100 * 1024
 
-DECL = re.compile(r"^(?:noncomputable\s+)?(?:def|abbrev|structure|inductive|theorem|lemma)\s+"
+DECL = re.compile(r"^(?:@\[[^\]]*\]\s*)?(?:noncomputable\s+)?"
+                  r"(?:def|abbrev|structure|inductive|theorem|lemma)\s+"
                   r"([^\s:({\[]+)")
 IDENT = re.compile(r"[A-Za-z_Ͱ-Ͽἀ-῿][A-Za-z0-9_'Ͱ-Ͽἀ-῿"
                    r"₀-ₜ!?]*")
@@ -229,17 +230,33 @@ def select(items):
     return keep
 
 
+def statement_only(lines):
+    """A theorem with its proof replaced by `sorry`: the lines up to the `:= by` (or the `:=` of a
+    term-mode proof) that ends the statement, then `  sorry`."""
+    for i, line in enumerate(lines):
+        if re.search(r":= by\s*$", line):
+            return lines[:i + 1] + ["  sorry"]
+        m = re.search(r"\s:=\s*$", line)
+        if m:
+            return lines[:i] + [line[:m.start()] + " := by", "  sorry"]
+    return lines
+
+
 def render(items, keep):
     parts = []
     for idx, it in enumerate(items):
         if it["what"] == "decl":
             if idx in keep:
-                parts.append(it["lines"])
+                if it["kind"] == "stmt":
+                    parts.append(statement_only(it["lines"]))
+                else:
+                    parts.append(it["lines"])
         elif it["what"] == "heading":
             # keep a section heading only if a declaration under it is kept
             nxt = idx + 1
             used = False
-            while nxt < len(items) and items[nxt]["what"] != "heading":
+            while (nxt < len(items) and items[nxt]["what"] != "heading"
+                   and items[nxt]["file"] == it["file"]):
                 if items[nxt]["what"] == "decl" and nxt in keep:
                     used = True
                     break

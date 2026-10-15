@@ -56,7 +56,7 @@ namespace ConicProgram
 
 /-- The conic program with the same cone `K₀ ⊆ ℝ^N`, barrier `F₀` and parameter `ϑ₀` at every
 node, as in the example of Section 2.2 and in Sections 4.4, 6 and 7. -/
-def uniform (X : Type*) [NormedAddCommGroup X] [NormedSpace ℝ X] (n N : ℕ)
+@[reducible] def uniform (X : Type*) [NormedAddCommGroup X] [NormedSpace ℝ X] (n N : ℕ)
     (K0 : Set (EuclideanSpace ℝ (Fin N))) (F0 : EuclideanSpace ℝ (Fin N) → ℝ) (ϑ0 : ℝ)
     (θ : Fin n → ℝ) (G : Fin n → X →L[ℝ] EuclideanSpace ℝ (Fin N))
     (a : Fin n → EuclideanSpace ℝ (Fin N)) (c : X →L[ℝ] ℝ) : ConicProgram X where

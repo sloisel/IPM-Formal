@@ -70,7 +70,7 @@ def bslope (yl yr : ℝ) (e : Fin (T.K + 1)) : ℝ :=
 /-- The vertex-rule discretization on this mesh of `min ∫ (ℰ(y') + f y)` with `y = y₋` at the
 left end and `y = y₊` at the right end (Section 7.1): two nodes of weight `|e| / 2` on every
 element, at its endpoints, and the averaging weight `θ e` at both nodes of the element `e`. -/
-def disc (f : ℝ → ℝ) (yl yr : ℝ) (θe : Fin (T.K + 1) → ℝ) : Discretization 1 where
+@[reducible] def disc (f : ℝ → ℝ) (yl yr : ℝ) (θe : Fin (T.K + 1) → ℝ) : Discretization 1 where
   m := T.K
   n := 2 * (T.K + 1)
   grad k := (T.slope (T.elemOf k)).smulRight (EuclideanSpace.single 0 1)

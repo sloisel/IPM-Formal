@@ -1,0 +1,472 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\interior}{\operatorname{int}}
+\newcommand{\inner}[2]{\langle #1,#2\rangle}
+\newcommand{\nrm}[2]{\|#1\|_{#2}}
+\newcommand{\dnrm}[2]{\|#1\|^*_{#2}}
+\newcommand{\bn}[3]{\|#1\|_{#2,#3}}
+\newcommand{\N}{\mathcal N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Kd}{K^*}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\paper}{\paragraph{Paper.}}
+\newcommand{\leanp}{\paragraph{Lean.}}
+\newcommand{\transc}{\paragraph{Transcription of the Lean statement.}}
+\newcommand{\diff}{\paragraph{Differences.}}
+\setlength{\parskip}{3pt}
+\title{The paper's statements and the Lean statements, side by side}
+\author{IPM-Formal, for \emph{Regularity and the complexity of interior-point methods for convex variational problems}}
+\date{15 October 2026}
+\begin{document}
+\maketitle
+
+\noindent
+This document is for checking, without reading Lean, that the formalization proves what the paper
+states. For every numbered result of the paper it gives the paper's statement in brief, the name
+and file of the Lean theorem, a transcription of the Lean statement in the paper's notation
+(hypotheses and conclusion, as they stand in the Lean source on 15 October 2026), and the
+differences, if any. Every Lean theorem named here is proved with no \lean{sorry}, and depends on
+the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound} only (1356 constants of
+the namespace \lean{IPM} audited with \lean{collectAxioms}).
+
+\section{How to read the Lean statements}
+
+\paragraph{The program.} A \lean{ConicProgram X} is the data of (P): $n$ nodes, dimensions $N_k$,
+cones $K_k\subset\R^{N_k}$, barriers $F_k$ with parameters $\vartheta_k$, weights $\theta_k$, maps
+$G_k:X\to\R^{N_k}$, offsets $a_k$ and the cost $c$. \lean{P.Standing} is: $n\ge1$; every $K_k$ is a
+regular cone (closed, convex, invariant under positive scaling, with nonempty interior, pointed);
+every $F_k$ is a logarithmically homogeneous self-concordant barrier for $K_k$ with parameter
+$\vartheta_k\ge1$ (\lean{IsLHSCBarrier}: $C^3$ on $\interior K_k$, strictly convex, tending to
+$+\infty$ at the boundary from inside, $|D^3F_k(u)[v,v,v]|\le2(D^2F_k(u)[v,v])^{3/2}$, and
+$F_k(\tau u)=F_k(u)-\vartheta_k\log\tau$); $\theta_k>0$ with $\sum_k\theta_k=1$; and
+Assumption~2.2 ($G$ injective, (P) and (D) strictly feasible). The problems of Sections 4.4, 6 and
+7, with the same cone and barrier at every node, are \lean{ConicProgram.uniform}; the discretized
+variational problems of Section~6 are \lean{Discretization.toConic}, in which the node space is
+$\R\times\R\times\R^d\ni(s,t,q)$, $G_kx=(s_k,0,\nabla z_h(\xi_k))$, $a_k=(0,1,\nabla y_h^\partial(\xi_k))$
+and $c^\top x=\sum_k\omega_ks_k+\sum_k\omega_kf(\xi_k)z_h(\xi_k)$.
+
+\paragraph{Objects.} $u=Gx+a$; strictly feasible pairs; the central point $x(\mu)$
+(\lean{IsCentral}: a minimizer of $\phi(\cdot\,;\mu)$ over the strictly feasible set) and its dual
+$\lambda(\mu)=-\mu\Theta\nabla F(u(\mu))$ (\lean{centralDual}); the nodal proximities $\pi_k$
+(\lean{prox}), $\Pi_2$ (\lean{proxTwo}), $\Pi_\infty$ (\lean{proxInf}); the neighborhoods
+$\N_2(\beta;\mu)$ (\lean{InNbhd2}) and $\N_\infty(\beta;\mu)$ (\lean{InNbhd}); the norms
+$\bn{\cdot}{u}{2}$, $\bn{\cdot}{u}{\infty}$ (\lean{norm2}, \lean{maxNorm}) and their duals; the Newton
+step towards $\mu$ (\lean{IsNewtonStep}: the minimizer of the quadratic model of
+$\theta_{\min}\phi(\cdot\,;\mu)$, equivalently $M(u)\Delta x=-\theta_{\min}\nabla\phi$) and its dual
+(\lean{newtonDual}: $\lambda+\Delta\lambda=-\mu\Theta(\nabla F(u)+H(u)G\Delta x)$); the weighted projection
+$Q_W$ (\lean{IsProjW}) and the projection $\mathcal P_W$ onto the nodal gradient fields
+(\lean{IsGradProj}). All derivatives are Fr\'echet derivatives of functions on Euclidean spaces.
+
+\paragraph{Stability constants in bound form.} The Lean never writes an inequality
+$\Lambda_\infty(y)\le L$ directly. It writes \lean{P.StabBound y L}, which means that $L$ is an admissible
+bound: $\bn{Q_yv}{y}{\infty}\le L\,\bn{v}{y}{\infty}$ for every $v$. Since $\Lambda_\infty(y)$ is the least
+admissible bound (\lean{P.stab y} is the infimum of the admissible $L\ge0$), ``$L$ is admissible'' and
+``$\Lambda_\infty(y)\le L$'' are the same statement for $L\ge0$, and all the $L$ that occur are at least
+$1$. In the same way \lean{SpeedBound y s} means $\sigma_\infty(y)\le s$ ($\bn{Q_yy}{y}{\infty}\le s$),
+\lean{GradStabBound W L} means $\Lambda_{\infty,\mathcal Q}(W)\le L$, and \lean{gradStab W} is
+$\Lambda_{\infty,\mathcal Q}(W)$ itself. A hypothesis such as (21), $\Lambda_\infty(u(\mu))\le\bar\Lambda_\infty$ for
+$0<\mu\le\mu_0$, reads: for every $0<\mu\le\mu_0$ and every central point $x$ at $\mu$, $\bar\Lambda_\infty$ is
+admissible for $u(x)$.
+
+\paragraph{Algorithms.} The algorithms are transition relations on their states, in exact
+arithmetic, following the pseudocode line by line; a statement about an algorithm quantifies over
+all its runs. For Algorithm~1, \lean{Reach j s} means that the state $s=(x_j,\lambda_j,\mu_j)$ is reached
+after $j$ iterations; an iteration from $s$ requires $\inner{\lambda}{u}>\varepsilon$ (the algorithm
+returns otherwise) and accepts the largest reduction $\alpha\in A$ that passes the test of line~7
+(\lean{Step}); \lean{Fails} is ``gap above $\varepsilon$ and no reduction passes''. ``The algorithm stops
+after at most $N$ iterations'' is rendered as ``every reachable $j$ satisfies $j\le N$'' (or
+``$j+1\le N$ when the run continues from $j$''), and ``it returns a pair with \dots'' as ``some run
+reaches a state with $\inner\lambda u\le\varepsilon$ and \dots''. For Algorithm~2 (\lean{Alg2Reach},
+\lean{Alg2Out}) the state is (level, steps on the level, point) with the total step count; the
+hierarchy is given by the subspaces $V_i=\operatorname{range}R_i$, $V_1\subseteq\dots\subseteq V_J=X$
+(\lean{IsHierarchy}). For Algorithm~3 (\lean{Alg3Reach c i r t}) the counters are the calls $c$ of
+Algorithm~1, its iterations $i$ in all, failed searches included, and the Newton steps $r$ of the
+re-centerings; the current call uses the reductions $A_\beta$ (\lean{truncA}). Algorithm~4 is
+\lean{PCReach}. The set $A$ of reductions is a set of reals; where the paper says ``finite'',
+the Lean says so.
+
+\section{Section 2}
+
+\subsection{Theorem 2.1 (facts on barriers)}
+\paper $F$ a self-concordant barrier for the cone $K$, logarithmically homogeneous with parameter
+$\vartheta$, $u\in\interior K$: parts (a)--(e).
+\leanp \lean{barrier\_dikin} (a), \lean{barrier\_homogeneity} (b), \lean{barrier\_dual\_interior} (c),
+\lean{barrier\_gradient\_remainder} (d), \lean{barrier\_value\_bounds} and \lean{varpiStar\_le} (e), in
+\lean{Formal/Barriers.lean}.
+\transc For a regular cone $K$, a barrier $F$ as above (\lean{IsLHSCBarrier}) and $u\in\interior K$:
+(a) if $r=\nrm vu<1$ then $u+v\in\interior K$,
+$(1-r)^2D^2F(u)[z,z]\le D^2F(u+v)[z,z]\le D^2F(u)[z,z]/(1-r)^2$ for all $z$, and the two sandwiches
+of the norm and the dual norm; (b) $\nabla^2F(u)u=-\nabla F(u)$, $\inner{\nabla F(u)}u=-\vartheta$,
+$\dnrm{\nabla F(u)}u=\sqrt\vartheta$, $\nrm uu=\sqrt\vartheta$; (c) $-\nabla F(u)\in\interior\Kd$, and
+$\dnrm{w+\nabla F(u)}u<1$ implies $w\in\interior\Kd$; (d) $\dnrm{\nabla F(u+v)-\nabla F(u)-\nabla^2F(u)v}u\le r^2/(1-r)$
+when $r<1$; (e) $F(u+v)\le F(u)+\inner{\nabla F(u)}v+\varpi_*(r)$ when $r<1$, and
+$F(u+v)\ge F(u)+\inner{\nabla F(u)}v+\varpi(r)$ when $u+v\in\interior K$; and
+$\varpi_*(r)\le r^2/2+r^3/(3(1-r))$ for $0\le r<1$.
+\diff None. The Hessian inequalities are stated for the quadratic forms, which is the meaning of
+$\preceq$.
+
+\subsection{Proposition 2.3 (central path)}
+\leanp \lean{central\_path}, \lean{Formal/CentralPath.lean}.
+\transc Under \lean{Standing}: for every $\mu>0$ there is exactly one central point. For every
+selection $\mu\mapsto x(\mu)$ of central points on $(0,\infty)$: $(x(\mu),\lambda(\mu))$ is strictly feasible
+and $\inner{\lambda(\mu)}{u(\mu)}=\bar\vartheta\mu$; $\mu\mapsto x(\mu)$ is $C^1$ on $(0,\infty)$; and
+$G(\mu\dot x(\mu))=Q_{u(\mu)}u(\mu)$, that is $\mu\dot u(\mu)=Q_{u(\mu)}u(\mu)$.
+\diff None.
+
+\section{Section 3}
+
+\subsection{Theorem 3.1 (the classical bound)}
+\leanp \lean{classical\_bound}, \lean{Formal/Classical.lean}.
+\transc \lean{Standing}; $\mu_0>0$; $0<\varepsilon\le(1+\beta)\bar\vartheta\mu_0$ with $\beta=1/25$; a starting
+state with $\mu=\mu_0$ and $(x_0,\lambda_0)\in\N_2(\beta;\mu_0)$. Then, for Algorithm~1 with this $\beta$ and
+$A=\{\alpha\}$, $\alpha=1/(25\sqrt{\hat\vartheta})$: (i) every state reached after $j$ iterations satisfies:
+if $\inner{\lambda_j}{u_j}>\varepsilon$, a step exists (the algorithm never fails);
+$\mu_j=(1-\alpha)^j\mu_0$; $(x_j,\lambda_j)\in\N_2(\beta;\mu_j)$; $c^\top x_j-c^\top x'\le c^\top x_j+\inner a{\lambda_j}$ for
+every feasible $x'$; $c^\top x_j+\inner a{\lambda_j}=\inner{\lambda_j}{u_j}\le(1+\beta)\bar\vartheta\mu_0(1-\alpha)^j$; and
+$j\le25\sqrt{\hat\vartheta}\log((1+\beta)\bar\vartheta\mu_0/\varepsilon)+1$; (ii) some run reaches a state with
+$\inner{\lambda}{u}\le\varepsilon$.
+\diff The hypothesis $\varepsilon\le(1+\beta)\bar\vartheta\mu_0$, now in the paper. ``$c_{\mathrm{opt}}$'' is rendered as
+``$c^\top x'$ for every feasible $x'$''.
+
+\subsection{Proposition 3.2 (starting pair)}
+\leanp \lean{starting\_pair}, \lean{Formal/Classical.lean}.
+\transc \lean{Standing}; $x_0$ strictly feasible; $\mu_0>0$; $d$ the Newton step of $\phi(\cdot\,;\mu_0)$ at
+$x_0$, with decrement $\delta$ (\lean{decrement}: $\delta=(-\nabla\phi(x_0;\mu_0)^\top d)^{1/2}$, which is
+$\theta_{\min}^{1/2}\|\nabla\phi\|_{M(u_0)^{-1}}$); $\lambda_0=-\mu_0\Theta(\nabla F(u_0)+H(u_0)Gd)$. Then
+$G^\top\lambda_0=c$; $\Pi_2(x_0,\lambda_0;\mu_0)=\delta$; if $\delta<1$, $(x_0,\lambda_0)$ is strictly feasible and lies in
+$\N_2(\delta;\mu_0)$; if $\delta<1/2$, $\bn{u_0-u(\mu_0)}{u(\mu_0)}{2}\le\delta/(1-2\delta)$ for the central point
+$x(\mu_0)$.
+\diff None: the paper's $\lambda_0$ is the same vector, since $M(u_0)d=-\theta_{\min}\nabla\phi(x_0;\mu_0)$.
+
+\subsection{Proposition 3.3 (the output of the initial phase)}
+\leanp \lean{initial\_phase\_output}, \lean{Formal/Classical.lean}.
+\transc \lean{Standing}; a hierarchy $V_1\subseteq\dots\subseteq V_J=X$; $0<\beta_c\le\beta\le1/4$; $\mu_0>0$;
+$x_0$ strictly feasible; $x(\mu_0)$ the central point. Then every state of Algorithm~2 reached after $m$
+Newton steps has $m\le8(1+\beta)\beta^{-2}(\phi(x_0;\mu_0)-\phi(x(\mu_0);\mu_0))+(J-1)(2+\log_2\log(1/\beta_c))$; the
+algorithm has an output; and every output $(x,\lambda)$ is strictly feasible with $\Pi_2(x,\lambda;\mu_0)\le\beta$
+and $\bn{u-u(\mu_0)}{u(\mu_0)}{2}\le\beta/(1-2\beta)$, and, for every $\bar\Lambda_\infty\ge1$ with
+$\beta\le1/(150\bar\Lambda_\infty^2)$, $\max_k\pi_k\le\beta$ and $\max_k\nrm{u_k-u_k(\mu_0)}{u_k(\mu_0)}\le\beta/(1-2\beta)\le1/(20\bar\Lambda_\infty)$.
+\diff $\mu_0$ is any positive number (``given or computed''): the value (13) is \lean{DefaultMu}, used
+where Algorithm~4 starts. The level bases enter through their ranges $V_i$.
+
+\section{Section 4}
+
+\subsection{Lemma 4.2 (duality gap)}
+\leanp \lean{duality\_gap}, \lean{Formal/PerNodeLemmas.lean}.
+\transc \lean{Standing}, $0<\beta<1$, $\mu>0$, $(x,\lambda)\in\N_\infty(\beta;\mu)$: $(1-\beta)\bar\vartheta\mu\le\inner\lambda u\le(1+\beta)\bar\vartheta\mu$;
+$c^\top x-c^\top x'\le c^\top x+\inner a\lambda=\inner\lambda u$ for every feasible $x'$.
+\diff The Lean assumes $0<\beta<1$, which every radius of the paper satisfies.
+
+\subsection{Lemma 4.3 (reducing the target)}
+\leanp \lean{reducing\_target}.
+\transc Strictly feasible $(x,\lambda)$, $\mu>0$, $0\le\alpha<1$:
+$\Pi_\infty(x,\lambda;(1-\alpha)\mu)\le(\Pi_\infty(x,\lambda;\mu)+\alpha\sqrt{\vartheta_{\max}})/(1-\alpha)$, and the same with $\Pi_2$ and
+$\sqrt{\hat\vartheta}$.
+\diff The Lean also proves the $\Pi_2$ version.
+
+\subsection{Lemma 4.4 (one Newton step)}
+\leanp \lean{one\_newton\_step}.
+\transc Strictly feasible $(x,\lambda)$, $\mu^+>0$, $\Delta x$ the Newton step towards $\mu^+$,
+$r_\infty=\bn{G\Delta x}{u}{\infty}$: if $r_\infty<1/2$ the new pair is strictly feasible and
+$\Pi_\infty(x+\Delta x,\lambda+\Delta\lambda;\mu^+)\le r_\infty^2/(1-r_\infty)^2$; the same with $\bn{\cdot}{u}{2}$ and $\Pi_2$;
+and $\bn{G\Delta x}{u}{2}\le\Pi_2(x,\lambda;\mu^+)$.
+\diff The Lean proves more (the $\ell^2$ version and the last inequality).
+
+\subsection{Lemma 4.6 (elementary properties)}
+\leanp \lean{stability\_elementary} (a), (b); \lean{speed\_on\_path} (c).
+\transc For $u\in\interior K$: (a) if $X\ne0$, every admissible bound of $\Lambda_\infty(u)$ is at least $1$, and
+$\theta_{\min}^{-1/2}$ is admissible; (b) if $L$ is admissible for $\Lambda_\infty(u)$ then $\sqrt{\vartheta_{\max}}L$ is
+admissible for $\sigma_\infty(u)$, and $\bn{Q_uu}{u}{2}\le\sqrt{\hat\vartheta}$; (c) for a selection $x(\mu)$ of central
+points and $\mu>0$, $\sigma_\infty(u(\mu))=\bn{G(\mu\dot x(\mu))}{u(\mu)}{\infty}$.
+\diff (a) needs $X\ne0$ (with no variables, $\Lambda_\infty=0$). ``Which is $\sqrt n$ for the uniform weights''
+is a remark.
+
+\subsection{Corollary 4.7 (the two sources of the Newton step)}
+\leanp \lean{two\_sources}.
+\transc $(x,\lambda)\in\N_\infty(\beta;\mu)$, $\mu>0$, $0\le\alpha<1$, $\Delta x$ the Newton step towards $(1-\alpha)\mu$,
+$L$ admissible for $\Lambda_\infty(u)$, $s$ admissible for $\sigma_\infty(u)$:
+$\bn{G\Delta x}{u}{\infty}\le(L\beta+\alpha s)/(1-\alpha)$.
+\diff None.
+
+\subsection{Lemma 4.8 (continuation of $\Lambda_\infty$)}
+\leanp \lean{continuation\_stab} (weights), \lean{continuation\_stab\_point} (points).
+\transc With only $\theta_k>0$ and $G$ injective: $W,\widetilde W$ block diagonal positive definite,
+$0\le\rho<1$, $(1-\rho)^2W_k\preceq\widetilde W_k\preceq(1-\rho)^{-2}W_k$, $L$ admissible for $\Lambda_\infty(W)$,
+$\rho L\le1/20$: then $\frac32L$ is admissible for $\Lambda_\infty(\widetilde W)$. For $u,\tilde u\in\interior K$ with
+$L$ admissible for $\Lambda_\infty(u)$ and $\bn{\tilde u-u}{u}{\infty}L\le1/20$: $\frac32L$ is admissible for
+$\Lambda_\infty(\tilde u)$.
+\diff None ($L=\Lambda_\infty(W)$ is admissible, which gives the paper's wording).
+
+\subsection{Lemma 4.9 (continuation of $\sigma_\infty$)}
+\leanp \lean{continuation\_speed}.
+\transc $u,\tilde u\in\interior K$, $L$ admissible for $\Lambda_\infty(u)$, $s$ admissible for $\sigma_\infty(u)$,
+$\bn{\tilde u-u}{u}{\infty}L\le1/20$: $\frac32\max(s,\sqrt{\vartheta_{\max}})$ is admissible for $\sigma_\infty(\tilde u)$.
+\diff None.
+
+\subsection{Lemma 4.10 (distance from proximity)}
+\leanp \lean{distance\_from\_proximity}.
+\transc $\mu>0$, $\bar\Lambda_\infty>0$, $x(\mu)$ central with $\bar\Lambda_\infty$ admissible for $\Lambda_\infty(u(\mu))$,
+$(x,\lambda)$ strictly feasible with $\pi_k\le\beta$ for all $k$, and $\rho=\bn{u-u(\mu)}{u(\mu)}{\infty}\le1/(20\bar\Lambda_\infty)$:
+then $\rho\le\frac74\bar\Lambda_\infty\beta$.
+\diff None.
+
+\subsection{Theorem 4.11 (the per-node bound)}
+\leanp \lean{per\_node\_bound\_a}, \lean{\_b}, \lean{\_c}, \lean{Formal/PerNode.lean}.
+\transc Common hypotheses: \lean{Standing}; $x_0$ strictly feasible; $\mu_0>0$; $\varepsilon>0$;
+$L=\log(5\bar\vartheta\mu_0/(4\varepsilon))$ with $4\varepsilon\le5\bar\vartheta\mu_0$ in (b) and (c).
+
+(a) $\bar\Lambda_\infty\ge1$ and (21) in bound form; $0<\beta\le1/(150\bar\Lambda_\infty^2)$; $0<\beta_c\le\beta$; a
+hierarchy; $s_0$ an output of Algorithm~2 run from $x_0$ with the radii $\beta_c,\beta$ and the parameter
+$\mu_0$; $A$ finite, $A\subset(0,1)$, $\beta/\sqrt{\vartheta_{\max}}\in A$. Then every state reached by Algorithm~1
+after $j$ iterations satisfies: if its gap exceeds $\varepsilon$, a step exists (it never fails);
+$(x_j,\lambda_j)\in\N_\infty(\beta;\mu_j)$; $\bn{u_j-u(\mu_j)}{u(\mu_j)}{\infty}\le1/(20\bar\Lambda_\infty)$; and $\frac32\bar\Lambda_\infty$ is
+admissible for $\Lambda_\infty(u_j)$.
+
+(b) $0<\beta\le1/4$; $0<\beta_c\le\beta$; a hierarchy; $s_0$ as in (a); $A$ finite, $A\subset(0,1)$, with
+smallest element $\beta/\sqrt{\vartheta_{\max}}$. Then every state after $j$ iterations satisfies
+$c^\top x_j-c^\top x'\le c^\top x_j+\inner a{\lambda_j}=\inner{\lambda_j}{u_j}\le(1+\beta)\bar\vartheta\mu_0(1-\beta/\sqrt{\vartheta_{\max}})^j$ for
+feasible $x'$, $j\le\sqrt{\vartheta_{\max}}\beta^{-1}L+1$, and, if its gap exceeds $\varepsilon$,
+$j+1\le\sqrt{\vartheta_{\max}}\beta^{-1}L+1$.
+
+(c) $\bar\Lambda_\infty\ge1$ and (21); $1/600\le\beta\le1/4$; $\beta_c>0$; a hierarchy; $A\subset(0,1)$ with
+$\{\alpha\in A:\alpha>\eta\}$ finite for every $\eta>0$. Then every state of Algorithm~3 reached after $c$ calls,
+$i$ iterations and $r$ re-centering steps has $c\le\Gamma$, $i\le800\sqrt{\vartheta_{\max}}\bar\Lambda_\infty^2L+\Gamma$ and
+$r\le\Gamma$, $\Gamma=\max(1,\lceil\log_4(600\bar\Lambda_\infty^2\beta)\rceil)$; and some run reaches a state whose
+current pair has gap $\le\varepsilon$, is strictly feasible, and satisfies $c^\top x-c^\top x'\le\inner\lambda u$
+for every feasible $x'$.
+\diff The hypothesis $L\ge0$, now in the paper. In (a) and (b), $\mu_0$ is any positive value
+and $s_0$ any output of Algorithm~2 run with it, which covers ``the value that Algorithm~2 uses''.
+(b) is proved without the hypotheses $\beta\le1/(150\bar\Lambda_\infty^2)$ and (21), which the paper's proof of (c)
+needs when it applies (b) to the calls that fail. The condition on $A$ in (c) makes every $A_\beta$
+finite, as the search of Algorithm~1 requires. The $\bar\sigma_\infty$ count that the paper stated in (c)
+until 15 October 2026 was deleted, with Lemma~6.6, since its argument covered only the call of
+Algorithm~1 with a radius at most $1/(150\bar\Lambda_\infty^2)$.
+
+\subsection{Lemma 4.13 (one level)}
+\leanp \lean{one\_level}, \lean{Formal/Initial.lean} (and \lean{one\_level\_split}, which counts the damped
+and the full steps apart).
+\transc \lean{Standing}; $\mu_0>0$; $0<\beta_i\le1/4$; $0<\kappa\le1$; $x^{(i)}$ strictly feasible; $\kappa$
+admissible for $\kappa_i(Gx+a)$ at every iterate $x$ of the loop on the level $V$ started at $x^{(i)}$
+(\lean{KappaBound}: $\bn{Gd}{u}{\infty}\le\kappa\bn{Gd}{u}{2}$ for $d\in V$). Then every run of the loop
+with $m$ Newton steps has $m\le160\kappa^2\Delta_i+2+\log_2\log(1/(\kappa\beta_i))$, where $\Delta_i=\phi(x^{(i)};\mu_0)-\inf\{\phi(x;\mu_0):x\in x^{(i)}+V\text{ strictly feasible}\}$.
+\diff $\Delta_i$ uses the infimum where the paper uses the value at the minimizer $\hat x_i$; they are
+equal when the minimizer exists, which is the situation of Lemma~4.14.
+
+\subsection{Lemma 4.14 (the starting points of the levels)}
+\leanp \lean{level\_starts}.
+\transc \lean{Standing}, $\mu_0>0$, $x(\mu_0)$ central. (a) $\phi(x;\mu_0)-\phi(x(\mu_0);\mu_0)=\bar b(x)$ for every strictly
+feasible $x$. (b) For a hierarchy, $0<\beta_c\le\beta\le1/4$ and $x_0$ strictly feasible: for every minimizer
+$\hat x_1$ of $\phi$ on $x_0+V_1$, $\phi(x_0)-\phi(\hat x_1)\le\bar b(x_0)$; and for $i\ge2$ and the point
+$x^{(i)}$ at which the level $i$ starts, $\phi(x^{(i)})\le\phi(\hat x_{i-1})+\beta_c^2$ and
+$\phi(x^{(i)})-\phi(\hat x_i)\le\bar b(w)+\beta_c^2$ for every strictly feasible $w\in x_0+V_{i-1}$. (c) For a minimizer
+$\hat x$ of $\phi$ on $x_0+V$ and a strictly feasible $x\in x_0+V$ with $\phi(x)\le\phi(\hat x)+\Delta$:
+$\varpi(\bn{G(x-\hat x)}{\hat u}{\infty})\le\kappa_V(\hat u)^2\Delta$.
+\diff (c) is written with $\varpi$ instead of $\varpi^{-1}$ ($\varpi$ is increasing on $[0,\infty)$).
+
+\subsection{Theorem 4.15 (the multigrid initial phase)}
+\leanp \lean{multigrid\_initial\_phase}.
+\transc Fixed: $K_0\subset\R^N$, $F_0$, $\vartheta_0$; compact $\mathcal K,\mathcal K'\subset\interior K_0$;
+$c_{\mathcal K}>0$, $C_{\mathcal K}$ with $c_{\mathcal K}|w|\le\nrm wu\le C_{\mathcal K}|w|$ for $u\in\mathcal K$; $C_I$, $C_A$, $\rho$;
+dimensions $m_i$, strictly increasing, with $m_{i+1}\le\rho m_i$; a level $i_0\ge1$ with
+$\bar C\rho/m_{i_0}\le1/100$ and $C_{\mathcal K}C_A/m_{i_0}\le1/2$, $\bar C=(C_{\mathcal K}^2C_IC_A/c_{\mathcal K})^2$. Then there is $C$
+such that, for every problem with the cone $K_0$ and the barrier $F_0$ at every node (any dimension of
+$X$, any $n$, $\theta$, $G$, $a$, $c$) satisfying \lean{Standing}, every hierarchy with $\dim V_i=m_i$, every
+strictly feasible $x_0$, $\mu_0>0$, central $x(\mu_0)$, $0<\beta_c\le\beta\le1/4$, $\beta_c\le1/10$, and (H1)--(H4)
+[(H1): the nodal values of $u(\mu_0)$ and of every level minimizer $\hat x_i$ lie in $\mathcal K$; (H2):
+$|G_kd|\le C_Im_i^{1/2}(\sum_j\theta_j|G_jd|^2)^{1/2}$ for $d\in V_i$; (H3): some $w\in x_0+V_i$ has
+$|(Gw+a-u(\mu_0))_k|\le C_A/m_i$ at every node; (H4): on the levels $i\le i_0$ the nodal values of every
+iterate lie in $\mathcal K'$]: every reachable state on a level $i>i_0$ has at most
+$12+\log_2\log(\theta_{\min}^{-1/2}/\beta_c)$ steps on that level, every reachable state on a level $i\le i_0$
+at most $C+\log_2\log(\theta_{\min}^{-1/2}/\beta_c)$, and every run has at most
+$i_0C+J(12+\log_2\log(\theta_{\min}^{-1/2}/\beta_c))$ Newton steps in all.
+\diff $i_0$ is any level satisfying the two inequalities, not only the first; the Lean is more
+general. $C$ is chosen before the family, as in the paper.
+
+\section{Section 5}
+
+\subsection{Assumption 5.1}
+\leanp \lean{Nondeg} (the data: $x^*$, $\lambda^*$, $\mathcal A$, the charts $(U_k,\nu_k,\rho_k,\widetilde F_k)$, $\tau_k$) and
+\lean{IsNondeg}, \lean{Formal/Defs/GeneralCones.lean}: $x^*$ solves (P) and $\lambda^*$ solves (D); $u^*_k\in\interior K_k$
+at the inactive nodes; at the active nodes $u^*_k$ is a regular boundary point with the chart, and
+$\lambda^*_k=\tau_k\nabla\rho_k(u^*_k)$ with $\tau_k>0$ (a); the $G_k^\top\nabla\rho_k(u^*_k)$, $k\in\mathcal A$, are linearly
+independent (b); $\sum_{k\in\mathcal A}\|G_kx\|_{B_k}^2>0$ for $x\ne0$ in $X_0$ (c), with
+$B_k(v)=-\tau_kD^2\rho_k(u^*_k)[v,v]$. $\Lambda^*$ (\lean{lamStar}) is the least admissible bound of
+$\mathcal P_B$ on the tangential fields in the norm $\max_{k\in\mathcal A}\theta_k^{-1/2}\|\cdot\|_{B_k}$, and $\Lambda_0$ (\lean{lamZero})
+is the supremum of the paper's formula over the tangential $w$ with that norm at most $1$.
+\diff None ($\Lambda^*$ as a least bound and as a supremum over the unit ball agree).
+
+\subsection{Lemma 5.2 (the solution and the path)}
+\leanp \lean{solution\_and\_path}, \lean{Formal/GeneralCones.lean}.
+\transc \lean{Standing}, nondegeneracy data satisfying Assumption~5.1, a selection $x(\mu)$ of central points:
+every solution of (P) is $x^*$ and every solution of (D) is $\lambda^*$; $x(\mu)\to x^*$ and
+$\lambda(\mu)\to\lambda^*$ as $\mu\to0^+$; for $k\in\mathcal A$, $\mu\theta_k\nu_k/\rho_k(u_k(\mu))\to\tau_k$.
+\diff $\rho_k$ is a function on the whole node space; its values outside $U_k$ do not affect the limit.
+
+\subsection{Theorem 5.3 (the limit)}
+\leanp \lean{limit\_of\_stability}.
+\transc $X\ne0$, \lean{Standing}, Assumption~5.1, a selection $x(\mu)$: $\Lambda_\infty(u(\mu))\to\Lambda_0$ as
+$\mu\to0^+$ (here $\Lambda_\infty$ is \lean{stab}, the least admissible bound), and $\max(1,\Lambda^*)\le\Lambda_0\le(1+\Lambda^{*2})^{1/2}$.
+\diff The hypothesis $X\ne0$, now in the paper.
+
+\section{Section 6}
+
+\subsection{Lemma 6.1 (reduction to gradient fields)}
+\leanp \lean{reduction\_to\_gradients}, \lean{Formal/Variational.lean}.
+\transc For the conic program of a discretization (whose range of $G$ is the paper's (24) by
+construction), \lean{Standing}, and $y$ with $y_k\in\interior K_0$: every admissible bound of $\Lambda_\infty(y)$ is
+admissible for $\Lambda_{\infty,\mathcal Q}(S(y))$, $S_k(y_k)$ the Schur complements; and if $L\ge0$ is admissible for
+$\Lambda_{\infty,\mathcal Q}(S(y))$ then $1+L$ is admissible for $\Lambda_\infty(y)$.
+\diff ``$L\ge0$'' in the second part, which the paper's formulation with $\Lambda_{\infty,\mathcal Q}\ge0$ does not
+need (with $d=0$ every real is admissible for $\Lambda_{\infty,\mathcal Q}$).
+
+\subsection{Lemma 6.2 (the limit)}
+\leanp \lean{limit\_regular}.
+\transc \lean{Standing}, $\omega_k>0$, a solution $x^*$ with every $q^*_k$ a regular gradient
+(\lean{IsRegularGradient}: $(\mathcal E(q),1,q)$ is a regular boundary point of $K_0$ for $F_0$ with a chart in
+which $\rho$ and $\widetilde F_0$ are $C^3$ and $\partial_s\rho\ne0$, and $\nabla^2\mathcal E(q)$ is positive definite), and a
+selection $x(\mu)$: there are nondegeneracy data with primal solution $x^*$, all nodes active,
+$\tau_k=\omega_k$ and $\rho_k(s,t,q)=s-t\mathcal E(q/t)$, satisfying Assumption~5.1, whose $\Lambda^*$ equals
+$\Lambda_{\infty,\mathcal Q}(W^*)$ with $W^*_k=(\omega_k/\theta_k)\nabla^2\mathcal E(q^*_k)$, and $\Lambda_\infty(u(\mu))\to\Lambda_0$ with
+$\max(1,\Lambda^*)\le\Lambda_0\le(1+\Lambda^{*2})^{1/2}$.
+\diff None (``the tangential fields are identified with $\mathcal Q$'' is the identity $\Lambda^*=\Lambda_{\infty,\mathcal Q}(W^*)$).
+
+\subsection{Lemma 6.3 (eliminating the slack)}
+\leanp \lean{eliminating\_slack}.
+\transc \lean{Standing}, $\omega_k>0$, $\mu>0$: $g(\cdot\,;\mu)$ is strictly convex and $C^2$ on its domain
+$\{q:(s,1,q)\in\interior K_0\text{ for some }s\}$; for every central point $x$ at $\mu$, $y_h$ minimizes
+$\sum_k\omega_k(g(\nabla y_h(\xi_k);\mu_k)+f(\xi_k)y_h(\xi_k))$ over $y_h^\partial+V_h^0$ (among the competitors whose
+gradients lie in the domain, where the objective is defined), $\mu_k=\mu\theta_k/\omega_k$; and
+$\Lambda_{\infty,\mathcal Q}(S(u(\mu)))=\Lambda_{\infty,\mathcal Q}(W(\mu))$ with $W_k(\mu)=(\omega_k/\theta_k)\nabla^2g(q_k(\mu);\mu_k)$.
+\diff None.
+
+\subsection{Lemma 6.4 (smoothing near regular gradients)}
+\leanp \lean{smoothing}.
+\transc $K_0$ a regular cone, $F_0$ a barrier with parameter $\vartheta_0$, $(-1,0,0)\notin K_0$, $\mathcal R$ a compact set
+of regular gradients: there are $\delta>0$, $\bar\mu>0$ such that the closed $\delta$-neighborhood $\mathcal R_\delta$ consists
+of regular gradients; there are $\nu$, locally constant on $\mathcal R_\delta$, and $\chi$ on $\mathcal R_\delta\times[0,\bar\mu]$, $C^2$ in $q$
+for every $\mu$, with $\mu\mapsto\nabla_q\chi$ differentiable, and with $\chi$, $\nabla_q\chi$, $\nabla_q^2\chi$ and $\partial_\mu\nabla_q\chi$
+jointly continuous, such that $g(q;\mu)=\mathcal E(q)-\nu(q)\mu\log\mu+\mu\chi(q,\mu)$ on $\mathcal R_\delta\times(0,\bar\mu]$; and there
+are $L_1,L_2$ with the three bounds of the paper on $\mathcal R_\delta\times(0,\bar\mu]$.
+\diff The hypothesis $(-1,0,0)\notin K_0$, which makes $\mathcal E$ finite; in the paper it follows from the strict
+dual feasibility of Section~6.1, and in the Lean it is derived from \lean{Standing} wherever the lemma
+is applied (\lean{SlackHyp.energyHyp}).
+
+\subsection{Theorem 6.5 (the end of the path)}
+\leanp \lean{end\_of\_path}.
+\transc For all $\delta,\bar\mu,L_1,L_2,\lambda_-,L_3$ there is $c_0>0$ such that: for every $K_0$, $F_0$, $\vartheta_0$ and
+compact $\mathcal R$ with these constants (\lean{EndConstants}: $\delta,\bar\mu,\lambda_->0$; $\mathcal R_\delta$ consists of regular
+gradients; the $L_1$, $L_2$ bounds of Lemma~6.4 hold on $\mathcal R_\delta\times(0,\bar\mu]$; $\lambda_-|v|^2\le\nabla^2\mathcal E(q)[v,v]$ on
+$\mathcal R_\delta$; the $L_3$ comparison for $q\in\mathcal R$, $|q'-q|\le\delta$), every discretization with \lean{Standing} and
+$\omega_k>0$, every solution $x^*$ with $q^*_k\in\mathcal R$, and every selection $x(\mu)$ of central points: for
+$0<\mu\le\mu_1=c_0\omega_\theta/(\Lambda^*(1+\Lambda^*))$, $\max_k|q_k(\mu)-q^*_k|\le3\Lambda^*L_1\mu/(2\lambda_-\omega_\theta)$ and $1+\frac32\Lambda^*$ is
+admissible for $\Lambda_\infty(u(\mu))$; and for $0<\mu_0\le\mu_1$,
+$\max(1,\Lambda^*)\le\sup_{0<\mu\le\mu_0}\Lambda_\infty(u(\mu))\le1+\frac32\Lambda^*$.
+\diff None; the constants are any constants with the properties that Lemma~6.4 provides.
+
+
+\section{Section 7}
+
+\subsection{Proposition 7.1 (one dimension)}
+\leanp \lean{one\_dimension}, \lean{Formal/Mesh.lean}.
+\transc A partition into $m$ elements of lengths $|e|>0$, $n$ nodes each in one element, between $1$ and
+$n_0$ nodes per element, weights $\theta_e>0$, and positive numbers $S_k$; $\mathcal Q$ the elementwise constant
+$\zeta$ with $\sum_e|e|\zeta_e=0$; the projection orthogonal for $\sum_k\theta_{e(k)}S_k(\cdot)^2$; $\Lambda$ its least
+admissible bound in the norm $\max_kS_k^{1/2}|\cdot|$. Then $\mathrm{RH}_\theta(b)/\sqrt{n_0}-\sqrt{n_0}\le\Lambda\le\sqrt{n_0}(1+\mathrm{RH}_\theta(b))$.
+\diff The $S_k$ are any positive numbers; with $S_k=S_k(u_k)$ this is $\Lambda_{\infty,\mathcal Q}(u)$, as the paper's
+proof uses only their positivity.
+
+\subsection{Lemma 7.2 (discrete gradients)}
+\leanp \lean{discrete\_gradients\_1d}.
+\transc $f$ continuous; $\xi_-<\xi_+$; $\mathcal R$ a compact interval of regular gradients; $\mathcal E$ strictly convex on $\R$
+and superlinear ($\mathcal E(r)/|r|\to\infty$); the problem regular (\lean{IsRegular1}: a $C^1$ minimizer $y^*$ of
+$\int(\mathcal E(y')+fy)$ over the $C^1$ functions on $[\xi_-,\xi_+]$ with the boundary values, with $y^{*\prime}$ in the
+interior of $\mathcal R$). Then there is $h_0>0$ such that, for every mesh of $[\xi_-,\xi_+]$ with elements of
+length $\le h_0$ and every averaging weights $\theta_e$ for which the discretization (vertex rule, two nodes
+of weight $|e|/2$ per element, $\theta_e$ at both) satisfies \lean{Standing}, every discrete solution has all
+its element gradients in $\mathcal R$.
+\diff None; ``strictly convex and superlinear'' and ``compact interval'' are the paper's setting.
+
+\subsection{Theorem 7.3 (one dimension)}
+\leanp \lean{one\_dimension\_mesh}.
+\transc The hypotheses of Lemma~7.2 and an $h_0>0$ with its conclusion. For every mesh with elements
+$\le h_0$ and weights $\theta_e$ with \lean{Standing}, and every solution $x^*$: (a) $\sqrt2(1+\kappa_\theta^{1/2}Q)$ is admissible for
+$\Lambda^*=\Lambda_{\infty,\mathcal Q}(W^*)$, $Q=\max_{\mathcal R}\mathcal E''/\min_{\mathcal R}\mathcal E''$, $\kappa_\theta=\max_k(\omega_k/\theta_k)/|\Omega|$; (b) if the mesh has an
+interior vertex, $c_0\omega_\theta/(4(1+\kappa_\theta^{1/2}Q)^2)\le c_0\omega_\theta/(\Lambda^*(1+\Lambda^*))$ for every $c_0>0$; (c) for all $r_0$
+and $\mu_+>0$ there is $\bar\Lambda_\infty\ge1$ such that for every such mesh with $r_\theta\le r_0$ and every $0<\mu_0\le\mu_+\omega_\theta$:
+$\bar\Lambda_\infty$ is admissible for $\Lambda_\infty(u(\mu))$ at every central point with $0<\mu\le\mu_0$, and
+$\bar\vartheta\mu_0\le\vartheta_0\mu_+(\xi_+-\xi_-)$.
+\diff (b) needs the interior vertex, now in the paper. ``The limit $\Lambda_0$ is bounded'' in (a) and ``the
+bound of Theorem~4.11 does not depend on the number of elements'' in (c) are the consequences, through
+Lemma~6.2 and Theorem~4.11, of the two bounds stated. $\bar\Lambda_\infty$ depends on $\mathcal E$, $F_0$, $f$, $\Omega$, $y_\pm$,
+$r_0$, $\mu_+$ (and $\vartheta_0$), and on nothing else.
+
+\subsection{Lemma 7.4 (stability from the Green's function)}
+\leanp \lean{green\_stability}.
+\transc A discretization in which every node lies in an element and the gradients are elementwise
+constant (\lean{ElemDisc}), with the vertex rule; $\theta_k>0$; symmetric positive definite $D_\tau$; $\Gamma$ a bound
+for $\|\nabla\mathcal G\|_{L^1}$ over all $\tau_0$ and unit $\eta$, where $\mathcal G$ is any discrete Green's function. Then
+$r_\theta^{1/2}\max_\tau\|D_\tau\|\,\Gamma$ is admissible for $\Lambda_{\infty,\mathcal Q}(W)$, $W_k=(\omega_k/\theta_k)D_{\tau(k)}$.
+\diff None.
+
+\subsection{Theorem 7.5 (higher dimensions)}
+\leanp \lean{higher\_dimensions}.
+\transc For $d\ge2$ and all $\delta,\bar\mu,L_1,L_2,\lambda_-,L_3,r,C_G,\vartheta_0$ there are $c_0>0$ and $C$ such that: for every
+$K_0$, $F_0$, compact $\mathcal R$ with the constants of Theorem~6.5, every elementwise discretization with the
+vertex rule, \lean{Standing}, an interior vertex ($V_h^0\ne0$), $\omega_k>0$ and $r_\theta\le r$, every solution $x^*$ with
+$q^*_k\in\mathcal R$, and (28) with $C_G$ for $D^*_\tau=\nabla^2\mathcal E(\nabla y^*_h|_\tau)$: (i) $r_\theta^{1/2}C_G\log n$ is admissible for
+$\Lambda^*$; (ii) $c_0\omega_\theta/(2r_\theta C_G^2\log^2n)\le\mu_1$; (iii) for every strictly feasible $x_0$, $0<\mu_0\le\mu_1$,
+hierarchy, $\beta_c>0$, $0<\varepsilon$ with $4\varepsilon\le5\bar\vartheta\mu_0$, and $A\subset(0,1)$ with $\{\alpha\in A:\alpha>\eta\}$ finite for every $\eta>0$:
+every run of Algorithm~3 with the starting radius $1/4$ has at most $C\log^2n\cdot L+\Gamma$ iterations of
+Algorithm~1, $\Gamma=\max(1,\lceil\log_4(150(1+\frac32\Lambda^*)^2)\rceil)$; some run returns a pair with gap
+$\le\varepsilon$; and $L\le\log(c_0\vartheta_0|\Omega|/\varepsilon)$, $|\Omega|=\sum_k\omega_k$. Here $c_0$ is the constant of Theorem~6.5.
+\diff The interior vertex and $L\ge0$, now in the paper. $C$ depends on a bound $r$ for $r_\theta$ (the
+paper: on $r_\theta$), on $C_G$, $\vartheta_0$ and the six constants. ``$r_\theta\le r_h$ for the uniform weights and
+$r_\theta=1$ for the quadrature weights'' is a remark. (28) is a hypothesis, as in the paper.
+
+\section{Section 8}
+
+\subsection{The support bound (32)}
+\leanp \lean{support\_bound}, \lean{Formal/PredictorCorrector.lean}.
+\transc A regular cone $K\subset\R^N$, a barrier $F$ with parameter $\vartheta$, a coordinate $t$, a vector $w$,
+$\mu>0$, $y\in\interior K$ with $y_t=1$, $v$ the Newton step at $y$ of $\inner w\cdot/\mu+F$ restricted to the slice
+$\{z_t=1\}$, with decrement $\delta=(-\inner{w/\mu+\nabla F(y)}v)^{1/2}<1$: for every $z\in K$ with $z_t=1$,
+$-\inner wz\le-\inner wy+\mu(\vartheta+(\delta+\sqrt\vartheta)\delta/(1-\delta))$.
+\diff None: this is (32) with $w=\bar\lambda_k$ and $\mu=\theta_k\mu$, stated for every $z$, that is for the supremum
+$\sigma_k$.
+
+\subsection{The certificate and the soundness of Algorithm 4}
+\paper Algorithm~4 ``stops with a certificate, the duality gap of a dual feasible correction of $\lambda$''
+(Section~8.1): once $\inner\lambda u\le\varepsilon$, $\hat\lambda=\lambda+\Theta H(u)GM(u)^{-1}r$ with the $t$-components set to the
+bound (32), and the method returns $(x,\hat\lambda)$ if $\inner{\hat\lambda}u\le\varepsilon$. No iteration count is claimed.
+\leanp \lean{pc\_certificate}, \lean{pc\_sound}.
+\transc Distinguished coordinates $t_k$ with $(G_kx)_{t_k}=0$, $(a_k)_{t_k}=1$ and $K_k\subset\{v_{t_k}\ge0\}$.
+\lean{pc\_certificate}: for \lean{Standing}, $x$ strictly feasible, $\lambda_k\in\interior\Kd_k$, and a certificate
+(\lean{PCCertificate}: $\inner\lambda u\le\varepsilon$; $z$ with $M(u)z=r$; at each node a support bound $b$ computed by
+the support iteration of lines 7--17 with the parameter $\theta_k\mu$, $\mu=\inner\lambda u/\bar\vartheta$;
+$\hat\lambda_k=\bar\lambda_k+be_{t_k}$; $\inner{\hat\lambda}u\le\varepsilon$): $\hat\lambda$ is dual feasible ($G^\top\hat\lambda=c$, $\hat\lambda_k\in\Kd_k$),
+$\inner{\hat\lambda}u\le\varepsilon$, and $c^\top x-c^\top x'\le\inner{\hat\lambda}u$ for every feasible $x'$. \lean{pc\_sound}: every
+state that Algorithm~4 reaches (started from Algorithm~2 with $\beta_c=\beta=1/4$ and $\mu_0$ by (13)) and that
+has a certificate satisfies the same, with $x$ strictly feasible.
+\diff None; the hypothesis $K_k\subset\{t\ge0\}$ is the paper's ``when $K_k$ lies in the half-space $t\ge0$''.
+
+\section{Summary of the differences}
+
+\begin{itemize}
+\item Hypotheses that exclude degenerate cases, now written in the paper: $\varepsilon\le(1+\beta)\bar\vartheta\mu_0$
+(Theorem~3.1); $\varepsilon\le5\bar\vartheta\mu_0/4$ (Theorem~4.11(b), (c), Theorem~7.5); $X\ne0$ (Theorem~5.3); an
+interior vertex (Theorem~7.3(b), Theorem~7.5). In the Lean only: $X\ne0$ in Lemma~4.6(a), whose lower bound
+$1\le\Lambda_\infty(u)$ fails for $X=0$, and $L\ge0$ in Lemma~6.1(ii).
+\item The $\bar\sigma_\infty$ count of Theorem~4.11(c), the second count of Theorem~7.5 and Lemma~6.6,
+deleted from the paper and the Lean on 15 October 2026: see \texttt{formalization.tex}.
+\item Places where the Lean proves more: Theorem~4.11(b) without the radius condition; Theorem~4.15
+for any admissible $i_0$; Lemma~4.4 and Lemma~4.3 also in the $\ell^2$ norms; Proposition~7.1 for any
+positive $S_k$; Lemma~4.8 for any admissible bound $L$.
+\item Encodings: stability constants in bound form; algorithms as transition relations; $\Delta_i$ with an
+infimum (Lemma~4.13); $\varpi$ instead of $\varpi^{-1}$ (Lemma~4.14(c)).
+\end{itemize}
+\end{document}

@@ -95,7 +95,7 @@ abbrev Var : Type := EuclideanSpace ℝ (Fin D.m) × (Fin D.n → ℝ)
 /-- The conic program of the discretization, with the cone `K₀` and the barrier `F₀` at every
 node: `G_k x = (s_k, 0, ∇z_h(ξ_k))`, `a_k = (0, 1, ∇y_h^∂(ξ_k))`, and the objective
 `∑_k ω_k s_k + ∑_k ω_k f(ξ_k) z_h(ξ_k)`. -/
-def toConic (K0 : Set (EuclideanSpace ℝ (Fin (d + 2))))
+@[reducible] def toConic (K0 : Set (EuclideanSpace ℝ (Fin (d + 2))))
     (F0 : EuclideanSpace ℝ (Fin (d + 2)) → ℝ) (ϑ0 : ℝ) : ConicProgram D.Var :=
   ConicProgram.uniform D.Var D.n (d + 2) K0 F0 ϑ0 D.θ
     (fun k =>

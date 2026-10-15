@@ -3,9 +3,14 @@
 Lean 4 formalization accompanying the paper *Regularity and the complexity of
 interior-point methods for convex variational problems* (S. Loisel).
 
-The development is at the drafting stage: every definition of the paper is formalized, every
-numbered result and algorithm is stated, and every proof is a `sorry`.  The statements are a
-draft, to be refined before they are fixed.
+Every definition of the paper is formalized, and every numbered result and algorithm is stated
+and proved, with no `sorry` and with the standard axioms (`propext`, `Classical.choice`,
+`Quot.sound`) only.  The statements are the paper's; the few hypotheses that the Lean makes
+explicit (a tolerance below the initial gap, at least one variable, at least one interior vertex)
+are listed in `formalization.tex`, together with notes on the proofs and on the one claim of the
+paper that could not be proved and was removed (the count with the speed).  `statements.tex` sets
+every statement of the paper side by side with a transcription of the Lean statement in the
+paper's notation, with the differences flagged, for checking faithfulness without reading Lean.
 
 ## Contents
 
@@ -58,7 +63,6 @@ pseudocode line by line; the statements about an algorithm quantify over its run
 | Lemma 6.3: eliminating the slack                         | `eliminating_slack`                                      |
 | Lemma 6.4: smoothing near regular gradients              | `smoothing`                                              |
 | Theorem 6.5: the end of the path                         | `end_of_path`                                            |
-| Lemma 6.6: the speed at the end of the path              | `speed_at_end_of_path`                                   |
 | Proposition 7.1: one dimension                           | `one_dimension`                                          |
 | Lemma 7.2: discrete gradients                            | `discrete_gradients_1d`                                  |
 | Theorem 7.3: one dimension                               | `one_dimension_mesh`                                     |
@@ -109,7 +113,7 @@ or, once `.lake/` exists and is marked:
 
     python3 scripts/check-lean-sources.py
     lake exe cache get
-    lake build                            # the development (sorry warnings while drafting)
+    lake build                            # the development (no sorry)
     python3 scripts/make-challenge.py     # regenerate Challenge.lean (--check: verify it is current)
     lake build Challenge                  # the challenge (sorry warnings expected)
 

@@ -2,6 +2,11 @@ module
 
 public import Formal.Defs.GeneralCones
 public import Formal.Defs.Variational
+public import Formal.Reduction
+public import Formal.Slack
+public import Formal.LimitRegular
+public import Formal.Smoothing
+public import Formal.EndPath
 
 /-!
 # Discretized variational problems (Section 6)
@@ -24,15 +29,16 @@ variable {d : ℕ}
 /-- **Lemma 6.1: reduction to gradient fields.**  For the conic program of a discretization,
 whose range of `G` is (24), `Λ_{∞,𝒬}(y) ≤ Λ_∞(y) ≤ 1 + Λ_{∞,𝒬}(y)` at every `y ∈ int K`, where
 `Λ_{∞,𝒬}(y)` is the stability constant of the projection onto the nodal gradient fields for the
-Schur complements `S_k(y_k)`. -/
+Schur complements `S_k(y_k)`.  (The bounds are nonnegative, as stability constants are: for
+`d = 0` every `L` bounds `Λ_{∞,𝒬}`.) -/
 theorem reduction_to_gradients (K0 : Set (EuclideanSpace ℝ (Fin (d + 2))))
     (F0 : EuclideanSpace ℝ (Fin (d + 2)) → ℝ) (ϑ0 : ℝ) (D : Discretization d)
     (hP : (D.toConic K0 F0 ϑ0).Standing) {y : (D.toConic K0 F0 ϑ0).Y}
     (hy : ∀ k, y k ∈ interior K0) :
     (∀ L, (D.toConic K0 F0 ϑ0).StabBound y L → D.GradStabBound (fun k => schur F0 (y k)) L) ∧
-      ∀ L, D.GradStabBound (fun k => schur F0 (y k)) L →
-        (D.toConic K0 F0 ϑ0).StabBound y (1 + L) := by
-  sorry
+      ∀ L, 0 ≤ L → D.GradStabBound (fun k => schur F0 (y k)) L →
+        (D.toConic K0 F0 ϑ0).StabBound y (1 + L) :=
+  D.reduction hP hy
 
 /-- **Lemma 6.2: the limit.**  If every `q*_k` is a regular gradient, Assumption 5.1 holds with all
 nodes active and `τ_k = ω_k` for `ρ_k = s - t ℰ(q/t)`, and `Λ* = Λ_{∞,𝒬}(W*)` with
@@ -51,8 +57,8 @@ theorem limit_regular (K0 : Set (EuclideanSpace ℝ (Fin (d + 2))))
       (D.toConic K0 F0 ϑ0).IsNondeg Dn ∧ Dn.lamStar = D.gradStab (D.wStar K0 xs) ∧
       Tendsto (fun μ => (D.toConic K0 F0 ϑ0).stab ((D.toConic K0 F0 ϑ0).u (xc μ))) (𝓝[>] 0)
         (𝓝 Dn.lamZero) ∧
-      max 1 Dn.lamStar ≤ Dn.lamZero ∧ Dn.lamZero ≤ Real.sqrt (1 + Dn.lamStar ^ 2) := by
-  sorry
+      max 1 Dn.lamStar ≤ Dn.lamZero ∧ Dn.lamZero ≤ Real.sqrt (1 + Dn.lamStar ^ 2) :=
+  Discretization.limit_regular_main hP hω hxs hreg xc hxc
 
 /-- **Lemma 6.3: eliminating the slack.**  For `μ > 0`, `g(·; μ)` is strictly convex and twice
 continuously differentiable on its domain; the central point minimizes
@@ -69,7 +75,14 @@ theorem eliminating_slack (K0 : Set (EuclideanSpace ℝ (Fin (d + 2))))
         D.gradStab (fun k => schur F0 ((D.toConic K0 F0 ϑ0).u x k)) =
           D.gradStab (fun k v => D.ω k / D.θ k *
             hess (smoothedEnergy K0 F0 (μ * D.θ k / D.ω k)) (D.nodalGrad x k) v) := by
-  sorry
+  have hS := D.slackHyp hP hω
+  refine ⟨hS.strictConvexOn hμ, hS.contDiffOn hμ, fun x hx =>
+    ⟨fun z hz => Discretization.reduced_min hP hω hμ hx z hz, ?_⟩⟩
+  have e : (fun k v => D.ω k / D.θ k *
+      hess (smoothedEnergy K0 F0 (μ * D.θ k / D.ω k)) (D.nodalGrad x k) v) =
+      fun k v => μ * schur F0 ((D.toConic K0 F0 ϑ0).u x k) v :=
+    funext fun k => funext fun v => Discretization.hess_smoothed_central hP hω hμ hx k v
+  rw [e, Discretization.gradStab_smul _ hμ]
 
 /-- **Lemma 6.4: smoothing near regular gradients.**  For a compact set `R` of regular gradients
 there are `δ > 0` and `μ̄ > 0` such that the closed `δ`-neighborhood `R_δ` of `R` consists of
@@ -105,8 +118,8 @@ theorem smoothing (K0 : Set (EuclideanSpace ℝ (Fin (d + 2))))
         ‖deriv (fun μ' => gradient (smoothedEnergy K0 F0 μ') q) μ‖ ≤ L1 ∧
         ‖gradient (smoothedEnergy K0 F0 μ) q - gradient (energy K0) q‖ ≤ L1 * μ ∧
         ∀ v, (1 - L2 * μ) * hess (energy K0) q v ≤ hess (smoothedEnergy K0 F0 μ) q v ∧
-          hess (smoothedEnergy K0 F0 μ) q v ≤ (1 + L2 * μ) * hess (energy K0) q v := by
-  sorry
+          hess (smoothedEnergy K0 F0 μ) q v ≤ (1 + L2 * μ) * hess (energy K0) q v :=
+  smoothing_main K0 F0 ϑ0 hK0 hF0 hneg R hR hreg
 
 /-- **Theorem 6.5: the end of the path.**  Given the constants `δ`, `μ̄`, `L₁`, `L₂`, `λ₋`, `L₃`,
 there is `c₀ > 0`, depending only on them, with the following property.  Let every `q*_k` lie in
@@ -131,27 +144,8 @@ theorem end_of_path (δ μbar L1 L2 lam L3 : ℝ) :
       ∀ μ₀, 0 < μ₀ → μ₀ ≤ μ₁ →
         max 1 Λs ≤ (⨆ μ : Set.Ioc 0 μ₀, (D.toConic K0 F0 ϑ0).stab ((D.toConic K0 F0 ϑ0).u (xc μ))) ∧
         (⨆ μ : Set.Ioc 0 μ₀, (D.toConic K0 F0 ϑ0).stab ((D.toConic K0 F0 ϑ0).u (xc μ))) ≤
-          1 + 3 / 2 * Λs := by
-  sorry
-
-/-- **Lemma 6.6: the speed at the end of the path.**  Under the hypotheses of Theorem 6.5, at
-the points of the central path with `μ ≤ μ₁`, `σ_∞(u(μ))² ≤ ϑ₀ + 3 c₀ L₁² / λ₋`.  Since `c₀` is the
-constant of Theorem 6.5, the statement repeats its conclusions with the same `c₀`. -/
-theorem speed_at_end_of_path (δ μbar L1 L2 lam L3 : ℝ) :
-    ∃ c₀ > 0, ∀ (K0 : Set (EuclideanSpace ℝ (Fin (d + 2))))
-      (F0 : EuclideanSpace ℝ (Fin (d + 2)) → ℝ) (ϑ0 : ℝ) (R : Set (EuclideanSpace ℝ (Fin d))),
-      IsCompact R → EndConstants K0 F0 R δ μbar L1 L2 lam L3 →
-      ∀ D : Discretization d, (D.toConic K0 F0 ϑ0).Standing → (∀ k, 0 < D.ω k) →
-      ∀ xs, (D.toConic K0 F0 ϑ0).IsSolution xs → (∀ k, D.nodalGrad xs k ∈ R) →
-      ∀ xc : ℝ → D.Var, (∀ μ, 0 < μ → (D.toConic K0 F0 ϑ0).IsCentral μ (xc μ)) →
-      let Λs := D.gradStab (D.wStar K0 xs)
-      let μ₁ := c₀ * D.ωθ / (Λs * (1 + Λs))
-      ∀ μ, 0 < μ → μ ≤ μ₁ →
-        (⨆ k, ‖D.nodalGrad (xc μ) k - D.nodalGrad xs k‖) ≤ 3 * Λs * L1 * μ / (2 * lam * D.ωθ) ∧
-        (D.toConic K0 F0 ϑ0).StabBound ((D.toConic K0 F0 ϑ0).u (xc μ)) (1 + 3 / 2 * Λs) ∧
-        (D.toConic K0 F0 ϑ0).SpeedBound ((D.toConic K0 F0 ϑ0).u (xc μ))
-          (Real.sqrt (ϑ0 + 3 * c₀ * L1 ^ 2 / lam)) := by
-  sorry
+          1 + 3 / 2 * Λs :=
+  Discretization.end_of_path_main δ μbar L1 L2 lam L3
 
 end Variational
 

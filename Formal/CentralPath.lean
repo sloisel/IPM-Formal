@@ -1,6 +1,6 @@
 module
 
-public import Formal.Defs.Conic
+public import Formal.PathProof
 
 /-!
 # The central path (Proposition 2.3)
@@ -32,7 +32,11 @@ theorem central_path (P : ConicProgram X) (hP : P.Standing) :
           P.gap (xc μ) (P.centralDual μ (xc μ)) = P.ϑbar * μ) ∧
         ContDiffOn ℝ 1 xc (Set.Ioi 0) ∧
         ∀ μ, 0 < μ → P.IsProj (P.u (xc μ)) (P.u (xc μ)) (μ • deriv xc μ) := by
-  sorry
+  refine ⟨fun μ hμ => ?_, fun xc hxc => ⟨fun μ hμ => (hxc μ hμ).strictlyFeasible hP hμ,
+    fun μ hμ => (central_contDiffAt hP xc hxc hμ).contDiffWithinAt,
+    fun μ hμ => central_deriv_proj hP xc hxc hμ⟩⟩
+  obtain ⟨x, hx⟩ := exists_central hP hμ
+  exact ⟨x, hx, fun y hy => isCentral_unique hP hy hx⟩
 
 end ConicProgram
 

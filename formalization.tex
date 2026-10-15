@@ -7,6 +7,9 @@
 \newtheorem*{lean}{Lean}
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\inner}[2]{\langle #1,#2\rangle}
+\newcommand{\range}{\operatorname{range}}
+\newcommand{\interior}{\operatorname{int}}
+\newcommand{\N}{\mathcal N}
 \title{Notes for the Lean formalization of the FoCM paper}
 \author{S. Loisel}
 \date{}
@@ -34,7 +37,7 @@ Lib: three-point identity, polarization, PD weights, calculus, comparison, Riesz
 Theorem 2.1, Proposition 2.3 (central path: existence, uniqueness, $C^1$, $\mu\dot u=Q_uu$) & done\\
 Section 3: Theorem 3.1, Propositions 3.2, 3.3 (Algorithm 2: counting, termination) & done\\
 Lemmas 4.2--4.10, Corollary 4.7, Theorem 4.11(a,b) & done\\
-Algorithm 4: support bound (32), certificate, soundness & done\\
+Algorithm 4: support bound (38), certificate, soundness & done\\
 Theorem 4.11(c): counts, termination, output & done\\
 Theorem 4.11, the $\bar\sigma$ count & deleted (last section)\\
 Section 4.4 (Lemmas 4.13, 4.14, Theorem 4.15) & done\\
@@ -42,6 +45,7 @@ Lemma 5.2, Theorem 5.3 (with $X\ne0$) & done\\
 Section 6 (Lemma 6.1 with $L\ge0$; Lemmas 6.2--6.4; Theorem 6.5; Lemma 6.6 deleted) & done\\
 Proposition 7.1, Lemma 7.4 & done\\
 Theorem 7.5 (with $m\ge1$) & done\\
+Theorem 7.6 (the bound is attained; \texttt{Sharp*.lean}) & done\\
 Theorem 7.3(a,b) (with $K\ge1$ in (b)) & done\\
 Lemma 7.2 (\texttt{Lib/Argmin.lean}, \texttt{MeshGrad.lean}) & done\\
 Theorem 7.3(c) (\texttt{MeshLineC.lean}) & done
@@ -496,7 +500,7 @@ every bound, and $\Lambda^*$ itself, is at least $1$; this needs $V_h^0\ne0$, a 
 to the statement ($m=0$ gives $\Lambda^*=0$, $\mu_1=0$ in Lean, and the inequality for $\mu_1$
 fails).  Then $\Lambda^*(1+\Lambda^*)\le2\Lambda^{*2}\le2r_\theta C_G^2\log^2n$.  The vertex rule puts
 $d+1\ge3$ nodes on an element, so $\log n\ge\log3>1$ and $\bar\Lambda=1+\frac32\Lambda^*\le A\log n$.
-Theorem~4.11(c) with $\beta_0=\frac14$ (counts and output), with (21) from Theorem~6.5 at the central
+Theorem~4.11(c) with $\beta_0=\frac14$ (counts and output), with (23) from Theorem~6.5 at the central
 points (unique), gives the count; $\Gamma$ matches since $600\bar\Lambda^2/4=150\bar\Lambda^2$.  Finally $\bar\vartheta=\vartheta_0$,
 $\mu_0\le\mu_1\le c_0\omega_\theta/2$ and $\omega_\theta\le\sum_k\theta_k(\omega_k/\theta_k)=\sum_k\omega_k$ bound $L$.
 
@@ -591,5 +595,38 @@ $\Lambda_\infty\le1$; for $K\ge1$ and $\mu\le\mu_1$, Theorem~6.5 and (a); for $\
 $\mu_e=\mu\theta_e/(|e|/2)\in[\mu_-,\mu_+]$ with $\mu_-=c_0/(4r_0(1+r_0^{1/2}Q)^2)$ ($r_0\to\max(r_0,1)$), the
 gradients lie in $[-Z,Z]$, $g''\in[G_-,G_+]$ on the compact box, and \texttt{stab\_far} (Lemma~6.3's
 identity $W(\mu)=\mu S(u)$, Proposition~7.1, Lemma~6.1) gives $1+\sqrt2(1+r_0^{1/2}G_+/G_-)$.
+
+\section{Theorem 7.6}
+
+\texttt{Formal/SharpCone.lean}, \texttt{SharpMesh.lean}, \texttt{SharpPath.lean},
+\texttt{SharpBounds.lean}; the statement is \texttt{bound\_attained} in \texttt{Formal/Mesh.lean}.
+
+\emph{The barrier.}  The project had no proof that $F_0(s,t,q)=-\log(st-q^2)-\frac12\log s-\frac12\log t$ is a
+$3$-logarithmically homogeneous self-concordant barrier for $K_2$.  Along a line $u+\tau v$, with
+$P(\tau)=(u_0+\tau v_0)(u_1+\tau v_1)-(u_2+\tau v_2)^2$, $x=P'/P$, $c=C/P$ ($P''=2C$), $\alpha=v_0/u_0$ and
+$\beta=v_1/u_1$, the second and third derivatives at $\tau=0$ are $x^2-2c+(\alpha^2+\beta^2)/2$ and
+$6cx-2x^3-\alpha^3-\beta^3$.  Three sums of squares give $4c\le x^2$, $\alpha^2\le x^2-2c$ and $\beta^2\le x^2-2c$,
+and the self-concordance inequality is then a scalar inequality in $x,c,\alpha,\beta$.  The derivatives along
+lines are identified with \texttt{hessOp} and \texttt{third} by the uniqueness of derivatives.
+
+\emph{The stability constant.}  For weights constant on the elements, (34) is proved in both
+directions (\texttt{gradStabBound\_wElem\_iff}): the projection is computed from the one-dimensional
+formula of Proposition~7.1's proof, the supremum is attained at $\bar z_e=1$, $\bar z_j=-1$.  At a central
+point the slack equation $1/\mu_e=1/\rho+1/(2s)$ holds at every node (first-order condition in the
+direction of $s_k$), the two nodes of an element carry the same $\rho$ (uniqueness of the slack
+equation), and the Schur complements are computed in closed form; with $\mu_e S_e\in[\frac43,\frac52]$,
+Lemma~6.1 gives (a).  The fluxes $\zeta_e/(\rho_e|e|)$ are equal by the first-order condition in the
+directions of the unknowns, which gives the drift $1-\zeta_\ell(\mu_0)\ge\delta$.
+
+\emph{The counts.}  (b) is Theorem~4.11(a), (b), (c) with $\vartheta_{\max}=\bar\vartheta=3$ and
+$\bar\Lambda\le\frac{23}8\Lambda^*$; the existence of a returning run of Algorithm~1 follows from ``never fails'' and the
+count.  For (c), the proximity bounds $\rho$ through the direction $(1,0,0)$: every dual point has the
+$s$-component $\omega_k$ (the dual equation in the direction of $s_k$), so that $|\langle\psi_k,(1,0,0)\rangle|\le\pi_k\|(1,0,0)\|_{u_k}$
+gives (32).  The run invariant (\texttt{run\_inv}) carries $\mu_j\le(1-a)^j\mu_0$ for reductions $\ge a$, the bound
+$2\sqrt{\beta\mu_\ell(\mu_0)}\sum_{i<j}(1-a)^{i/2}$ on the movement of $\zeta_\ell$, and $\rho_k(x_j)\ge(1-2\sqrt\beta)^j\rho_k(x_0)$, with $a=0$
+for Algorithm~1 and $a=\beta/\sqrt3$ for the last call of Algorithm~3.  For Algorithm~3 the invariant
+\texttt{alg3\_last} gives the last call, its start (an output of Algorithm~2 at $\mu_0$ with the current
+radius) and $j\le i$.  The constants: $(1-2\sqrt\beta)^N\le\frac{724}{621}\varepsilon/\mu_0\le e^{3/2-L}$ uses $e^{3/2}>4.4$
+(from $e>2.7182818283$); $32\sqrt3\le56$.
 
 \end{document}

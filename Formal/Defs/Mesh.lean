@@ -6,8 +6,8 @@ public import Formal.Defs.Variational
 # Meshes (Section 7)
 
 The one-dimensional discretization of Section 7.1, continuous piecewise linear elements with
-the vertex rule on a partition of an interval, and the elementwise-gradient structure of
-Section 7.2 behind the discrete Green's function.
+the vertex rule on a partition of an interval, the elementwise-gradient structure of
+Section 7.2 behind the discrete Green's function, and the family of problems of Section 7.3.
 -/
 
 @[expose] public section
@@ -139,7 +139,7 @@ def IsGreen (D : Fin ED.nel → EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSp
 /-- `‖∇g‖_{L¹(Ω)} = ∑_τ |τ| |∇g|_τ|`. -/
 def gradL1 (g : EuclideanSpace ℝ (Fin ED.m)) : ℝ := ∑ τ, ED.vol τ * ‖ED.egrad τ g‖
 
-/-- The bound (28): `max_τ ‖D_τ‖ ‖∇𝒢‖_{L¹(Ω)} ≤ C_G log n` for all `τ₀` and `η`, `|η| = 1`. -/
+/-- The bound (30): `max_τ ‖D_τ‖ ‖∇𝒢‖_{L¹(Ω)} ≤ C_G log n` for all `τ₀` and `η`, `|η| = 1`. -/
 def GreenBound (D : Fin ED.nel → EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d))
     (CG : ℝ) : Prop :=
   ∀ τ₀ η, ‖η‖ = 1 → ∀ g, ED.IsGreen D τ₀ η g → (⨆ τ, ‖D τ‖) * ED.gradL1 g ≤ CG * Real.log ED.n
@@ -149,5 +149,28 @@ def elemGrad (x : ED.Var) (τ : Fin ED.nel) : EuclideanSpace ℝ (Fin d) :=
   ED.egradBd τ + ED.egrad τ x.1
 
 end ElemDisc
+
+/-! ### The family of Section 7.3 -/
+
+namespace Sharp
+
+/-- The cone `K₂ = {(s, t, q) : s ≥ 0, t ≥ 0, st ≥ q²}` of Section 2.2 at `p = 2`, in the node
+space `ℝ × ℝ × ℝ¹`. -/
+def K2 : Set (EuclideanSpace ℝ (Fin (1 + 2))) := {v | 0 ≤ v 0 ∧ 0 ≤ v 1 ∧ v 2 ^ 2 ≤ v 0 * v 1}
+
+/-- The barrier `F₀(s, t, q) = -log(st - q²) - ½ log s - ½ log t` of `K₂` (Section 2.2,
+`p = 2`). -/
+def F2 (v : EuclideanSpace ℝ (Fin (1 + 2))) : ℝ :=
+  -Real.log (v 0 * v 1 - v 2 ^ 2) - Real.log (v 0) / 2 - Real.log (v 1) / 2
+
+/-- The meshes of Section 7.3: the interval `(0, 1)` cut into a first element of length `ℓ` and
+`K ≥ 1` further elements of length `(1 - ℓ)/K`. -/
+structure IsSharpMesh (T : Mesh1) (ℓ : ℝ) : Prop where
+  one_le : 1 ≤ T.K
+  left : T.v 0 = 0
+  len_zero : T.len 0 = ℓ
+  len_ne_zero : ∀ e : Fin (T.K + 1), e ≠ 0 → T.len e = (1 - ℓ) / T.K
+
+end Sharp
 
 end IPM

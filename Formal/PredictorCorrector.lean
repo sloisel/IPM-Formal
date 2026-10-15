@@ -7,7 +7,7 @@ public import Formal.Classical
 # The certificate of Algorithm 4 (Section 8.1)
 
 The analysis does not cover the iteration of Algorithm 4, but the paper states that it stops
-with a certificate.  The statements below are the bound (32) on the support function and the
+with a certificate.  The statements below are the bound (38) on the support function and the
 validity of the returned pair.  The coordinate `t` of each node is held at `1` by the offset and
 does not enter `G`, and, as Section 8.1 requires for its dual-cone criterion, the cones lie in
 the half-space `t ≥ 0`.
@@ -104,7 +104,7 @@ lemma support_bound_sharp (hK : IsRegularCone K) (hF : IsLHSCBarrier K F ϑ) (t 
 
 end Slice
 
-/-- **The support bound (32).**  Let `F` be a `ϑ`-logarithmically homogeneous self-concordant
+/-- **The support bound (38).**  Let `F` be a `ϑ`-logarithmically homogeneous self-concordant
 barrier for the cone `K`, `t` a coordinate, `C = {z ∈ K : z_t = 1}` the slice, and `μ > 0` a
 parameter, which Algorithm 4 takes to be `θ_k μ` at the node `k`.  If `ȳ ∈ int K` with `ȳ_t = 1`
 has the Newton decrement `δ < 1` for `ȳ ↦ ⟨λ̄, ȳ⟩/μ + F(ȳ)` on the slice, then

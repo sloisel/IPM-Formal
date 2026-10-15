@@ -8,7 +8,7 @@ and proved, with no `sorry` and with the standard axioms (`propext`, `Classical.
 `Quot.sound`) only.  The statements are the paper's; the few hypotheses that the Lean makes
 explicit (a tolerance below the initial gap, at least one variable, at least one interior vertex)
 are listed in `formalization.tex`, together with notes on the proofs and on the one claim of the
-paper that could not be proved and was removed (the count with the speed).  `statements.tex` sets
+paper that could not be proved and was removed (the count with the speed).   `statements.tex` sets
 every statement of the paper side by side with a transcription of the Lean statement in the
 paper's notation, with the differences flagged, for checking faithfulness without reading Lean.
 
@@ -23,7 +23,7 @@ paper's notation, with the differences flagged, for checking faithfulness withou
 | `Formal/Defs/Algorithms.lean`       | Algorithms 1, 2 and 3                                        |
 | `Formal/Defs/GeneralCones.lean`     | Assumption 5.1, `Λ*` and `Λ₀`                                |
 | `Formal/Defs/Variational.lean`      | discretized variational problems (Section 6)                 |
-| `Formal/Defs/Mesh.lean`             | the one-dimensional meshes and the discrete Green's function (Section 7) |
+| `Formal/Defs/Mesh.lean`             | the one-dimensional meshes, the discrete Green's function, the family of Section 7.3 |
 | `Formal/Defs/PredictorCorrector.lean` | Algorithm 4                                                |
 
 The algorithms are transition relations on their states, in exact arithmetic, following the
@@ -68,7 +68,8 @@ pseudocode line by line; the statements about an algorithm quantify over its run
 | Theorem 7.3: one dimension                               | `one_dimension_mesh`                                     |
 | Lemma 7.4: stability from the Green's function           | `green_stability`                                        |
 | Theorem 7.5: higher dimensions                           | `higher_dimensions`                                      |
-| The support bound (32) and the certificate of Algorithm 4 | `support_bound`, `ConicProgram.pc_certificate`, `pc_sound` |
+| Theorem 7.6: the bound is attained                       | `bound_attained`                                         |
+| The support bound (38) and the certificate of Algorithm 4 | `support_bound`, `ConicProgram.pc_certificate`, `pc_sound` |
 
 Each will be proved in the development and checked to rest on Lean's standard axioms alone.
 

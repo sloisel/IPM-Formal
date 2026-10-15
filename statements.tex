@@ -31,7 +31,7 @@ states. For every numbered result of the paper it gives the paper's statement in
 and file of the Lean theorem, a transcription of the Lean statement in the paper's notation
 (hypotheses and conclusion, as they stand in the Lean source on 15 October 2026), and the
 differences, if any. Every Lean theorem named here is proved with no \lean{sorry}, and depends on
-the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound} only (1356 constants of
+the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound} only (1572 constants of
 the namespace \lean{IPM} audited with \lean{collectAxioms}).
 
 \section{How to read the Lean statements}
@@ -69,7 +69,7 @@ admissible bound (\lean{P.stab y} is the infimum of the admissible $L\ge0$), ``$
 ``$\Lambda_\infty(y)\le L$'' are the same statement for $L\ge0$, and all the $L$ that occur are at least
 $1$. In the same way \lean{SpeedBound y s} means $\sigma_\infty(y)\le s$ ($\bn{Q_yy}{y}{\infty}\le s$),
 \lean{GradStabBound W L} means $\Lambda_{\infty,\mathcal Q}(W)\le L$, and \lean{gradStab W} is
-$\Lambda_{\infty,\mathcal Q}(W)$ itself. A hypothesis such as (21), $\Lambda_\infty(u(\mu))\le\bar\Lambda_\infty$ for
+$\Lambda_{\infty,\mathcal Q}(W)$ itself. A hypothesis such as (23), $\Lambda_\infty(u(\mu))\le\bar\Lambda_\infty$ for
 $0<\mu\le\mu_0$, reads: for every $0<\mu\le\mu_0$ and every central point $x$ at $\mu$, $\bar\Lambda_\infty$ is
 admissible for $u(x)$.
 
@@ -151,7 +151,7 @@ Newton steps has $m\le8(1+\beta)\beta^{-2}(\phi(x_0;\mu_0)-\phi(x(\mu_0);\mu_0))
 algorithm has an output; and every output $(x,\lambda)$ is strictly feasible with $\Pi_2(x,\lambda;\mu_0)\le\beta$
 and $\bn{u-u(\mu_0)}{u(\mu_0)}{2}\le\beta/(1-2\beta)$, and, for every $\bar\Lambda_\infty\ge1$ with
 $\beta\le1/(150\bar\Lambda_\infty^2)$, $\max_k\pi_k\le\beta$ and $\max_k\nrm{u_k-u_k(\mu_0)}{u_k(\mu_0)}\le\beta/(1-2\beta)\le1/(20\bar\Lambda_\infty)$.
-\diff $\mu_0$ is any positive number (``given or computed''): the value (13) is \lean{DefaultMu}, used
+\diff $\mu_0$ is any positive number (``given or computed''): the value (15) is \lean{DefaultMu}, used
 where Algorithm~4 starts. The level bases enter through their ranges $V_i$.
 
 \section{Section 4}
@@ -220,7 +220,7 @@ then $\rho\le\frac74\bar\Lambda_\infty\beta$.
 \transc Common hypotheses: \lean{Standing}; $x_0$ strictly feasible; $\mu_0>0$; $\varepsilon>0$;
 $L=\log(5\bar\vartheta\mu_0/(4\varepsilon))$ with $4\varepsilon\le5\bar\vartheta\mu_0$ in (b) and (c).
 
-(a) $\bar\Lambda_\infty\ge1$ and (21) in bound form; $0<\beta\le1/(150\bar\Lambda_\infty^2)$; $0<\beta_c\le\beta$; a
+(a) $\bar\Lambda_\infty\ge1$ and (23) in bound form; $0<\beta\le1/(150\bar\Lambda_\infty^2)$; $0<\beta_c\le\beta$; a
 hierarchy; $s_0$ an output of Algorithm~2 run from $x_0$ with the radii $\beta_c,\beta$ and the parameter
 $\mu_0$; $A$ finite, $A\subset(0,1)$, $\beta/\sqrt{\vartheta_{\max}}\in A$. Then every state reached by Algorithm~1
 after $j$ iterations satisfies: if its gap exceeds $\varepsilon$, a step exists (it never fails);
@@ -233,7 +233,7 @@ $c^\top x_j-c^\top x'\le c^\top x_j+\inner a{\lambda_j}=\inner{\lambda_j}{u_j}\l
 feasible $x'$, $j\le\sqrt{\vartheta_{\max}}\beta^{-1}L+1$, and, if its gap exceeds $\varepsilon$,
 $j+1\le\sqrt{\vartheta_{\max}}\beta^{-1}L+1$.
 
-(c) $\bar\Lambda_\infty\ge1$ and (21); $1/600\le\beta\le1/4$; $\beta_c>0$; a hierarchy; $A\subset(0,1)$ with
+(c) $\bar\Lambda_\infty\ge1$ and (23); $1/600\le\beta\le1/4$; $\beta_c>0$; a hierarchy; $A\subset(0,1)$ with
 $\{\alpha\in A:\alpha>\eta\}$ finite for every $\eta>0$. Then every state of Algorithm~3 reached after $c$ calls,
 $i$ iterations and $r$ re-centering steps has $c\le\Gamma$, $i\le800\sqrt{\vartheta_{\max}}\bar\Lambda_\infty^2L+\Gamma$ and
 $r\le\Gamma$, $\Gamma=\max(1,\lceil\log_4(600\bar\Lambda_\infty^2\beta)\rceil)$; and some run reaches a state whose
@@ -241,7 +241,7 @@ current pair has gap $\le\varepsilon$, is strictly feasible, and satisfies $c^\t
 for every feasible $x'$.
 \diff The hypothesis $L\ge0$, now in the paper. In (a) and (b), $\mu_0$ is any positive value
 and $s_0$ any output of Algorithm~2 run with it, which covers ``the value that Algorithm~2 uses''.
-(b) is proved without the hypotheses $\beta\le1/(150\bar\Lambda_\infty^2)$ and (21), which the paper's proof of (c)
+(b) is proved without the hypotheses $\beta\le1/(150\bar\Lambda_\infty^2)$ and (23), which the paper's proof of (c)
 needs when it applies (b) to the calls that fail. The condition on $A$ in (c) makes every $A_\beta$
 finite, as the search of Algorithm~1 requires. The $\bar\sigma_\infty$ count that the paper stated in (c)
 until 15 October 2026 was deleted, with Lemma~6.6, since its argument covered only the call of
@@ -317,7 +317,7 @@ $\mu\to0^+$ (here $\Lambda_\infty$ is \lean{stab}, the least admissible bound), 
 
 \subsection{Lemma 6.1 (reduction to gradient fields)}
 \leanp \lean{reduction\_to\_gradients}, \lean{Formal/Variational.lean}.
-\transc For the conic program of a discretization (whose range of $G$ is the paper's (24) by
+\transc For the conic program of a discretization (whose range of $G$ is the paper's (26) by
 construction), \lean{Standing}, and $y$ with $y_k\in\interior K_0$: every admissible bound of $\Lambda_\infty(y)$ is
 admissible for $\Lambda_{\infty,\mathcal Q}(S(y))$, $S_k(y_k)$ the Schur complements; and if $L\ge0$ is admissible for
 $\Lambda_{\infty,\mathcal Q}(S(y))$ then $1+L$ is admissible for $\Lambda_\infty(y)$.
@@ -418,7 +418,7 @@ $r_\theta^{1/2}\max_\tau\|D_\tau\|\,\Gamma$ is admissible for $\Lambda_{\infty,\
 \transc For $d\ge2$ and all $\delta,\bar\mu,L_1,L_2,\lambda_-,L_3,r,C_G,\vartheta_0$ there are $c_0>0$ and $C$ such that: for every
 $K_0$, $F_0$, compact $\mathcal R$ with the constants of Theorem~6.5, every elementwise discretization with the
 vertex rule, \lean{Standing}, an interior vertex ($V_h^0\ne0$), $\omega_k>0$ and $r_\theta\le r$, every solution $x^*$ with
-$q^*_k\in\mathcal R$, and (28) with $C_G$ for $D^*_\tau=\nabla^2\mathcal E(\nabla y^*_h|_\tau)$: (i) $r_\theta^{1/2}C_G\log n$ is admissible for
+$q^*_k\in\mathcal R$, and (30) with $C_G$ for $D^*_\tau=\nabla^2\mathcal E(\nabla y^*_h|_\tau)$: (i) $r_\theta^{1/2}C_G\log n$ is admissible for
 $\Lambda^*$; (ii) $c_0\omega_\theta/(2r_\theta C_G^2\log^2n)\le\mu_1$; (iii) for every strictly feasible $x_0$, $0<\mu_0\le\mu_1$,
 hierarchy, $\beta_c>0$, $0<\varepsilon$ with $4\varepsilon\le5\bar\vartheta\mu_0$, and $A\subset(0,1)$ with $\{\alpha\in A:\alpha>\eta\}$ finite for every $\eta>0$:
 every run of Algorithm~3 with the starting radius $1/4$ has at most $C\log^2n\cdot L+\Gamma$ iterations of
@@ -426,23 +426,63 @@ Algorithm~1, $\Gamma=\max(1,\lceil\log_4(150(1+\frac32\Lambda^*)^2)\rceil)$; som
 $\le\varepsilon$; and $L\le\log(c_0\vartheta_0|\Omega|/\varepsilon)$, $|\Omega|=\sum_k\omega_k$. Here $c_0$ is the constant of Theorem~6.5.
 \diff The interior vertex and $L\ge0$, now in the paper. $C$ depends on a bound $r$ for $r_\theta$ (the
 paper: on $r_\theta$), on $C_G$, $\vartheta_0$ and the six constants. ``$r_\theta\le r_h$ for the uniform weights and
-$r_\theta=1$ for the quadrature weights'' is a remark. (28) is a hypothesis, as in the paper.
+$r_\theta=1$ for the quadrature weights'' is a remark. (30) is a hypothesis, as in the paper.
+
+\subsection{Theorem 7.6 (the bound is attained)}
+\paper On the family of Section~7.3 (the Laplacian $\mathcal E(q)=q^2$ on $(0,1)$ with $f=0$, $y_-=0$, $y_+=1$, the cone
+$K_2$ with $F_0(s,t,q)=-\log(st-q^2)-\frac12\log s-\frac12\log t$, $\vartheta_0=3$, the vertex rule and the uniform
+weights on the mesh with a first element of length $0<\ell\le\frac12$ and $k$ elements of length $(1-\ell)/k$),
+with $\mu_0>0$, $k\ell\ge8+5\mu_0$, $\delta=\mu_0/(19+12\mu_0)$ and $L=\log(15\mu_0/(4\varepsilon))$: (a)
+$\Lambda^*=1-\ell+\sqrt{k\ell(1-\ell)}$, $\frac8{15}\Lambda^*\le\Lambda_\infty(u(\mu))\le1+\frac{15}8\Lambda^*$ for every $\mu>0$, and
+$\frac12k^\gamma\le\Lambda^*\le1+k^\gamma$ for $\ell=\frac12k^{2\gamma-1}$, $0<\gamma\le\frac12$; (b) with $\bar\Lambda=1+\frac{15}8\Lambda^*$ and
+$\varepsilon\le15\mu_0/4$, Algorithm~1 at the radius $\beta=1/(150\bar\Lambda^2)$ never fails and returns after at most
+$2150\Lambda^{*2}L+1$ iterations, and Algorithm~3 from the radius $\frac14$ after at most $11500\Lambda^{*2}L+\Gamma$; (c) with
+$\varepsilon\le\ell\delta^2/4$, $0<\beta\le\frac14$ and $A$ finite, a run of Algorithm~1 that returns has made at least
+$\frac1{4\sqrt\beta}(\delta(\Lambda^*-1)/\sqrt{\mu_0}-1)$ and $\frac{1-2\sqrt\beta}{2\sqrt\beta}(L-\frac32)$ iterations, at the radius of (b) at least
+$5\Lambda^*(\delta(\Lambda^*-1)/\sqrt{\mu_0}-1)$ and $10\Lambda^*(L-\frac32)$, and Algorithm~3 from any radius $\beta\le\frac14$ makes at least
+$\frac1{56}(\delta(\Lambda^*-1)/\sqrt{\mu_0}-1)_+^2$ iterations of Algorithm~1 before it returns.
+\leanp \lean{bound\_attained}, \lean{Formal/Mesh.lean}; the definitions \lean{Sharp.K2}, \lean{Sharp.F2},
+\lean{Sharp.IsSharpMesh} in \lean{Formal/Defs/Mesh.lean}; the proofs in \lean{Formal/SharpCone.lean},
+\lean{SharpMesh.lean}, \lean{SharpPath.lean} and \lean{SharpBounds.lean}.
+\transc A mesh with \lean{IsSharpMesh}$(T,\ell)$: $K\ge1$, first vertex $0$, first element of length $\ell$, the $K$ others of
+length $(1-\ell)/K$; $\ell\le\frac12$; $\mu_0>0$; $K\ell\ge8+5\mu_0$. $D$ is the one-dimensional discretization of Section~7.1 with
+$f=0$, $y_-=0$, $y_+=1$ and $\theta_k=1/(2(K+1))$, and $P$ its program with the cone $K_2=\{s\ge0,\ t\ge0,\ q^2\le st\}$, the
+barrier $F_0$ and $\vartheta_0=3$. Write $\Lambda_s=1-\ell+\sqrt{K\ell(1-\ell)}$, $\bar\Lambda=1+\frac{15}8\Lambda_s$ and $\delta=\mu_0/(19+12\mu_0)$.
+(a) \lean{P.Standing}; (P) has a solution; $\Lambda_{\infty,\mathcal Q}(W^*)=\Lambda_s$ at every solution; $\frac8{15}\Lambda_s\le\Lambda_\infty(u)\le1+\frac{15}8\Lambda_s$
+at every central point with $\mu>0$, for the constant \lean{stab} itself (the least admissible bound); for all
+$0<\gamma\le\frac12$ with $\ell=\frac12K^{2\gamma-1}$, $\frac12K^\gamma\le\Lambda_s\le1+K^\gamma$. (b) For $0<\varepsilon$ with $4\varepsilon\le15\mu_0$, $L=\log(15\mu_0/(4\varepsilon))$
+and $\beta=1/(150\bar\Lambda^2)$: for every strictly feasible $x_0$, hierarchy, $0<\beta_c\le\beta$, output $s_0$ of Algorithm~2 from $x_0$
+at $\mu_0$ with the radii $\beta_c$ and $\beta$, and finite $A\subset(0,1)$ with $\beta/\sqrt3\in A$ and $\alpha\ge\beta/\sqrt3$ on $A$: every state
+that Algorithm~1 reaches from $s_0$ after $j$ iterations has a successor if its gap exceeds $\varepsilon$, and
+$j\le2150\Lambda_s^2L+1$; some reached state has a gap $\le\varepsilon$. For every strictly feasible $x_0$, hierarchy, $\beta_c>0$ and
+$A\subset(0,1)$ with $\{\alpha\in A:\alpha>\eta\}$ finite for every $\eta>0$: every run of Algorithm~3 with the starting radius $\frac14$ has
+$i\le11500\Lambda_s^2L+\Gamma$ iterations of Algorithm~1, $\Gamma=\max(1,\lceil\log_4(150\bar\Lambda^2)\rceil)$, and some run returns a pair with a gap
+$\le\varepsilon$. (c) For $0<\varepsilon\le\ell\delta^2/4$ and $Z=\delta(\Lambda_s-1)/\sqrt{\mu_0}-1$: for every $0<\beta\le\frac14$, strictly feasible
+$x_0$, hierarchy, $0<\beta_c\le\beta$, output $s_0$ of Algorithm~2 from $x_0$ at $\mu_0$ with the radii $\beta_c$ and $\beta$, and $A\subset(0,1)$:
+every state with a gap $\le\varepsilon$ that Algorithm~1 reaches from $s_0$ after $j$ iterations has $j\ge Z/(4\sqrt\beta)$ and
+$j\ge\frac{1-2\sqrt\beta}{2\sqrt\beta}(L-\frac32)$, and, if $\beta=1/(150\bar\Lambda^2)$, $j\ge5\Lambda_sZ$ and $j\ge10\Lambda_s(L-\frac32)$. For every $0<\beta_0\le\frac14$,
+strictly feasible $x_0$, hierarchy, $\beta_c>0$ and $A\subset(0,1)$: every state of Algorithm~3 with a gap $\le\varepsilon$, reached
+after $i$ iterations of Algorithm~1 in all, has $i\ge\frac1{56}\max(Z,0)^2$.
+\diff The lower bounds of (c) hold for every $A\subset(0,1)$, finite or not. The mesh is given by its lengths
+(its right end is $1$), and $K\ge1$, which also follows from $k\ell\ge8$, is part of \lean{IsSharpMesh}. ``$\Lambda^*(n)$ is of
+the order of $n^\gamma$'' is the consequence of the two bounds of (a). $\Gamma$ is written out, as in Theorem~7.5.
+Otherwise none.
 
 \section{Section 8}
 
-\subsection{The support bound (32)}
+\subsection{The support bound (38)}
 \leanp \lean{support\_bound}, \lean{Formal/PredictorCorrector.lean}.
 \transc A regular cone $K\subset\R^N$, a barrier $F$ with parameter $\vartheta$, a coordinate $t$, a vector $w$,
 $\mu>0$, $y\in\interior K$ with $y_t=1$, $v$ the Newton step at $y$ of $\inner w\cdot/\mu+F$ restricted to the slice
 $\{z_t=1\}$, with decrement $\delta=(-\inner{w/\mu+\nabla F(y)}v)^{1/2}<1$: for every $z\in K$ with $z_t=1$,
 $-\inner wz\le-\inner wy+\mu(\vartheta+(\delta+\sqrt\vartheta)\delta/(1-\delta))$.
-\diff None: this is (32) with $w=\bar\lambda_k$ and $\mu=\theta_k\mu$, stated for every $z$, that is for the supremum
+\diff None: this is (38) with $w=\bar\lambda_k$ and $\mu=\theta_k\mu$, stated for every $z$, that is for the supremum
 $\sigma_k$.
 
 \subsection{The certificate and the soundness of Algorithm 4}
 \paper Algorithm~4 ``stops with a certificate, the duality gap of a dual feasible correction of $\lambda$''
 (Section~8.1): once $\inner\lambda u\le\varepsilon$, $\hat\lambda=\lambda+\Theta H(u)GM(u)^{-1}r$ with the $t$-components set to the
-bound (32), and the method returns $(x,\hat\lambda)$ if $\inner{\hat\lambda}u\le\varepsilon$. No iteration count is claimed.
+bound (38), and the method returns $(x,\hat\lambda)$ if $\inner{\hat\lambda}u\le\varepsilon$. No iteration count is claimed.
 \leanp \lean{pc\_certificate}, \lean{pc\_sound}.
 \transc Distinguished coordinates $t_k$ with $(G_kx)_{t_k}=0$, $(a_k)_{t_k}=1$ and $K_k\subset\{v_{t_k}\ge0\}$.
 \lean{pc\_certificate}: for \lean{Standing}, $x$ strictly feasible, $\lambda_k\in\interior\Kd_k$, and a certificate
@@ -450,7 +490,7 @@ bound (32), and the method returns $(x,\hat\lambda)$ if $\inner{\hat\lambda}u\le
 the support iteration of lines 7--17 with the parameter $\theta_k\mu$, $\mu=\inner\lambda u/\bar\vartheta$;
 $\hat\lambda_k=\bar\lambda_k+be_{t_k}$; $\inner{\hat\lambda}u\le\varepsilon$): $\hat\lambda$ is dual feasible ($G^\top\hat\lambda=c$, $\hat\lambda_k\in\Kd_k$),
 $\inner{\hat\lambda}u\le\varepsilon$, and $c^\top x-c^\top x'\le\inner{\hat\lambda}u$ for every feasible $x'$. \lean{pc\_sound}: every
-state that Algorithm~4 reaches (started from Algorithm~2 with $\beta_c=\beta=1/4$ and $\mu_0$ by (13)) and that
+state that Algorithm~4 reaches (started from Algorithm~2 with $\beta_c=\beta=1/4$ and $\mu_0$ by (15)) and that
 has a certificate satisfies the same, with $x$ strictly feasible.
 \diff None; the hypothesis $K_k\subset\{t\ge0\}$ is the paper's ``when $K_k$ lies in the half-space $t\ge0$''.
 
@@ -465,7 +505,8 @@ Lemma~6.1(ii).
 deleted from the paper and the Lean on 15 October 2026: see \texttt{formalization.tex}.
 \item Places where the Lean proves more: Theorem~4.11(b) without the radius condition; Theorem~4.15
 for any admissible $i_0$; Lemma~4.4 and Lemma~4.3 also in the $\ell^2$ norms; Proposition~7.1 for any
-positive $S_k$; Lemma~4.8 for any admissible bound $L$.
+positive $S_k$; Lemma~4.8 for any admissible bound $L$; the lower bounds of Theorem~7.6(c) for every
+$A\subset(0,1)$.
 \item Encodings: stability constants in bound form; algorithms as transition relations; $\Delta_i$ with an
 infimum (Lemma~4.13); $\varpi$ instead of $\varpi^{-1}$ (Lemma~4.14(c)).
 \end{itemize}

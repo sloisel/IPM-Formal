@@ -375,7 +375,7 @@ end MainHelpers
 
 /-! ### The per-node bound (Theorem 4.11) -/
 
-/-- **Theorem 4.11 (a): the per-node bound.**  Suppose `Λ_∞(u(μ)) ≤ Λ̄` for `0 < μ ≤ μ₀` (21),
+/-- **Theorem 4.11 (a): the per-node bound.**  Suppose `Λ_∞(u(μ)) ≤ Λ̄` for `0 < μ ≤ μ₀` (23),
 `Λ̄ ≥ 1`, and run Algorithm 1 with a radius `β ≤ 1/(150 Λ̄²)` and a finite set `A ⊆ (0, 1)` of
 reductions containing `β/√ϑ_max`, from the output of Algorithm 2 run from `x₀` with the radius
 `β`, any levels and any `β_c ≤ β`.  Then Algorithm 1 never fails, and every pair `(x_j, λ_j)` it
@@ -756,7 +756,7 @@ end RefineHelpers
 
 /-! ### Radius refinement (Theorem 4.11 (c)) -/
 
-/-- **Theorem 4.11 (c), the counts.**  Under (21) with `Λ̄ ≥ 1`, Algorithm 3, run from `x₀` with
+/-- **Theorem 4.11 (c), the counts.**  Under (23) with `Λ̄ ≥ 1`, Algorithm 3, run from `x₀` with
 a starting radius `1/600 ≤ β ≤ 1/4`, calls Algorithm 1 at most `Γ` times, makes at most
 `800 √ϑ_max Λ̄² L + Γ` iterations of Algorithm 1 in all, failed searches included, and at most
 `Γ` Newton steps in the re-centerings. -/
@@ -902,10 +902,10 @@ theorem per_node_bound_c_output (P : ConicProgram X) (hP : P.Standing) {x₀ : X
   obtain ⟨-, -, hsub, heq⟩ := duality_gap P hP hβpos (by linarith) hμpos hN
   exact ⟨c, i, r, t, ht, hgap, hN.1, fun x'' hx'' => (hsub x'' hx'').trans_eq heq⟩
 
-/-- **Theorem 4.11 (c): radius refinement.**  Under (21) with `Λ̄ ≥ 1`, Algorithm 3, run from `x₀`
+/-- **Theorem 4.11 (c): radius refinement.**  Under (23) with `Λ̄ ≥ 1`, Algorithm 3, run from `x₀`
 with a starting radius `1/600 ≤ β ≤ 1/4` and any levels, `β_c` and `A`, calls Algorithm 1 at most
 `Γ = max(1, ⌈log₄(600 Λ̄² β)⌉)` times, makes at most `800 √ϑ_max Λ̄² L + Γ` iterations of
-Algorithm 1 in all (22), failed searches included, and at most `Γ` Newton steps in the
+Algorithm 1 in all (24), failed searches included, and at most `Γ` Newton steps in the
 re-centerings of line 7, and returns a pair whose duality gap, an upper bound for the
 suboptimality of `x`, is at most `ε`. -/
 theorem per_node_bound_c (P : ConicProgram X) (hP : P.Standing) {x₀ : X} (hx₀ : P.Interior x₀)

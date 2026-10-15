@@ -8,6 +8,7 @@ public import Formal.MeshHigher
 public import Formal.MeshLine
 public import Formal.MeshGrad
 public import Formal.MeshLineC
+public import Formal.SharpBounds
 
 /-!
 # Dependence on the mesh (Section 7)
@@ -72,7 +73,7 @@ discrete gradients lie in `R` when `max_e |e| ≤ h₀`, and `κ_θ = max_k (ω_
 (a) `Λ* ≤ √2 (1 + κ_θ^{1/2} max_R ℰ'' / min_R ℰ'')`.
 (b) The threshold of Theorem 6.5 satisfies
 `μ₁ = c₀ ω_θ / (Λ*(1 + Λ*)) ≥ c₀ ω_θ / (4 (1 + κ_θ^{1/2} max_R ℰ'' / min_R ℰ'')²)`.
-(c) If `r_θ ≤ r₀` and `μ₀ ≤ μ₊ ω_θ`, then (21) holds with a constant `Λ̄` that depends only on
+(c) If `r_θ ≤ r₀` and `μ₀ ≤ μ₊ ω_θ`, then (23) holds with a constant `Λ̄` that depends only on
 `ℰ`, `F₀`, `f`, `Ω`, `y₋`, `y₊`, `r₀` and `μ₊`, and `ϑ̄ μ₀ ≤ ϑ₀ μ₊ |Ω|`, so that the bound of
 Theorem 4.11 does not depend on the number of elements.
 (b) assumes an interior vertex (`K ≥ 1`), as the paper does when it uses `Λ* ≥ 1`: with one
@@ -125,7 +126,7 @@ theorem green_stability {d : ℕ} (ED : ElemDisc d) (hED : ED.IsVertexRule) (hθ
   ED.green_stability_main hED hθ Dτ hD hG
 
 /-- **Theorem 7.5: higher dimensions.**  Let `d ≥ 2`, let every `q*_k` lie in a compact set `R`
-of regular gradients with the constants of Theorem 6.5, let `r_θ ≤ r`, and let (28) hold with
+of regular gradients with the constants of Theorem 6.5, let `r_θ ≤ r`, and let (30) hold with
 `C_G` for `D*_τ = ∇²ℰ(∇y*_h|_τ)`.  Then the limit and the threshold of Theorem 6.5 satisfy
 `Λ* ≤ r_θ^{1/2} C_G log n` and `μ₁ ≥ c₀ ω_θ / (2 r_θ C_G² log² n)`.  Algorithm 3, started with the
 radius `1/4` from a strictly feasible point with a prescribed value `μ₀ ≤ μ₁` and a tolerance
@@ -135,7 +136,7 @@ radius `1/4` from a strictly feasible point with a prescribed value `μ₀ ≤ �
 `Λ̄ = 1 + (3/2) Λ*` is the number of calls of Algorithm 1 in Theorem 4.11 (c), and `C` depends
 only on `r`, `C_G`, `ϑ₀` and the constants of Theorem 6.5.  Here `|Ω| = ∑_k ω_k`, the rule
 integrating constants exactly.  The geometry of the mesh (a convex polytope, a shape regular
-quasi-uniform simplicial mesh) enters only through (28), which is a hypothesis.  The space `V_h⁰`
+quasi-uniform simplicial mesh) enters only through (30), which is a hypothesis.  The space `V_h⁰`
 is not trivial (`m ≥ 1`), as the paper assumes when it uses `Λ* ≥ 1`: without an interior
 vertex, `𝒬 = 0` and `Λ* = 0`. -/
 theorem higher_dimensions {d : ℕ} (hd : 2 ≤ d) (δ μbar L1 L2 lam L3 r CG ϑ0 : ℝ) :
@@ -162,5 +163,91 @@ theorem higher_dimensions {d : ℕ} (hd : 2 ≤ d) (δ μbar L1 L2 lam L3 r CG �
           (ED.toConic K0 F0 ϑ0).gap t.cur.x t.cur.l ≤ ε) ∧
         L ≤ Real.log (c₀ * ϑ0 * (∑ k, ED.ω k) / ε) :=
   ElemDisc.higher_dimensions_main hd δ μbar L1 L2 lam L3 r CG ϑ0
+
+/-! ### The bound is attained (Section 7.3) -/
+
+/-- **Theorem 7.6: the bound is attained.**  The Laplacian `ℰ(q) = q²` on `Ω = (0, 1)` with `f = 0`,
+`y₋ = 0` and `y₊ = 1`, with the cone `K₂` and the barrier
+`F₀(s, t, q) = -log(st - q²) - ½ log s - ½ log t`, `ϑ₀ = 3`, discretized with the vertex rule and
+the uniform weights `θ_k = 1/n` on the mesh whose first element has the length `0 < ℓ ≤ ½` and
+whose other `k = K` elements have the length `(1 - ℓ)/k`.  Let `μ₀ > 0`, `kℓ ≥ 8 + 5μ₀`,
+`δ = μ₀/(19 + 12 μ₀)` and `L = log(15 μ₀/(4ε))`.
+(a) Assumption 2.2 holds, (P) has a solution, `Λ* = 1 - ℓ + (kℓ(1 - ℓ))^{1/2}`, and
+`(8/15) Λ* ≤ Λ_∞(u(μ)) ≤ 1 + (15/8) Λ*` for every `μ > 0`.  For `ℓ = ½ k^{2γ-1}` with
+`0 < γ ≤ ½`, `½ k^γ ≤ Λ* ≤ 1 + k^γ`.
+(b) Let `Λ̄ = 1 + (15/8) Λ*` and `ε ≤ 15 μ₀/4`.  Algorithm 1, run from the output of Algorithm 2 at
+`μ₀` with the radius `β = 1/(150 Λ̄²)` and a finite set `A ⊆ (0, 1)` whose smallest element is
+`β/√3`, never fails and returns a pair with a duality gap of at most `ε` after at most
+`2150 Λ*² L + 1` iterations; Algorithm 3, started with the radius `1/4`, returns such a pair after
+at most `11 500 Λ*² L + Γ` iterations of Algorithm 1, where `Γ = max(1, ⌈log₄(150 Λ̄²)⌉)` is the
+`Γ` of Theorem 4.11 (c).
+(c) Let `ε ≤ ℓδ²/4` and `0 < β ≤ 1/4`.  If Algorithm 1, run from the output of Algorithm 2 at `μ₀`
+with the radius `β` and a set `A ⊆ (0, 1)`, returns, then it has made at least
+`(1/(4√β))(δ(Λ* - 1)/√μ₀ - 1)` and at least `((1 - 2√β)/(2√β))(L - 3/2)` iterations, at the radius
+of (b) at least `5 Λ* (δ(Λ* - 1)/√μ₀ - 1)` and `10 Λ* (L - 3/2)`.  Algorithm 3, started with any
+radius `0 < β ≤ 1/4`, makes at least `(1/56)(δ(Λ* - 1)/√μ₀ - 1)₊²` iterations of Algorithm 1
+before it returns.  The lower bounds do not need `A` to be finite. -/
+theorem bound_attained (T : Mesh1) (ℓ : ℝ) (hT : Sharp.IsSharpMesh T ℓ) (hℓ : ℓ ≤ 1 / 2)
+    (μ₀ : ℝ) (hμ₀ : 0 < μ₀) (hKℓ : 8 + 5 * μ₀ ≤ T.K * ℓ) :
+    let D := T.disc (fun _ => 0) 0 1 (fun _ => 1 / (2 * ((T.K : ℝ) + 1)))
+    let P := D.toConic Sharp.K2 Sharp.F2 3
+    let Λs : ℝ := 1 - ℓ + Real.sqrt (T.K * ℓ * (1 - ℓ))
+    let Λbar : ℝ := 1 + 15 / 8 * Λs
+    let δ : ℝ := μ₀ / (19 + 12 * μ₀)
+    (P.Standing ∧ (∃ xs, P.IsSolution xs) ∧
+      (∀ xs, P.IsSolution xs → D.gradStab (D.wStar Sharp.K2 xs) = Λs) ∧
+      (∀ μ, 0 < μ → ∀ x, P.IsCentral μ x →
+        8 / 15 * Λs ≤ P.stab (P.u x) ∧ P.stab (P.u x) ≤ 1 + 15 / 8 * Λs) ∧
+      ∀ γ : ℝ, 0 < γ → γ ≤ 1 / 2 → ℓ = 1 / 2 * (T.K : ℝ) ^ (2 * γ - 1) →
+        1 / 2 * (T.K : ℝ) ^ γ ≤ Λs ∧ Λs ≤ 1 + (T.K : ℝ) ^ γ) ∧
+    (∀ ε, 0 < ε → 4 * ε ≤ 15 * μ₀ →
+      let L := Real.log (15 * μ₀ / (4 * ε))
+      let β := 1 / (150 * Λbar ^ 2)
+      (∀ (x₀ : D.Var) (V : ℕ → Submodule ℝ D.Var) (J : ℕ) (βc : ℝ) (m : ℕ) (s₀ : P.State)
+          (A : Set ℝ), P.Interior x₀ → IsHierarchy V J → 0 < βc → βc ≤ β →
+          P.Alg2Out V J βc β μ₀ x₀ m s₀ → A.Finite → A ⊆ Set.Ioo 0 1 →
+          β / Real.sqrt 3 ∈ A → (∀ α ∈ A, β / Real.sqrt 3 ≤ α) →
+        (∀ j s, P.Reach β ε A s₀ j s →
+          (ε < P.gap s.x s.l → ∃ s', P.Step β A s s') ∧ (j : ℝ) ≤ 2150 * Λs ^ 2 * L + 1) ∧
+        ∃ j s, P.Reach β ε A s₀ j s ∧ P.gap s.x s.l ≤ ε) ∧
+      ∀ (x₀ : D.Var) (V : ℕ → Submodule ℝ D.Var) (J : ℕ) (βc : ℝ) (A : Set ℝ),
+        P.Interior x₀ → IsHierarchy V J → 0 < βc → A ⊆ Set.Ioo 0 1 →
+        (∀ η > 0, {α ∈ A | η < α}.Finite) →
+        let Γ : ℕ := max 1 ⌈Real.logb 4 (150 * Λbar ^ 2)⌉₊
+        (∀ c i r t, P.Alg3Reach V J βc (1 / 4) μ₀ ε A x₀ c i r t →
+          (i : ℝ) ≤ 11500 * Λs ^ 2 * L + Γ) ∧
+        ∃ c i r t, P.Alg3Reach V J βc (1 / 4) μ₀ ε A x₀ c i r t ∧ P.gap t.cur.x t.cur.l ≤ ε) ∧
+    ∀ ε, 0 < ε → ε ≤ ℓ * δ ^ 2 / 4 →
+      let L := Real.log (15 * μ₀ / (4 * ε))
+      let Z := δ * (Λs - 1) / Real.sqrt μ₀ - 1
+      (∀ (β : ℝ) (x₀ : D.Var) (V : ℕ → Submodule ℝ D.Var) (J : ℕ) (βc : ℝ) (m : ℕ)
+          (s₀ : P.State) (A : Set ℝ), 0 < β → β ≤ 1 / 4 → P.Interior x₀ → IsHierarchy V J →
+          0 < βc → βc ≤ β → P.Alg2Out V J βc β μ₀ x₀ m s₀ → A ⊆ Set.Ioo 0 1 →
+        ∀ j s, P.Reach β ε A s₀ j s → P.gap s.x s.l ≤ ε →
+          1 / (4 * Real.sqrt β) * Z ≤ j ∧
+          (1 - 2 * Real.sqrt β) / (2 * Real.sqrt β) * (L - 3 / 2) ≤ j ∧
+          (β = 1 / (150 * Λbar ^ 2) → 5 * Λs * Z ≤ j ∧ 10 * Λs * (L - 3 / 2) ≤ j)) ∧
+      ∀ (β₀ : ℝ) (x₀ : D.Var) (V : ℕ → Submodule ℝ D.Var) (J : ℕ) (βc : ℝ) (A : Set ℝ),
+        0 < β₀ → β₀ ≤ 1 / 4 → P.Interior x₀ → IsHierarchy V J → 0 < βc → A ⊆ Set.Ioo 0 1 →
+        ∀ c i r t, P.Alg3Reach V J βc β₀ μ₀ ε A x₀ c i r t → P.gap t.cur.x t.cur.l ≤ ε →
+          1 / 56 * max Z 0 ^ 2 ≤ i := by
+  intro D P Λs Λbar δ
+  have hKℓ8 : 8 ≤ T.K * ℓ := by linarith
+  refine ⟨⟨Sharp.standing T, ⟨_, Sharp.isSolution_xsol hT⟩,
+    fun xs _ => Sharp.lamStar_eq hT hℓ hKℓ8 xs,
+    fun μ hμ x hx => Sharp.stab_bounds hT hℓ hKℓ8 hμ hx, fun γ hγ0 hγ hℓγ => ?_⟩,
+    fun ε hε hεμ => ⟨fun x₀ V J βc m s₀ A hx₀ hV hβc hβcβ hs₀ hA hA01 hAmin hAlb =>
+      Sharp.alg1_upper hT hℓ hμ₀ hKℓ hε hεμ hx₀ rfl hβc hβcβ hV hs₀ hA hA01 hAmin hAlb,
+      fun x₀ V J βc A hx₀ hV hβc hA01 hAfin =>
+      Sharp.alg3_upper hT hℓ hμ₀ hKℓ hε hεμ hx₀ hβc hV hA01 hAfin⟩,
+    fun ε hε hεδ => ⟨fun β x₀ V J βc m s₀ A _ hβ4 hx₀ hV hβc hβcβ hs₀ hA01 j s hs hgap =>
+      ⟨(Sharp.alg1_lower hT hℓ hμ₀ hKℓ hε hεδ hx₀ hβc hβcβ hβ4 hV hs₀ hA01 j s hs hgap).1,
+        (Sharp.alg1_lower hT hℓ hμ₀ hKℓ hε hεδ hx₀ hβc hβcβ hβ4 hV hs₀ hA01 j s hs hgap).2,
+        fun hβ => Sharp.alg1_lower_b hT hℓ hμ₀ hKℓ hε hεδ hx₀ hβ hβc hβcβ hV hs₀ hA01 j s hs
+          hgap⟩,
+      fun β₀ x₀ V J βc A hβ₀ hβ₀4 hx₀ hV hβc hA01 c i r t ht hgap =>
+      Sharp.alg3_lower hT hℓ hμ₀ hKℓ hεδ hx₀ hβ₀ hβ₀4 hβc hV hA01 c i r t ht hgap⟩⟩
+  subst hℓγ
+  exact Sharp.lamS_gamma hT.one_le hγ0 hγ
 
 end IPM

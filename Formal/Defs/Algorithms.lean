@@ -47,7 +47,7 @@ variable (P : ConicProgram X)
 /-! ### Algorithm 1: path following with one Newton step per reduction -/
 
 /-- The reduction `α` passes the test of line 7 of Algorithm 1 at `(x, μ)` with the radius `β`,
-where `d` is the Newton step (10) towards `(1 - α) μ` (lines 5 and 6): the step is at most `r̄`
+where `d` is the Newton step (12) towards `(1 - α) μ` (lines 5 and 6): the step is at most `r̄`
 in the local norm at every node, and the new pair has nodal proximity at most `β` at
 `(1 - α) μ`. -/
 def Passes (β μ α : ℝ) (x d : X) : Prop :=
@@ -104,7 +104,7 @@ inductive LevelRun (V : Submodule ℝ X) (μ βi : ℝ) (xs : X) : ℕ → X →
   | step {m : ℕ} {x x' : X} :
       LevelRun V μ βi xs m x → P.LevelStep V μ βi x x' → LevelRun V μ βi xs (m + 1) x'
 
-/-- The value (13) that line 1 of Algorithm 2 gives to `μ₀` when it is not prescribed:
+/-- The value (15) that line 1 of Algorithm 2 gives to `μ₀` when it is not prescribed:
 `μ₀ = -cᵀM(u₀)⁻¹b / bᵀM(u₀)⁻¹b` with `b = Gᵀ Θ ∇F(u₀)`, or `1` if this value is not positive;
 here `z = M(u₀)⁻¹ b`. -/
 def DefaultMu (x₀ : X) (μ₀ : ℝ) : Prop :=

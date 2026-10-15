@@ -31,5 +31,9 @@ public import Formal.MeshHigher
 public import Formal.MeshLine
 public import Formal.MeshGrad
 public import Formal.MeshLineC
+public import Formal.SharpCone
+public import Formal.SharpMesh
+public import Formal.SharpPath
+public import Formal.SharpBounds
 public import Formal.Mesh
 public import Formal.PredictorCorrector

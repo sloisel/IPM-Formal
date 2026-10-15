@@ -418,26 +418,33 @@ theorem one_newton_step (P : ConicProgram X) (hP : P.Standing) {x d : X} {l : P.
   · exact ⟨(newton_nodes hP hx hμ hd hr fun k => localNorm_le_norm2 hP (P.u x) (P.Gv d) k).1,
       newton_proxTwo hP hx hμ hr⟩
 
-/-- **Lemma 4.6: elementary properties.**  At `y ∈ int K`: (a) `1 ≤ Λ_∞(y) ≤ θ_min^{-1/2}`;
-(b) `σ_∞(y) ≤ √ϑ_max Λ_∞(y)`, while `‖Q_y y‖_{y,2} ≤ √ϑ̂`. -/
-theorem stability_elementary [Nontrivial X] (P : ConicProgram X) (hP : P.Standing) {y : P.Y}
+/-- **Lemma 4.6: elementary properties.**  At `y ∈ int K`: (a) if `X ≠ 0`, `1 ≤ Λ_∞(y)`, and
+`Λ_∞(y) ≤ θ_min^{-1/2}` (for every `X`); (b) `σ_∞(y) ≤ √ϑ_max Λ_∞(y)`, while
+`‖Q_y y‖_{y,2} ≤ √ϑ̂`.  (For `X = 0`, `Q_y = 0` and `Λ_∞(y) = 0`.) -/
+theorem stability_elementary (P : ConicProgram X) (hP : P.Standing) {y : P.Y}
     (hy : ∀ k, y k ∈ interior (P.K k)) :
-    (∀ L, P.StabBound y L → 1 ≤ L) ∧ P.StabBound y (1 / Real.sqrt P.θmin) ∧
+    (Nontrivial X → ∀ L, P.StabBound y L → 1 ≤ L) ∧ P.StabBound y (1 / Real.sqrt P.θmin) ∧
       (∀ L, P.StabBound y L → P.SpeedBound y (Real.sqrt P.ϑmax * L)) ∧
       ∀ z, P.IsProj y y z → P.norm2 y (P.Gv z) ≤ Real.sqrt P.ϑhat := by
   have hW := hP.posDef hy
-  have h1 : ∀ L, P.StabBound y L → 1 ≤ L := by
-    intro L hL
-    obtain ⟨x, hx⟩ := exists_ne (0 : X)
+  have h1 : Nontrivial X → ∀ L, P.StabBound y L → 1 ≤ L := by
+    intro hX L hL
+    obtain ⟨x, hx⟩ := @exists_ne X hX 0
     obtain ⟨k, hk⟩ := hP.Gv_injective hx
     have hpos : 0 < P.wMax (P.H y) (P.Gv x) :=
       (wNorm_pos (hW k) hk).trans_le (wNorm_le_wMax (P.H y) (P.Gv x) k)
     have := hL (P.Gv x) x (isProjW_self hP.θ_pos hW x)
     nlinarith
   refine ⟨h1, stabBoundW_inv_sqrt hP hW, fun L hL z hz => ?_, fun z hz => ?_⟩
-  · calc P.maxNorm y (P.Gv z) ≤ L * P.wMax (P.H y) y := hL y z hz
-      _ ≤ L * Real.sqrt P.ϑmax :=
-          mul_le_mul_of_nonneg_left (wMax_H_self_le hP hy) (by linarith [h1 L hL])
+  · -- an admissible bound is nonnegative, since `‖y‖_{y,∞} > 0`
+    have hL0 : 0 ≤ L := by
+      have hb : P.maxNorm y (P.Gv z) ≤ L * P.wMax (P.H y) y := hL y z hz
+      have hm : 0 ≤ P.maxNorm y (P.Gv z) := wMax_nonneg _ _
+      by_contra hneg
+      have := mul_neg_of_neg_of_pos (lt_of_not_ge hneg) (wMax_H_self_pos hP hy)
+      linarith
+    calc P.maxNorm y (P.Gv z) ≤ L * P.wMax (P.H y) y := hL y z hz
+      _ ≤ L * Real.sqrt P.ϑmax := mul_le_mul_of_nonneg_left (wMax_H_self_le hP hy) hL0
       _ = Real.sqrt P.ϑmax * L := mul_comm _ _
   · rw [norm2_eq_wTwo]
     calc P.wTwo (P.H y) (P.Gv z) ≤ P.wTwo (P.H y) y := wTwo_proj_le hP hW hz
@@ -676,7 +683,7 @@ theorem continuation_stab_point (P : ConicProgram X) (hP : P.Standing) {y y' : P
   simp only [not_forall] at hX
   obtain ⟨x₀, hx₀⟩ := hX
   have : Nontrivial X := ⟨⟨x₀, 0, hx₀⟩⟩
-  have hL1 : 1 ≤ L := (stability_elementary P hP hy).1 L hL
+  have hL1 : 1 ≤ L := (stability_elementary P hP hy).1 this L hL
   obtain ⟨ρ, hρdef⟩ : ∃ ρ, ρ = P.maxNorm y (y' - y) := ⟨_, rfl⟩
   rw [← hρdef] at h
   have hρ0 : 0 ≤ ρ := hρdef ▸ wMax_nonneg _ _
@@ -705,7 +712,7 @@ theorem continuation_speed (P : ConicProgram X) (hP : P.Standing) {y y' : P.Y}
   simp only [not_forall] at hX
   obtain ⟨x₀, hx₀⟩ := hX
   have : Nontrivial X := ⟨⟨x₀, 0, hx₀⟩⟩
-  have hL1 : 1 ≤ L := (stability_elementary P hP hy).1 L hL
+  have hL1 : 1 ≤ L := (stability_elementary P hP hy).1 this L hL
   have hL' : P.StabBound y' (3 / 2 * L) := continuation_stab_point P hP hy hy' hL h
   obtain ⟨ρ, hρdef⟩ : ∃ ρ, ρ = P.maxNorm y (y' - y) := ⟨_, rfl⟩
   rw [← hρdef] at h
@@ -784,7 +791,7 @@ theorem distance_from_proximity (P : ConicProgram X) (hP : P.Standing) {μ β Λ
   simp only [not_forall] at hX
   obtain ⟨x₀, hx₀⟩ := hX
   have : Nontrivial X := ⟨⟨x₀, 0, hx₀⟩⟩
-  have hΛ1 : 1 ≤ Λbar := (stability_elementary P hP hxc_int).1 Λbar hL
+  have hΛ1 : 1 ≤ Λbar := (stability_elementary P hP hxc_int).1 this Λbar hL
   obtain ⟨ρ, hρdef⟩ : ∃ ρ, ρ = P.maxNorm (P.u xc) (P.u x - P.u xc) := ⟨_, rfl⟩
   rw [← hρdef] at hρ ⊢
   have hρ0 : 0 ≤ ρ := hρdef ▸ wMax_nonneg _ _

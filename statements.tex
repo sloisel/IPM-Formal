@@ -179,12 +179,12 @@ and $\bn{G\Delta x}{u}{2}\le\Pi_2(x,\lambda;\mu^+)$.
 
 \subsection{Lemma 4.6 (elementary properties)}
 \leanp \lean{stability\_elementary} (a), (b); \lean{speed\_on\_path} (c).
-\transc For $u\in\interior K$: (a) if $X\ne0$, every admissible bound of $\Lambda_\infty(u)$ is at least $1$, and
-$\theta_{\min}^{-1/2}$ is admissible; (b) if $L$ is admissible for $\Lambda_\infty(u)$ then $\sqrt{\vartheta_{\max}}L$ is
+\transc For $u\in\interior K$: (a) if $X\ne0$, every admissible bound of $\Lambda_\infty(u)$ is at least $1$; and,
+for every $X$, $\theta_{\min}^{-1/2}$ is admissible; (b) if $L$ is admissible for $\Lambda_\infty(u)$ then $\sqrt{\vartheta_{\max}}L$ is
 admissible for $\sigma_\infty(u)$, and $\bn{Q_uu}{u}{2}\le\sqrt{\hat\vartheta}$; (c) for a selection $x(\mu)$ of central
 points and $\mu>0$, $\sigma_\infty(u(\mu))=\bn{G(\mu\dot x(\mu))}{u(\mu)}{\infty}$.
-\diff (a) needs $X\ne0$ (with no variables, $\Lambda_\infty=0$). ``Which is $\sqrt n$ for the uniform weights''
-is a remark.
+\diff None. The Lean proves the upper bound of (a), and (b), also for $X=0$, where $Q_u=0$ and
+$\Lambda_\infty(u)=0$. ``Which is $\sqrt n$ for the uniform weights'' is a remark.
 
 \subsection{Corollary 4.7 (the two sources of the Newton step)}
 \leanp \lean{two\_sources}.
@@ -458,9 +458,9 @@ has a certificate satisfies the same, with $x$ strictly feasible.
 
 \begin{itemize}
 \item Hypotheses that exclude degenerate cases, now written in the paper: $\varepsilon\le(1+\beta)\bar\vartheta\mu_0$
-(Theorem~3.1); $\varepsilon\le5\bar\vartheta\mu_0/4$ (Theorem~4.11(b), (c), Theorem~7.5); $X\ne0$ (Theorem~5.3); an
-interior vertex (Theorem~7.3(b), Theorem~7.5). In the Lean only: $X\ne0$ in Lemma~4.6(a), whose lower bound
-$1\le\Lambda_\infty(u)$ fails for $X=0$, and $L\ge0$ in Lemma~6.1(ii).
+(Theorem~3.1); $\varepsilon\le5\bar\vartheta\mu_0/4$ (Theorem~4.11(b), (c), Theorem~7.5); $X\ne0$ (Lemma~4.6(a),
+Theorem~5.3); an interior vertex (Theorem~7.3(b), Theorem~7.5). In the Lean only: $L\ge0$ in
+Lemma~6.1(ii).
 \item The $\bar\sigma_\infty$ count of Theorem~4.11(c), the second count of Theorem~7.5 and Lemma~6.6,
 deleted from the paper and the Lean on 15 October 2026: see \texttt{formalization.tex}.
 \item Places where the Lean proves more: Theorem~4.11(b) without the radius condition; Theorem~4.15

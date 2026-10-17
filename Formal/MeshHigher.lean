@@ -192,7 +192,7 @@ theorem higher_dimensions_main (hd : 2 ≤ d) (δ μbar L1 L2 lam L3 r CG ϑ0 : 
     rw [hΛsdef, ← hWsq]
     exact Discretization.one_le_of_gradStabBound hθ hWsPD hk₀
       (Discretization.gradStabBound_gradStab hθ hWsPD)
-  -- (A): Lemma 7.4 with the bound (31)
+  -- (A): Lemma 7.4 with the bound (32)
   obtain ⟨Dτ, hDτ⟩ : ∃ Dτ : Fin ED.nel → EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d),
       Dτ = fun τ => hessOp (energy K0) (ED.elemGrad xs τ) := ⟨_, rfl⟩
   rw [← hDτ] at hGB

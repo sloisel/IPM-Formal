@@ -139,7 +139,7 @@ def IsGreen (D : Fin ED.nel → EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSp
 /-- `‖∇g‖_{L¹(Ω)} = ∑_τ |τ| |∇g|_τ|`. -/
 def gradL1 (g : EuclideanSpace ℝ (Fin ED.m)) : ℝ := ∑ τ, ED.vol τ * ‖ED.egrad τ g‖
 
-/-- The bound (31): `max_τ ‖D_τ‖ ‖∇𝒢‖_{L¹(Ω)} ≤ C_G log n` for all `τ₀` and `η`, `|η| = 1`. -/
+/-- The bound (32): `max_τ ‖D_τ‖ ‖∇𝒢‖_{L¹(Ω)} ≤ C_G log n` for all `τ₀` and `η`, `|η| = 1`. -/
 def GreenBound (D : Fin ED.nel → EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d))
     (CG : ℝ) : Prop :=
   ∀ τ₀ η, ‖η‖ = 1 → ∀ g, ED.IsGreen D τ₀ η g → (⨆ τ, ‖D τ‖) * ED.gradL1 g ≤ CG * Real.log ED.n

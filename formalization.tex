@@ -37,7 +37,7 @@ Lib: three-point identity, polarization, PD weights, calculus, comparison, Riesz
 Theorem 2.1, Proposition 2.3 (central path: existence, uniqueness, $C^1$, $\mu\dot u=Q_uu$) & done\\
 Section 3: Theorem 3.1, Propositions 3.2, 3.3 (Algorithm 2: counting, termination) & done\\
 Lemmas 4.2--4.9, Corollary 4.7, Theorem 4.10(a,b) & done\\
-Algorithm 4: support bound (39), certificate, soundness & done\\
+Algorithm 4: support bound (40), certificate, soundness & done\\
 Theorem 4.10(c): counts, termination, output & done\\
 Theorem 4.10, the $\bar\sigma$ count & deleted (last section)\\
 Section 4.4 (Lemmas 4.12, 4.13, Theorem 4.14) & done\\
@@ -45,7 +45,7 @@ Lemma 5.2, Theorem 5.3 (with $X\ne0$) & done\\
 Section 6 (Lemma 6.1 with $L\ge0$; Lemmas 6.2--6.4; Theorem 6.5; Lemma 6.6 deleted) & done\\
 Proposition 7.1, Lemma 7.4 & done\\
 Theorem 7.5 (with $m\ge1$) & done\\
-Theorem 7.6 (the bound is attained; \texttt{Sharp*.lean}) & done\\
+Lemmas 7.6--7.8, Theorem 7.9 (the bound is attained; \texttt{Sharp*.lean}) & done\\
 Theorem 7.3(a,b) (with $K\ge1$ in (b)) & done\\
 Lemma 7.2 (\texttt{Lib/Argmin.lean}, \texttt{MeshGrad.lean}) & done\\
 Theorem 7.3(c) (\texttt{MeshLineC.lean}) & done
@@ -496,7 +496,7 @@ every bound, and $\Lambda^*$ itself, is at least $1$; this needs $V_h^0\ne0$, a 
 to the statement ($m=0$ gives $\Lambda^*=0$, $\mu_1=0$ in Lean, and the inequality for $\mu_1$
 fails).  Then $\Lambda^*(1+\Lambda^*)\le2\Lambda^{*2}\le2r_\theta C_G^2\log^2n$.  The vertex rule puts
 $d+1\ge3$ nodes on an element, so $\log n\ge\log3>1$ and $\bar\Lambda=1+\frac32\Lambda^*\le A\log n$.
-Theorem~4.10(c) with $\beta_0=\frac14$ (counts and output), with (24) from Theorem~6.5 at the central
+Theorem~4.10(c) with $\beta_0=\frac14$ (counts and output), with (25) from Theorem~6.5 at the central
 points (unique), gives the count; $\Gamma$ matches since $600\bar\Lambda^2/4=150\bar\Lambda^2$.  Finally $\bar\vartheta=\vartheta_0$,
 $\mu_0\le\mu_1\le c_0\omega_\theta/2$ and $\omega_\theta\le\sum_k\theta_k(\omega_k/\theta_k)=\sum_k\omega_k$ bound $L$.
 
@@ -592,10 +592,11 @@ $\mu_e=\mu\theta_e/(|e|/2)\in[\mu_-,\mu_+]$ with $\mu_-=c_0/(4r_0(1+r_0^{1/2}Q)^
 gradients lie in $[-Z,Z]$, $g''\in[G_-,G_+]$ on the compact box, and \texttt{stab\_far} (Lemma~6.3's
 identity $W(\mu)=\mu S(u)$, Proposition~7.1, Lemma~6.1) gives $1+\sqrt2(1+r_0^{1/2}G_+/G_-)$.
 
-\section{Theorem 7.6}
+\section{Lemmas 7.6--7.8 and Theorem 7.9}
 
 \texttt{Formal/SharpCone.lean}, \texttt{SharpMesh.lean}, \texttt{SharpPath.lean},
-\texttt{SharpBounds.lean}; the statement is \texttt{bound\_attained} in \texttt{Formal/Mesh.lean}.
+\texttt{SharpBounds.lean}; the statement of the theorem is \texttt{bound\_attained} in \texttt{Formal/Mesh.lean}, and
+the three lemmas are the lemmas of those files that \texttt{statements.tex} lists under them.
 
 \emph{The barrier.}  The project had no proof that $F_0(s,t,q)=-\log(st-q^2)-\frac12\log s-\frac12\log t$ is a
 $3$-logarithmically homogeneous self-concordant barrier for $K_2$.  Along a line $u+\tau v$, with
@@ -605,35 +606,40 @@ $6cx-2x^3-\alpha^3-\beta^3$.  Three sums of squares give $4c\le x^2$, $\alpha^2\
 and the self-concordance inequality is then a scalar inequality in $x,c,\alpha,\beta$.  The derivatives along
 lines are identified with \texttt{hessOp} and \texttt{third} by the uniqueness of derivatives.
 
-\emph{The stability constant.}  For weights constant on the elements, (35) is proved in both
+\emph{The stability constant.}  For weights constant on the elements, (36) is proved in both
 directions (\texttt{gradStabBound\_wElem\_iff}): the projection is computed from the one-dimensional
 formula of Proposition~7.1's proof, the supremum is attained at $\bar z_e=1$, $\bar z_j=-1$.  At a central
 point the slack equation $1/\mu_e=1/\rho+1/(2s)$ holds at every node (first-order condition in the
 direction of $s_k$), the two nodes of an element carry the same $\rho$ (uniqueness of the slack
 equation), and the Schur complements are computed in closed form; with $\mu_e S_e\in[\frac43,\frac52]$,
 Lemma~6.1 gives (a).  The fluxes $\zeta_e/(\rho_e|e|)$ are equal by the first-order condition in the
-directions of the unknowns, which gives the drift $1-\zeta_\ell(\mu_0)\ge\delta$.
+directions of the unknowns, which gives the drift $1-\zeta_1(\mu_0)\ge\delta$ of Lemma~7.7(c).
 
 \emph{The counts.}  The upper bounds of the remark after the theorem (\texttt{alg1\_upper}, \texttt{alg3\_upper})
 are Theorem~4.10(a), (b), (c) with $\vartheta_{\max}=\bar\vartheta=3$ and $\bar\Lambda\le\frac{23}8\Lambda^*$; the existence of a returning
 run of Algorithm~1 follows from ``never fails'' and the count.  For (b), the proximity bounds $\rho$ through the direction $(1,0,0)$: every dual point has the
 $s$-component $\omega_k$ (the dual equation in the direction of $s_k$), so that $|\langle\psi_k,(1,0,0)\rangle|\le\pi_k\|(1,0,0)\|_{u_k}$
-gives (33).  The run invariant (\texttt{run\_inv}) carries $\mu_j\le(1-a)^j\mu_0$ for reductions $\ge a$, the bound
-$2\sqrt{\beta\mu_\ell(\mu_0)}\sum_{i<j}(1-a)^{i/2}$ on the movement of $\zeta_\ell$, and $\rho_k(x_j)\ge(1-\bar r-\bar r^2/2)^j\rho_k(x_0)$, with $a=0$
+gives (34), Lemma~7.6(b).  The run invariant (\texttt{run\_inv}) carries $\mu_j\le(1-a)^j\mu_0$ for reductions $\ge a$, the bound
+$2\sqrt{\beta\mu_0/(m\ell)}\sum_{i<j}(1-a)^{i/2}$ on the movement of $\zeta_1$, and $\rho_k(x_j)\ge(1-\bar r-\bar r^2/2)^j\rho_k(x_0)$, with $a=0$
 for Algorithm~1 and $a=\beta/\sqrt3$ for the last call of Algorithm~3; \texttt{step\_factor} gives
 $1-\bar r-\bar r^2/2\ge e^{-(10/3)\sqrt\beta}$ for $\beta\le\frac14$ (with $y=2\sqrt\beta$, the inverse of the factor is $1+x\le e^x$, and
 $x\le5y/3$ reduces to $y(1-y)(4+5y)\ge0$).  \texttt{alg1\_lower} is the count for every radius,
-$N\ge\max\{\eta,L-\frac32\}/(4\sqrt\beta)$: the speed limit and $N\ge3(L-\frac32)/(10\sqrt\beta)$ from the slack.  At the radius $1/(150\bar\Lambda^2)$ of Theorem~4.10,
-$1/(4\sqrt\beta)\ge5\Lambda^*\ge\eta/56$, as $\delta\le\sqrt{\mu_0}/30$ (\texttt{delta\_le\_sqrt}).  For Algorithm~3 the invariant
+$N\ge\max\{\eta,L-\frac32\}/(4\sqrt\beta)$, for a run whose returned pair has $\zeta_1\ge1-\delta/2$: the speed limit and
+$N\ge3(L-\frac32)/(10\sqrt\beta)$ from the slack.  That end bound comes from the objective, $\ell(\zeta_1-1)^2\le\varepsilon\le\ell\delta^2/4$
+(\texttt{end\_obj}, \texttt{end\_obj\_run}), or, in the setting of Theorem~4.10(a) with $\varepsilon\le\delta/4$, from its tracking
+estimate (\texttt{end\_track}), the two cases of Lemma~7.8(c): the local norm at $u(\mu_N)$ moves $\zeta_1$ by at most $\frac1{20}\sqrt{3\mu_N/(4m\ell)}\le\delta/4$, with
+$\mu_N\le\frac49\varepsilon$ from Lemma~4.2 and $m\ell\ge\mu_0/\delta^2$ from $\eta\ge0$ (\texttt{lamS\_le}), and the central gradient is at least
+$1-\frac94\mu_N\ge1-\varepsilon$ (\texttt{grd\_central\_ge}, from the formulas $\zeta_e=Cr_e$ and $C(\ell r_0+(1-\ell)r_h)=1$ that it shares
+with the drift, \texttt{central\_ratios}).  At the radius $1/(150\bar\Lambda^2)$ of Theorem~4.10,
+$1/(4\sqrt\beta)\ge5\Lambda^*\ge\eta/56$, as $\delta\le\sqrt{\mu_0}/30$ (\texttt{delta\_le\_sqrt}) (\texttt{alg1\_lower\_b}).  For Algorithm~3 the invariant
 \texttt{alg3\_last} gives the last call, its start (an output of Algorithm~2 at $\mu_0$ with the current
-radius) and $j\le i$; the movement over that call, at most $4\sqrt3\sigma/\sqrt\beta$ with $\sigma=\mu_\ell(\mu_0)^{1/2}$, has to reach
+radius) and $j\le i$; the movement over that call, at most $4\sqrt3\sigma/\sqrt\beta$ with $\sigma=\mu_0/(m\ell)^{1/2}$, has to reach
 $(\delta-\sigma)/2$, which gives $1/(4\sqrt\beta)\ge\eta/56$.  The expansion $\delta^2\Lambda^{*2}/(56\mu_0)+O(\Lambda^*)$ is
 \texttt{lower\_expansion}, an \texttt{IsBigO} along \texttt{atTop}: the maximum is $\eta$ once $\eta\ge L-\frac32$ (the explicit form
-is \texttt{lower\_expansion\_le}).  The expansion in $n$ is \texttt{lower\_expansion\_n}, along $k\to\infty$ in $\mathbb N$ for
-$\ell=\frac12k^{2\gamma-1}$: eventually $k^\gamma\ge2\max(1,(L-\frac32+a+1)/a)$, $a=\delta/\sqrt{\mu_0}$, so that $\Lambda^*\ge\frac12k^\gamma$ is past the
-threshold of \texttt{lower\_expansion\_le}; then $\Lambda^{*2}-\frac12(1-\ell)k^{2\gamma}=(1-\ell)^2+2(1-\ell)s\in[0,1+2k^\gamma]$,
-$s=\sqrt{k\ell(1-\ell)}$, $n^{2\gamma}=4^\gamma(k+1)^{2\gamma}$ and $0\le(k+1)^{2\gamma}-k^{2\gamma}\le1$ (\texttt{Real.rpow\_add\_le\_add\_rpow},
-as $2\gamma\le1$) give the bound $(2C_1+\frac72\delta^2/(56\mu_0))\,n^\gamma$ (\texttt{lower\_expansion\_n\_le}).  The constants:
+is \texttt{lower\_expansion\_le}).  The expansion in $\Phi$ is \texttt{lower\_expansion\_phi}, for $\ell=\Phi^2/(m-1)$, where
+$\Lambda^*=1-\ell+\Phi s$ with $s=\sqrt{1-\ell}\in[\frac12,1]$ (\texttt{lamS\_phi} gives (a)): for $\Phi\ge2\max(1,(L-\frac32+a+1)/a)$,
+$a=\delta/\sqrt{\mu_0}$, $\Lambda^*\ge\Phi/2$ is past the threshold of \texttt{lower\_expansion\_le}, and
+$\Lambda^{*2}-(1-\ell)\Phi^2=(1-\ell)^2+2(1-\ell)s\Phi\in[0,1+2\Phi]$ gives the bound $(2C_1+3\delta^2/(56\mu_0))\,\Phi$, uniformly in $\ell$.  The constants:
 $e^{-(10/3)\sqrt\beta N}\le\frac{724}{621}\varepsilon/\mu_0\le e^{3/2-L}$ uses $e^{3/2}>4.4$ (from $e>2.7182818283$); $32\sqrt3\le56$; $\sqrt{150}\ge12.2$.
 
 \end{document}

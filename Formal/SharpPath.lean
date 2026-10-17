@@ -12,7 +12,8 @@ parameter `μ_e = μ θ_k / ω_k = μ / ((K + 1)|e|)` of the element `e` of the 
 `ζ_e / (ρ_e |e|)` of the elements are all equal.  From these: the weights of the stability
 constant along the path are constant on the elements and within the factors `4/3` and `5/2` of
 `1/μ_e`, so that `(8/15) Λ* ≤ Λ_∞(u(μ)) ≤ 1 + (15/8) Λ*`; and the gradient of the first element
-stays below `1` by `δ = μ₀ / (19 + 12 μ₀)` at `μ₀` (the drift of the proof of Theorem 7.6).
+stays below `1` by `δ = μ₀ / (19 + 12 μ₀)` at `μ₀` (the drift, Lemma 7.7 (c)), while it is at least
+`1 - (9/4) μ` at every `μ` (Lemma 7.7 (b)).
 -/
 
 @[expose] public section
@@ -267,7 +268,7 @@ lemma schE_bounds {μ : ℝ} (hμ : 0 < μ) {x : (sDisc T).Var} (hx : (sProg T).
   have h := central_slackE hμ hx e
   exact schur_bounds (μE_pos hμ e) h.1 h.2
 
-/-- **Theorem 7.6 (a), along the path:** `(8/15) Λ* ≤ Λ_∞(u(μ)) ≤ 1 + (15/8) Λ*` at every central
+/-- **Theorem 7.9 (a), along the path:** `(8/15) Λ* ≤ Λ_∞(u(μ)) ≤ 1 + (15/8) Λ*` at every central
 point, in the bound form. -/
 theorem stab_central (hT : IsSharpMesh T ℓ) (hℓ : ℓ ≤ 1 / 2) (hKℓ : 8 ≤ T.K * ℓ) {μ : ℝ}
     (hμ : 0 < μ) {x : (sDisc T).Var} (hx : (sProg T).IsCentral μ x) :
@@ -425,31 +426,35 @@ lemma drift_final {μ₀ ℓ r0 rh C : ℝ} (hμ₀ : 0 < μ₀) (hℓ0 : 0 < �
     mul_le_mul_of_nonneg_left hdiff (by norm_num)
   linarith
 
-/-- **The drift of Theorem 7.6 (b):** at `μ₀`, the gradient of the first element is below `1`
-by `δ = μ₀ / (19 + 12 μ₀)` or more. -/
-theorem drift (hT : IsSharpMesh T ℓ) (hℓ : ℓ ≤ 1 / 2) {μ₀ : ℝ} (hμ₀ : 0 < μ₀)
-    (hKℓ : 8 + 5 * μ₀ ≤ T.K * ℓ) {x : (sDisc T).Var} (hx : (sProg T).IsCentral μ₀ x) :
-    μ₀ / (19 + 12 * μ₀) ≤ 1 - grd T x 0 := by
+/-- **Lemma 7.7 (a), (b):** at a central point the gradients are `ζ_e = C r_e`, with the ratios
+`r_e = ρ_e/μ_e`: the small elements share the parameter `μ_h = μ k/((k + 1)(1 - ℓ))` and the ratio `r_h`, both ratios lie in
+`(1, 3/2]` and satisfy the bounds of `slackEq_facts`, and the boundary condition reads
+`C (ℓ r_0 + (1 - ℓ) r_h) = 1`. -/
+lemma central_ratios (hT : IsSharpMesh T ℓ) {μ : ℝ} (hμ : 0 < μ) {x : (sDisc T).Var}
+    (hx : (sProg T).IsCentral μ x) :
+    ∃ C r0 rh μh : ℝ, μh = μ * T.K / (((T.K : ℝ) + 1) * (1 - ℓ)) ∧ grd T x 0 = C * r0 ∧
+      (1 < r0 ∧ r0 ≤ 3 / 2) ∧ (1 < rh ∧ rh ≤ 3 / 2) ∧ C * (ℓ * r0 + (1 - ℓ) * rh) = 1 ∧
+      r0 - 1 ≤ μE T μ 0 / (μE T μ 0 + 2 * (C * r0) ^ 2) ∧
+      μh / (2 * μh + 2 * (C * rh) ^ 2) ≤ rh - 1 ∧ rh - 1 ≤ μh / (μh + 2 * (C * rh) ^ 2) := by
   have hℓ0 := hT.ℓ_pos
   have hℓ1 := hT.ℓ_lt_one
   have hK1 : (1 : ℝ) ≤ T.K := by exact_mod_cast hT.one_le
-  have hK16 : (16 : ℝ) ≤ T.K := by nlinarith
   have hK0 : (0 : ℝ) < T.K := by linarith
-  have hsl := central_slackE hμ₀ hx
-  have hf := fun e => slackEq_facts (μE_pos hμ₀ e) (hsl e).1 (hsl e).2
+  have hsl := central_slackE hμ hx
+  have hf := fun e => slackEq_facts (μE_pos hμ e) (hsl e).1 (hsl e).2
   -- the fluxes: `ζ_e = C r_e` with `r_e = ρ_e / μ'_e`
-  have hμl : ∀ e, μE T μ₀ e * T.len e = μ₀ / ((T.K : ℝ) + 1) := fun e => by
+  have hμl : ∀ e, μE T μ e * T.len e = μ / ((T.K : ℝ) + 1) := fun e => by
     unfold μE; field_simp [(T.len_pos e).ne']
-  obtain ⟨C, hC⟩ : ∃ C, ∀ e, grd T x e = C * (rhoE T x e / μE T μ₀ e) := by
-    refine ⟨grd T x 0 / (rhoE T x 0 * T.len 0) * (μ₀ / ((T.K : ℝ) + 1)), fun e => ?_⟩
-    have h := central_flux_eq hμ₀ hx e 0
+  obtain ⟨C, hC⟩ : ∃ C, ∀ e, grd T x e = C * (rhoE T x e / μE T μ e) := by
+    refine ⟨grd T x 0 / (rhoE T x 0 * T.len 0) * (μ / ((T.K : ℝ) + 1)), fun e => ?_⟩
+    have h := central_flux_eq hμ hx e 0
     have hρe := (hsl e).1
-    have hμe := μE_pos hμ₀ e (T := T)
+    have hμe := μE_pos hμ e (T := T)
     rw [← h, ← hμl e]
     field_simp [(T.len_pos e).ne']
   -- the parameter of the small elements
-  obtain ⟨μh, hμh⟩ : ∃ μh, μh = μ₀ * T.K / (((T.K : ℝ) + 1) * (1 - ℓ)) := ⟨_, rfl⟩
-  have hsmallμ : ∀ e : Fin (T.K + 1), e ≠ 0 → μE T μ₀ e = μh := by
+  obtain ⟨μh, hμh⟩ : ∃ μh, μh = μ * T.K / (((T.K : ℝ) + 1) * (1 - ℓ)) := ⟨_, rfl⟩
+  have hsmallμ : ∀ e : Fin (T.K + 1), e ≠ 0 → μE T μ e = μh := by
     intro e he
     rw [hμh]; unfold μE
     rw [hT.len_ne_zero e he]
@@ -470,9 +475,9 @@ theorem drift (hT : IsSharpMesh T ℓ) (hℓ : ℓ ≤ 1 / 2) {μ₀ : ℝ} (hμ
     rw [hsmallμ e₁ he₁0, hq e₁ he₁0] at h2
     exact slackEq_unique' (by positivity) (hsl e).1 (hsl e₁).1 h1 h2
   -- the ratios
-  obtain ⟨r0, hr0⟩ : ∃ r, r = rhoE T x 0 / μE T μ₀ 0 := ⟨_, rfl⟩
+  obtain ⟨r0, hr0⟩ : ∃ r, r = rhoE T x 0 / μE T μ 0 := ⟨_, rfl⟩
   obtain ⟨rh, hrh⟩ : ∃ r, r = rhoE T x e₁ / μh := ⟨_, rfl⟩
-  have hμ0pos := μE_pos hμ₀ 0 (T := T)
+  have hμ0pos := μE_pos hμ 0 (T := T)
   have hr0b : 1 < r0 ∧ r0 ≤ 3 / 2 := by
     obtain ⟨-, a, b, -, -⟩ := hf 0
     rw [hr0]
@@ -495,25 +500,83 @@ theorem drift (hT : IsSharpMesh T ℓ) (hℓ : ℓ ≤ 1 / 2) {μ₀ : ℝ} (hμ
     have : (T.K : ℝ) * ((1 - ℓ) / T.K * (C * rh)) = (1 - ℓ) * (C * rh) := by field_simp
     rw [this] at hsum
     linarith
+  refine ⟨C, r0, rh, μh, hμh, hg0, hr0b, hrhb, hD, ?_, ?_, ?_⟩
+  · obtain ⟨-, -, -, -, b⟩ := hf 0
+    rwa [← hr0, hg0] at b
+  · obtain ⟨-, -, -, a, -⟩ := hf e₁
+    rwa [hsmallμ e₁ he₁0, hgh e₁ he₁0, ← hrh] at a
+  · obtain ⟨-, -, -, -, b⟩ := hf e₁
+    rwa [hsmallμ e₁ he₁0, hgh e₁ he₁0, ← hrh] at b
+
+/-- **Lemma 7.7 (c), the drift:** at `μ₀`, the gradient of the first element is below `1`
+by `δ = μ₀ / (19 + 12 μ₀)` or more. -/
+theorem drift (hT : IsSharpMesh T ℓ) (hℓ : ℓ ≤ 1 / 2) {μ₀ : ℝ} (hμ₀ : 0 < μ₀)
+    (hKℓ : 8 + 5 * μ₀ ≤ T.K * ℓ) {x : (sDisc T).Var} (hx : (sProg T).IsCentral μ₀ x) :
+    μ₀ / (19 + 12 * μ₀) ≤ 1 - grd T x 0 := by
+  have hℓ0 := hT.ℓ_pos
+  have hℓ1 := hT.ℓ_lt_one
+  have hK1 : (1 : ℝ) ≤ T.K := by exact_mod_cast hT.one_le
+  have hK16 : (16 : ℝ) ≤ T.K := by nlinarith
+  have hK0 : (0 : ℝ) < T.K := by linarith
+  obtain ⟨C, r0, rh, μh, hμh, hg0, hr0b, hrhb, hD, hr0up, hrhlo, -⟩ := central_ratios hT hμ₀ hx
   obtain ⟨hζ0, hζh, hζh0⟩ := drift_ζ hℓ0 hℓ hr0b hrhb hD
   -- `μ_h ≥ (16/17) μ₀`
   have hμhb : 16 / 17 * μ₀ ≤ μh := by
     rw [hμh, le_div_iff₀ (by nlinarith)]
     nlinarith
-  have hrh1 : μ₀ / (2 * μ₀ + 153 / 50) ≤ rh - 1 := by
-    obtain ⟨-, -, -, a, -⟩ := hf e₁
-    rw [hsmallμ e₁ he₁0, hgh e₁ he₁0, ← hrh] at a
-    exact drift_rh hμ₀ hμhb hζh hζh0 a
+  have hrh1 : μ₀ / (2 * μ₀ + 153 / 50) ≤ rh - 1 := drift_rh hμ₀ hμhb hζh hζh0 hrhlo
   have hr01 : r0 - 1 ≤ 1 / 2 * (μ₀ / (2 * μ₀ + 153 / 50)) := by
-    obtain ⟨-, -, -, -, b⟩ := hf 0
-    rw [← hr0, hg0] at b
     have hμ0le : μE T μ₀ 0 ≤ μ₀ / (8 + 5 * μ₀) := by
       unfold μE
       rw [hT.len_zero, div_le_div_iff₀ (by positivity) (by positivity)]
       nlinarith
-    exact drift_r0 hμ₀ hμ0pos hμ0le hζ0 b
+    exact drift_r0 hμ₀ (μE_pos hμ₀ 0) hμ0le hζ0 hr0up
   rw [hg0]
   exact drift_final hμ₀ hℓ0 hℓ hr0b hrhb hD hrh1 hr01
+
+/-- **Lemma 7.7 (b), the end of the path:** at every central point the gradient of the first element is at
+least `1 - (9/4) μ`.  The boundary condition gives `1 - ζ_0 = C (1 - ℓ)(r_h - r_0) ≤ r_h - 1`,
+with `0 < C ≤ 1`, and `r_h - 1 ≤ μ_h/(2 ζ_h²) ≤ (9/4) μ`, as `ζ_h = C r_h ≥ 2/3` and `μ_h ≤ 2μ`. -/
+theorem grd_central_ge (hT : IsSharpMesh T ℓ) (hℓ : ℓ ≤ 1 / 2) {μ : ℝ} (hμ : 0 < μ)
+    {x : (sDisc T).Var} (hx : (sProg T).IsCentral μ x) : 1 - 9 / 4 * μ ≤ grd T x 0 := by
+  have hℓ0 := hT.ℓ_pos
+  have hK1 : (1 : ℝ) ≤ T.K := by exact_mod_cast hT.one_le
+  have hK0 : (0 : ℝ) < T.K := by linarith
+  obtain ⟨C, r0, rh, μh, hμh, hg0, hr0b, hrhb, hD, -, -, hrhup⟩ := central_ratios hT hμ hx
+  obtain ⟨D, hDdef⟩ : ∃ D, D = ℓ * r0 + (1 - ℓ) * rh := ⟨_, rfl⟩
+  have hCD : C * D = 1 := by rw [hDdef]; exact hD
+  have hD1 : 1 ≤ D := by rw [hDdef]; nlinarith
+  have hD2 : D ≤ 3 / 2 := by rw [hDdef]; nlinarith
+  have hC0 : 0 < C := by nlinarith
+  have hC1 : C ≤ 1 := by nlinarith
+  have hC23 : 2 / 3 ≤ C := by nlinarith
+  -- `ζ_h = C r_h ≥ 2/3`
+  have hζh : 2 / 3 ≤ C * rh := by nlinarith [mul_le_mul_of_nonneg_left hrhb.1.le hC0.le]
+  have hζ2 : 4 / 9 ≤ (C * rh) ^ 2 := by nlinarith
+  -- `μ_h ≤ 2 μ`
+  have hden : 0 < ((T.K : ℝ) + 1) * (1 - ℓ) := mul_pos (by positivity) (by linarith)
+  have hμh0 : 0 < μh := by rw [hμh]; exact div_pos (by positivity) hden
+  have hμh2 : μh ≤ 2 * μ := by
+    rw [hμh, div_le_iff₀ hden]
+    nlinarith [mul_nonneg hμ.le (sub_nonneg.2 hℓ),
+      mul_nonneg (mul_nonneg hμ.le (sub_nonneg.2 hℓ)) hK0.le]
+  -- `r_h - 1 ≤ (9/4) μ`
+  have hrh : rh - 1 ≤ 9 / 4 * μ := by
+    refine hrhup.trans ?_
+    rw [div_le_iff₀ (by positivity)]
+    nlinarith [mul_le_mul_of_nonneg_left hζ2 hμ.le, mul_pos hμ hμh0]
+  -- `1 - ζ_0 = C (1 - ℓ)(r_h - r_0) ≤ r_h - 1`
+  have e : 1 - C * r0 = C * (1 - ℓ) * (rh - r0) := by linear_combination (-1 : ℝ) * hD
+  have key : C * (1 - ℓ) * (rh - r0) ≤ rh - 1 := by
+    rcases le_total r0 rh with h | h
+    · have h1 : C * (1 - ℓ) ≤ 1 := by nlinarith
+      have h2 := mul_le_mul_of_nonneg_right h1 (sub_nonneg.2 h)
+      linarith
+    · have : C * (1 - ℓ) * (rh - r0) ≤ 0 :=
+        mul_nonpos_of_nonneg_of_nonpos (by nlinarith) (by linarith)
+      linarith
+  rw [hg0]
+  linarith
 
 end Sharp
 

@@ -66,7 +66,7 @@ inductive SupportRun (K : Set (EuclideanSpace ℝ (Fin N))) (F : EuclideanSpace 
       SupportRun K F t w μ y₀ s y → SupportStep K F t w μ y y' → SupportRun K F t w μ y₀ (s + 1) y'
 
 /-- The support iteration at a node (lines 7 to 17), started at `ȳ₀ = ū_k`, stops within its
-`100` iterations at a point `ȳ` with decrement `δ < 10⁻³` (line 10), and `b` is the bound (39),
+`100` iterations at a point `ȳ` with decrement `δ < 10⁻³` (line 10), and `b` is the bound (40),
 `b = -⟨λ̄, ȳ⟩ + μ (ϑ + (δ + √ϑ) δ / (1 - δ))` with the parameter `μ` of the node (`θ_k μ` in
 Algorithm 4), which line 17 takes as the `t`-component. -/
 def SupportBound (K : Set (EuclideanSpace ℝ (Fin N))) (F : EuclideanSpace ℝ (Fin N) → ℝ)
@@ -101,13 +101,13 @@ def pcMu (x : X) (l : P.Y) : ℝ := P.gap x l / P.ϑbar
 /-- The residual `r = c - Gᵀλ`, as a functional on `X`. -/
 def dualResid (l : P.Y) : X →L[ℝ] ℝ := P.c - ∑ k, (innerSL ℝ (l k)).comp (P.G k)
 
-/-- `p = (Δx, Δλ)` is the direction `d(ρ, r̂)` of (36) at `x` with the parameter `μ`:
+/-- `p = (Δx, Δλ)` is the direction `d(ρ, r̂)` of (37) at `x` with the parameter `μ`:
 `Δλ + μ Θ H(u) Δu = ρ`, `GᵀΔλ = r̂` and `Δu = GΔx`. -/
 def IsPCDir (μ : ℝ) (x : X) (ρ : P.Y) (rh : X →L[ℝ] ℝ) (p : X × P.Y) : Prop :=
   (∀ k, p.2 k + (μ * P.θ k) • hessOp (P.F k) (P.u x k) (P.G k p.1) = ρ k) ∧
     ∀ x', ∑ k, inner ℝ (p.2 k) (P.G k x') = rh x'
 
-/-- The four directions (37) at `(x, λ)`: the centering direction `d_c`, the prediction `d_p`,
+/-- The four directions (38) at `(x, λ)`: the centering direction `d_c`, the prediction `d_p`,
 and their second-order adjustments `d'_c` and `d'_p`. -/
 def IsPCDirs (x : X) (l : P.Y) (dc dc' dp dp' : X × P.Y) : Prop :=
   P.IsPCDir (P.pcMu x l) x
@@ -150,7 +150,7 @@ def pcSearch (C C' : ℝ → X × P.Y) (i : ℕ) : Option ((X × P.Y) × ℕ) :=
 
 /-- The certificate of lines 4 to 19 of Algorithm 4 at `(x, λ)`, with the coordinates `t` of the
 nodes: the duality gap is at most `ε`; `λ̃ = λ + Θ H(u) G M(u)⁻¹ r` (line 5); at every node `k` the
-support iteration from `ū_k`, with the parameter `θ_k μ` of the node, succeeds and its bound (39)
+support iteration from `ū_k`, with the parameter `θ_k μ` of the node, succeeds and its bound (40)
 replaces the `t`-component of `λ̃_k` (lines 6 to 18); and the duality gap of the resulting `λ̂` is
 at most `ε` (line 19). -/
 def PCCertificate (ε : ℝ) (tc : (k : Fin P.n) → Fin (P.N k)) (x : X) (l lhat : P.Y) : Prop :=
@@ -184,7 +184,7 @@ def PCStep (ε : ℝ) (tc : (k : Fin P.n) → Fin (P.N k)) (s s' : P.PCState) : 
 
 /-- `PCReach j s`: Algorithm 4, run from `x₀` with the levels `V` and the tolerance `ε`, reaches
 the state `s` after `j` iterations.  It starts (line 1) from the output of Algorithm 2 with
-`β_c = β = 1/4` and the value (16) of `μ₀`, with `λ = -μ₀ Θ ∇F(u)` and the first entry. -/
+`β_c = β = 1/4` and the value (17) of `μ₀`, with `λ = -μ₀ Θ ∇F(u)` and the first entry. -/
 inductive PCReach (V : ℕ → Submodule ℝ X) (J : ℕ) (ε : ℝ) (tc : (k : Fin P.n) → Fin (P.N k))
     (x₀ : X) : ℕ → P.PCState → Prop
   | start {m : ℕ} {μ₀ : ℝ} {s : P.State} : P.DefaultMu x₀ μ₀ →

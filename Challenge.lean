@@ -270,7 +270,7 @@ def IsNewtonStep (μ : ℝ) (x d : X) : Prop := ∀ d', P.newtonModel μ x d ≤
 /-- The Newton decrement `δ = (-gᵀd / θ_min)^{1/2}` of the step `d`, `g = θ_min ∇φ(x; μ)`. -/
 def decrement (μ : ℝ) (x d : X) : ℝ := Real.sqrt (-P.gradPhi μ x d / P.θmin)
 
-/-- The dual of the Newton step `d` towards `μ`: `λ + Δλ = -μ Θ (∇F(u) + H(u) G d)` (13). -/
+/-- The dual of the Newton step `d` towards `μ`: `λ + Δλ = -μ Θ (∇F(u) + H(u) G d)` (14). -/
 def newtonDual (μ : ℝ) (x d : X) : P.Y :=
   fun k => -(μ * P.θ k) • (gradient (P.F k) (P.u x k) + hessOp (P.F k) (P.u x k) (P.G k d))
 
@@ -323,7 +323,7 @@ variable (P : ConicProgram X)
 /-! ### Algorithm 1: path following with one Newton step per reduction -/
 
 /-- The reduction `α` passes the test of line 7 of Algorithm 1 at `(x, μ)` with the radius `β`,
-where `d` is the Newton step (13) towards `(1 - α) μ` (lines 5 and 6): the step is at most `r̄`
+where `d` is the Newton step (14) towards `(1 - α) μ` (lines 5 and 6): the step is at most `r̄`
 in the local norm at every node, and the new pair has nodal proximity at most `β` at
 `(1 - α) μ`. -/
 def Passes (β μ α : ℝ) (x d : X) : Prop :=
@@ -594,10 +594,10 @@ node: `G_k x = (s_k, 0, ∇z_h(ξ_k))`, `a_k = (0, 1, ∇y_h^∂(ξ_k))`, and th
 def nodalGrad (x : D.Var) (k : Fin D.n) : EuclideanSpace ℝ (Fin d) :=
   D.gradBd k + D.grad k x.1
 
-/-- `ω_θ = min_k ω_k / θ_k` (29). -/
+/-- `ω_θ = min_k ω_k / θ_k` (30). -/
 def ωθ : ℝ := ⨅ k, D.ω k / D.θ k
 
-/-- `r_θ = max_k (ω_k / θ_k) / ω_θ` (29). -/
+/-- `r_θ = max_k (ω_k / θ_k) / ω_θ` (30). -/
 def rθ : ℝ := (⨆ k, D.ω k / D.θ k) / D.ωθ
 
 /-- `Gz` with `G z = 𝒫_W q`: the nodal gradient field of `z` is the projection of `q` onto the
@@ -690,7 +690,7 @@ def IsGreen (D : Fin ED.nel → EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSp
 /-- `‖∇g‖_{L¹(Ω)} = ∑_τ |τ| |∇g|_τ|`. -/
 def gradL1 (g : EuclideanSpace ℝ (Fin ED.m)) : ℝ := ∑ τ, ED.vol τ * ‖ED.egrad τ g‖
 
-/-- The bound (31): `max_τ ‖D_τ‖ ‖∇𝒢‖_{L¹(Ω)} ≤ C_G log n` for all `τ₀` and `η`, `|η| = 1`. -/
+/-- The bound (32): `max_τ ‖D_τ‖ ‖∇𝒢‖_{L¹(Ω)} ≤ C_G log n` for all `τ₀` and `η`, `|η| = 1`. -/
 def GreenBound (D : Fin ED.nel → EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d))
     (CG : ℝ) : Prop :=
   ∀ τ₀ η, ‖η‖ = 1 → ∀ g, ED.IsGreen D τ₀ η g → (⨆ τ, ‖D τ‖) * ED.gradL1 g ≤ CG * Real.log ED.n
@@ -707,7 +707,7 @@ variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [FiniteDimension
 
 /-! ### The per-node bound (Theorem 4.10) -/
 
-/-- **Theorem 4.10 (a): the per-node bound.**  Suppose `Λ_∞(u(μ)) ≤ Λ̄` for `0 < μ ≤ μ₀` (24),
+/-- **Theorem 4.10 (a): the per-node bound.**  Suppose `Λ_∞(u(μ)) ≤ Λ̄` for `0 < μ ≤ μ₀` (25),
 `Λ̄ ≥ 1`, and run Algorithm 1 with a radius `β ≤ 1/(150 Λ̄²)` and a finite set `A ⊆ (0, 1)` of
 reductions containing an element at most `β/√ϑ_max`, from the output of Algorithm 2 run from `x₀`
 with the radius `β`, any levels and any `β_c ≤ β`.  Then Algorithm 1 never fails, and every pair
@@ -752,10 +752,10 @@ theorem per_node_bound_b (P : ConicProgram X) (hP : P.Standing) {x₀ : X} (hx�
 
 /-! ### Radius refinement (Theorem 4.10 (c)) -/
 
-/-- **Theorem 4.10 (c): radius refinement.**  Under (24) with `Λ̄ ≥ 1`, Algorithm 3, run from `x₀`
+/-- **Theorem 4.10 (c): radius refinement.**  Under (25) with `Λ̄ ≥ 1`, Algorithm 3, run from `x₀`
 with a starting radius `1/600 ≤ β ≤ 1/4` and any levels, `β_c` and `A`, calls Algorithm 1 at most
 `Γ = max(1, ⌈log₄(600 Λ̄² β)⌉)` times, makes at most `800 √ϑ_max Λ̄² L + Γ` iterations of
-Algorithm 1 in all (25), failed searches included, and at most `Γ` Newton steps in the
+Algorithm 1 in all (26), failed searches included, and at most `Γ` Newton steps in the
 re-centerings of line 7, and returns a pair whose duality gap, an upper bound for the
 suboptimality of `x`, is at most `ε`. -/
 theorem per_node_bound_c (P : ConicProgram X) (hP : P.Standing) {x₀ : X} (hx₀ : P.Interior x₀)
@@ -802,7 +802,7 @@ a compact set `R` of regular gradients with these constants (`EndConstants`), an
 `Λ* = Λ_{∞,𝒬}(W*)` (Lemma 6.2).  Then at the points of the central path with
 `μ ≤ μ₁ = c₀ ω_θ / (Λ*(1 + Λ*))`, `max_k |q_k(μ) - q*_k| ≤ 3 Λ* L₁ μ / (2 λ₋ ω_θ)` and
 `Λ_∞(u(μ)) ≤ 1 + (3/2) Λ*`.  In particular, for every `μ₀ ≤ μ₁` the supremum of `Λ_∞(u(μ))` over
-`0 < μ ≤ μ₀` lies between `max(1, Λ*)` and `1 + (3/2) Λ*`, and (24) holds with
+`0 < μ ≤ μ₀` lies between `max(1, Λ*)` and `1 + (3/2) Λ*`, and (25) holds with
 `Λ̄ = 1 + (3/2) Λ*`. -/
 theorem end_of_path (δ μbar L1 L2 lam L3 : ℝ) :
     ∃ c₀ > 0, ∀ (K0 : Set (EuclideanSpace ℝ (Fin (d + 2))))
@@ -854,7 +854,7 @@ theorem one_dimension {m n n₀ : ℕ} (len : Fin m → ℝ) (elem : Fin n → F
 /-! ### Higher dimensions (Section 7.2) -/
 
 /-- **Theorem 7.5: higher dimensions.**  Let `d ≥ 2`, let every `q*_k` lie in a compact set `R`
-of regular gradients with the constants of Theorem 6.5, let `r_θ ≤ r`, and let (31) hold with
+of regular gradients with the constants of Theorem 6.5, let `r_θ ≤ r`, and let (32) hold with
 `C_G` for `D*_τ = ∇²ℰ(∇y*_h|_τ)`.  Then the limit and the threshold of Theorem 6.5 satisfy
 `Λ* ≤ r_θ^{1/2} C_G log n` and `μ₁ ≥ c₀ ω_θ / (2 r_θ C_G² log² n)`.  Algorithm 3, started with the
 radius `1/4` from a strictly feasible point with a prescribed value `μ₀ ≤ μ₁` and a tolerance
@@ -864,7 +864,7 @@ radius `1/4` from a strictly feasible point with a prescribed value `μ₀ ≤ �
 `Λ̄ = 1 + (3/2) Λ*` is the number of calls of Algorithm 1 in Theorem 4.10 (c), and `C` depends
 only on `r`, `C_G`, `ϑ₀` and the constants of Theorem 6.5.  Here `|Ω| = ∑_k ω_k`, the rule
 integrating constants exactly.  The geometry of the mesh (a convex polytope, a shape regular
-quasi-uniform simplicial mesh) enters only through (31), which is a hypothesis.  The space `V_h⁰`
+quasi-uniform simplicial mesh) enters only through (32), which is a hypothesis.  The space `V_h⁰`
 is not trivial (`m ≥ 1`), as the paper assumes when it uses `Λ* ≥ 1`: without an interior
 vertex, `𝒬 = 0` and `Λ* = 0`. -/
 theorem higher_dimensions {d : ℕ} (hd : 2 ≤ d) (δ μbar L1 L2 lam L3 r CG ϑ0 : ℝ) :

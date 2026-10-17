@@ -110,10 +110,10 @@ node: `G_k x = (s_k, 0, ∇z_h(ξ_k))`, `a_k = (0, 1, ∇y_h^∂(ξ_k))`, and th
 def nodalGrad (x : D.Var) (k : Fin D.n) : EuclideanSpace ℝ (Fin d) :=
   D.gradBd k + D.grad k x.1
 
-/-- `ω_θ = min_k ω_k / θ_k` (29). -/
+/-- `ω_θ = min_k ω_k / θ_k` (30). -/
 def ωθ : ℝ := ⨅ k, D.ω k / D.θ k
 
-/-- `r_θ = max_k (ω_k / θ_k) / ω_θ` (29). -/
+/-- `r_θ = max_k (ω_k / θ_k) / ω_θ` (30). -/
 def rθ : ℝ := (⨆ k, D.ω k / D.θ k) / D.ωθ
 
 /-- `Gz` with `G z = 𝒫_W q`: the nodal gradient field of `z` is the projection of `q` onto the

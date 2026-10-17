@@ -395,7 +395,7 @@ theorem reducing_target (P : ConicProgram X) (hP : P.Standing) {x : X} {l : P.Y}
           rw [e, Real.sqrt_mul (sq_nonneg α), Real.sqrt_sq hα]
 
 /-- **Lemma 4.4: one Newton step.**  Let `(x, λ)` be strictly feasible, `μ⁺ > 0`, `d` the Newton
-step (13) towards `μ⁺` and `r_∞ = ‖G d‖_{u,∞}`.  If `r_∞ < 1/2`, the Newton pair
+step (14) towards `μ⁺` and `r_∞ = ‖G d‖_{u,∞}`.  If `r_∞ < 1/2`, the Newton pair
 `(x + d, λ + Δλ)` is strictly feasible with `Π_∞ ≤ r_∞² / (1 - r_∞)²` at `μ⁺`.  The same holds
 with `r_2 = ‖G d‖_{u,2}` and `Π_2` in place of `r_∞` and `Π_∞`, and `r_2 ≤ Π_2(x, λ; μ⁺)`. -/
 theorem one_newton_step (P : ConicProgram X) (hP : P.Standing) {x d : X} {l : P.Y} {μp : ℝ}

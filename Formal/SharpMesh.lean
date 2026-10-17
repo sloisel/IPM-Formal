@@ -9,7 +9,7 @@ public import Formal.MeshGrad
 
 The Laplacian `ℰ(q) = q²` on `Ω = (0, 1)` with `f = 0`, `y(0) = 0` and `y(1) = 1`, discretized with
 the vertex rule and the uniform averaging weights on a mesh whose first element has the length
-`ℓ` and whose other `k` elements have the length `(1 - ℓ)/k`, with the cone `K₂` and the barrier
+`ℓ` and whose other `K = m - 1` elements have the length `(1 - ℓ)/K`, with the cone `K₂` and the barrier
 `F₂` of `Formal.SharpCone` at every node.  This file sets up the conic program, proves
 Assumption 2.2, identifies the solution `y = ξ`, and computes the stability constant
 `Λ_{∞,𝒬}(W)` exactly for weights that are constant on the elements (`e:sharplambda`).
@@ -699,7 +699,7 @@ lemma sum_sqrt_len (hT : IsSharpMesh T ℓ) :
     rw [hT.len_ne_zero _ (Fin.succ_ne_zero i)]
   simp only [this, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
 
-/-- The value `Λ* = 1 - ℓ + √(kℓ(1 - ℓ))`. -/
+/-- The value `Λ* = 1 - ℓ + √(Kℓ(1 - ℓ))`. -/
 def lamS (T : Mesh1) (ℓ : ℝ) : ℝ := 1 - ℓ + Real.sqrt (T.K * ℓ * (1 - ℓ))
 
 /-- `Φ_e(√|·|) ≤ Λ*`, with equality at the first element. -/
@@ -751,7 +751,7 @@ lemma Φ_sqrt_len_facts (hT : IsSharpMesh T ℓ) (hℓ : ℓ ≤ 1 / 2) (hKℓ :
   · rw [he, hΦ0]
   · exact (hsmall e he).trans hbig
 
-/-- **`Λ* = 1 - ℓ + √(kℓ(1 - ℓ))`** (Theorem 7.6 (a)), for `kℓ ≥ 8` and `ℓ ≤ 1/2`. -/
+/-- **`Λ* = 1 - ℓ + √(Kℓ(1 - ℓ))`** (Theorem 7.9 (a)), for `Kℓ ≥ 8` and `ℓ ≤ 1/2`. -/
 theorem lamStar_eq (hT : IsSharpMesh T ℓ) (hℓ : ℓ ≤ 1 / 2) (hKℓ : 8 ≤ T.K * ℓ)
     (xs : (sDisc T).Var) :
     (sDisc T).gradStab ((sDisc T).wStar K2 xs) = lamS T ℓ := by

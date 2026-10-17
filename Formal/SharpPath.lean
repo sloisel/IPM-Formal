@@ -425,7 +425,7 @@ lemma drift_final {μ₀ ℓ r0 rh C : ℝ} (hμ₀ : 0 < μ₀) (hℓ0 : 0 < �
     mul_le_mul_of_nonneg_left hdiff (by norm_num)
   linarith
 
-/-- **The drift of Theorem 7.6 (c):** at `μ₀`, the gradient of the first element is below `1`
+/-- **The drift of Theorem 7.6 (b):** at `μ₀`, the gradient of the first element is below `1`
 by `δ = μ₀ / (19 + 12 μ₀)` or more. -/
 theorem drift (hT : IsSharpMesh T ℓ) (hℓ : ℓ ≤ 1 / 2) {μ₀ : ℝ} (hμ₀ : 0 < μ₀)
     (hKℓ : 8 + 5 * μ₀ ≤ T.K * ℓ) {x : (sDisc T).Var} (hx : (sProg T).IsCentral μ₀ x) :

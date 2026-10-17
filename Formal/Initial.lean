@@ -351,9 +351,9 @@ lemma quadratic_on_k (hP : P.Standing) {V : Submodule ℝ X} {μ : ℝ} {x d d' 
 
 end KappaSteps
 
-/-- **Lemma 4.13, with the two kinds of steps counted apart:** the `m` Newton steps of the loop
+/-- **Lemma 4.12, with the two kinds of steps counted apart:** the `m` Newton steps of the loop
 split as `m = a + p`, with `a ≤ 160 κ² Δ_i` damped steps and `p ≤ 2 + log₂ log(1/(κ β_i))` full
-steps (the integer count `a` is used in the proof of Theorem 4.15). -/
+steps (the integer count `a` is used in the proof of Theorem 4.14). -/
 theorem one_level_split (P : ConicProgram X) (hP : P.Standing) {V : Submodule ℝ X}
     {μ₀ βi κ : ℝ} (hμ₀ : 0 < μ₀) (hβi : 0 < βi) (hβi4 : βi ≤ 1 / 4) (hκ : 0 < κ) (hκ1 : κ ≤ 1)
     {xs : X} (hxs : P.Interior xs)
@@ -469,7 +469,7 @@ theorem one_level_split (P : ConicProgram X) (hP : P.Standing) {V : Submodule �
     nlinarith [mul_pos hκ hκ]
   exact ⟨a, p, hm, ha', hpK⟩
 
-/-- **Lemma 4.13: one level.**  Let `0 < β_i ≤ 1/4` be the radius of the loop on the level `V`
+/-- **Lemma 4.12: one level.**  Let `0 < β_i ≤ 1/4` be the radius of the loop on the level `V`
 of Algorithm 2, started at `x^{(i)}`, and let `κ ≤ 1` bound `κ_i(Gx + a)` at every iterate `x` of
 the loop.  Then the loop takes at most `160 κ² Δ_i + 2 + log₂ log(1/(κ β_i))` Newton steps, where
 `Δ_i = φ(x^{(i)}; μ₀) - φ(x̂_i; μ₀)` and `x̂_i` minimizes `φ(·; μ₀)` over `x^{(i)} + V`. -/
@@ -813,7 +813,7 @@ lemma alg2_level_start {V : ℕ → Submodule ℝ X} {J : ℕ} (hV : IsHierarchy
 
 end Runs
 
-/-- **Lemma 4.14: the starting points of the levels.**  Let `u° = u(μ₀)` and
+/-- **Lemma 4.13: the starting points of the levels.**  Let `u° = u(μ₀)` and
 `b̄(x) = θ_min⁻¹ ∑_k θ_k b_k(x)`, with `b_k` the Bregman distance of `F_k` from `u°_k`.
 (a) `φ(x; μ₀) - φ(x(μ₀); μ₀) = b̄(x)` for every strictly feasible `x`.
 (b) In a run of Algorithm 2 with `0 < β_c ≤ 1/4`, the point `x^{(i)}` at which the level `i ≥ 2`
@@ -947,7 +947,7 @@ theorem level_starts (P : ConicProgram X) (hP : P.Standing) {μ₀ : ℝ} (hμ�
     · rw [← hMzero, varpi_zero]
       positivity
 
-/-! ### Tools for Theorem 4.15 -/
+/-! ### Tools for Theorem 4.14 -/
 
 section InitialTools
 
@@ -1087,7 +1087,7 @@ lemma KappaBound.sqrt_θmin_le (hP : P.Standing) {V : Submodule ℝ X} (hV : V �
   nlinarith
 
 /-- **The bound on `κ_i` from a norm equivalence and an inverse inequality**, as in the proof of
-Theorem 4.15: if `c |w| ≤ ‖w‖_{y_k} ≤ C |w|` at every node and
+Theorem 4.14: if `c |w| ≤ ‖w‖_{y_k} ≤ C |w|` at every node and
 `|v_k| ≤ C_I m^{1/2} (∑_j θ_j |v_j|²)^{1/2}` on the level, then
 `κ_i(y) ≤ (C/c) C_I (m θ_min)^{1/2}`. -/
 lemma kappaBound_of_equiv (hP : P.Standing) {V : Submodule ℝ X} {y : P.Y} {c C CI m : ℝ}
@@ -1214,7 +1214,7 @@ end InitialTools
 
 end ConicProgram
 
-/-! ### Barrier facts on compact sets (for Theorem 4.15) -/
+/-! ### Barrier facts on compact sets (for Theorem 4.14) -/
 
 section BarrierTools
 
@@ -1337,7 +1337,7 @@ theorem exists_bregman_bound (hF : IsLHSCBarrier K F ϑ) {S₀ S₁ : Set E} (hS
 end BarrierTools
 
 set_option maxHeartbeats 400000 in
-/-- **Theorem 4.15: the multigrid initial phase.**  Consider the conic programs with the same cone
+/-- **Theorem 4.14: the multigrid initial phase.**  Consider the conic programs with the same cone
 `K₀ ⊆ ℝ^N` and barrier `F₀` at every node, with levels `V 1 ⊆ ⋯ ⊆ V J = X` of dimensions `m i`
 that increase with `i`, depend only on `i` and satisfy `m (i + 1) ≤ ρ m i`, and suppose, with
 constants independent of the problem:
@@ -1482,7 +1482,7 @@ theorem multigrid_initial_phase {N₀ : ℕ} (K0 : Set (EuclideanSpace ℝ (Fin 
     obtain ⟨a', p', hmi, ha', hp'⟩ := one_level_split P hP hμ₀ (lt_of_lt_of_le hβc hβi.1)
       hβi.2 hκpos (min_le_left _ _) hxs hS mi x hrun
     rw [hxh.affMin_eq hxsV] at ha'
-    -- the gap `Δ_i ≤ B/θ_min + β_c²`, with `w = x₀` in Lemma 4.14(b)
+    -- the gap `Δ_i ≤ B/θ_min + β_c²`, with `w = x₀` in Lemma 4.13(b)
     have hΔ : P.φ μ₀ xs - P.φ μ₀ xh ≤ max B 0 / P.θmin + βc ^ 2 := by
       have hb : P.bbar xc x₀ ≤ max B 0 / P.θmin := by
         unfold bbar

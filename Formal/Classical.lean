@@ -363,7 +363,7 @@ Newton step for `φ(·; μ₀)` at `x₀`, `δ` its Newton decrement, which is
 `θ_min^{1/2} ‖∇φ(x₀; μ₀)‖_{M(u₀)⁻¹}`, and `λ₀ = -μ₀ Θ (∇F(u₀) + H(u₀) G d)`, which is
 `-μ₀ Θ ∇F(u₀) + μ₀ θ_min Θ H(u₀) G M(u₀)⁻¹ ∇φ(x₀; μ₀)`.  Then `Gᵀλ₀ = c` and
 `Π_2(x₀, λ₀; μ₀) = δ`; if `δ < 1`, the pair is strictly feasible and lies in `N_2(δ; μ₀)`; and if
-`δ < 1/2`, `‖u₀ - u(μ₀)‖_{u(μ₀),2} ≤ δ / (1 - 2δ)` (16). -/
+`δ < 1/2`, `‖u₀ - u(μ₀)‖_{u(μ₀),2} ≤ δ / (1 - 2δ)` (17). -/
 theorem starting_pair (P : ConicProgram X) (hP : P.Standing) {x₀ d : X} {μ₀ : ℝ}
     (hx₀ : P.Interior x₀) (hμ₀ : 0 < μ₀) (hd : P.IsNewtonStep μ₀ x₀ d) :
     P.DualEq (P.newtonDual μ₀ x₀ d) ∧

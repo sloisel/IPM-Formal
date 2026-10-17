@@ -15,9 +15,9 @@ fixed.
 
 | paper                                                    | Lean                 |
 | -------------------------------------------------------- | -------------------- |
-| Theorem 4.11 (a): the per-node bound                     | `per_node_bound_a`   |
-| Theorem 4.11 (b): the gap and the iteration count        | `per_node_bound_b`   |
-| Theorem 4.11 (c): radius refinement                      | `per_node_bound_c`   |
+| Theorem 4.10 (a): the per-node bound                     | `per_node_bound_a`   |
+| Theorem 4.10 (b): the gap and the iteration count        | `per_node_bound_b`   |
+| Theorem 4.10 (c): radius refinement                      | `per_node_bound_c`   |
 | Theorem 5.3: the limit of the stability constant         | `limit_of_stability` |
 | Theorem 6.5: the end of the path                         | `end_of_path`        |
 | Proposition 7.1: the stability constant in one dimension | `one_dimension`      |
@@ -270,7 +270,7 @@ def IsNewtonStep (μ : ℝ) (x d : X) : Prop := ∀ d', P.newtonModel μ x d ≤
 /-- The Newton decrement `δ = (-gᵀd / θ_min)^{1/2}` of the step `d`, `g = θ_min ∇φ(x; μ)`. -/
 def decrement (μ : ℝ) (x d : X) : ℝ := Real.sqrt (-P.gradPhi μ x d / P.θmin)
 
-/-- The dual of the Newton step `d` towards `μ`: `λ + Δλ = -μ Θ (∇F(u) + H(u) G d)` (12). -/
+/-- The dual of the Newton step `d` towards `μ`: `λ + Δλ = -μ Θ (∇F(u) + H(u) G d)` (13). -/
 def newtonDual (μ : ℝ) (x d : X) : P.Y :=
   fun k => -(μ * P.θ k) • (gradient (P.F k) (P.u x k) + hessOp (P.F k) (P.u x k) (P.G k d))
 
@@ -290,17 +290,11 @@ def StabBoundW (W : P.Weight) (L : ℝ) : Prop :=
 /-- The stability constant `Λ_∞(W)` (Section 4.2). -/
 def stabW (W : P.Weight) : ℝ := sInf {L | 0 ≤ L ∧ P.StabBoundW W L}
 
-/-- `Gz = Q_y v`, the `Θ H(y)`-orthogonal projection of `v` onto the range of `G`. -/
-def IsProj (y v : P.Y) (z : X) : Prop := P.IsProjW (P.H y) v z
-
 /-- `L` bounds the stability constant `Λ_∞(y) = Λ_∞(H(y))` (Definition 4.5). -/
 def StabBound (y : P.Y) (L : ℝ) : Prop := P.StabBoundW (P.H y) L
 
 /-- The stability constant `Λ_∞(y)` (Definition 4.5). -/
 def stab (y : P.Y) : ℝ := P.stabW (P.H y)
-
-/-- `s` bounds the speed `σ_∞(y) = ‖Q_y y‖_{y,∞}` (Definition 4.5). -/
-def SpeedBound (y : P.Y) (s : ℝ) : Prop := ∀ z, P.IsProj y y z → P.maxNorm y (P.Gv z) ≤ s
 
 end ConicProgram
 
@@ -329,7 +323,7 @@ variable (P : ConicProgram X)
 /-! ### Algorithm 1: path following with one Newton step per reduction -/
 
 /-- The reduction `α` passes the test of line 7 of Algorithm 1 at `(x, μ)` with the radius `β`,
-where `d` is the Newton step (12) towards `(1 - α) μ` (lines 5 and 6): the step is at most `r̄`
+where `d` is the Newton step (13) towards `(1 - α) μ` (lines 5 and 6): the step is at most `r̄`
 in the local norm at every node, and the new pair has nodal proximity at most `β` at
 `(1 - α) μ`. -/
 def Passes (β μ α : ℝ) (x d : X) : Prop :=
@@ -600,10 +594,10 @@ node: `G_k x = (s_k, 0, ∇z_h(ξ_k))`, `a_k = (0, 1, ∇y_h^∂(ξ_k))`, and th
 def nodalGrad (x : D.Var) (k : Fin D.n) : EuclideanSpace ℝ (Fin d) :=
   D.gradBd k + D.grad k x.1
 
-/-- `ω_θ = min_k ω_k / θ_k` (28). -/
+/-- `ω_θ = min_k ω_k / θ_k` (29). -/
 def ωθ : ℝ := ⨅ k, D.ω k / D.θ k
 
-/-- `r_θ = max_k (ω_k / θ_k) / ω_θ` (28). -/
+/-- `r_θ = max_k (ω_k / θ_k) / ω_θ` (29). -/
 def rθ : ℝ := (⨆ k, D.ω k / D.θ k) / D.ωθ
 
 /-- `Gz` with `G z = 𝒫_W q`: the nodal gradient field of `z` is the projection of `q` onto the
@@ -696,7 +690,7 @@ def IsGreen (D : Fin ED.nel → EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSp
 /-- `‖∇g‖_{L¹(Ω)} = ∑_τ |τ| |∇g|_τ|`. -/
 def gradL1 (g : EuclideanSpace ℝ (Fin ED.m)) : ℝ := ∑ τ, ED.vol τ * ‖ED.egrad τ g‖
 
-/-- The bound (30): `max_τ ‖D_τ‖ ‖∇𝒢‖_{L¹(Ω)} ≤ C_G log n` for all `τ₀` and `η`, `|η| = 1`. -/
+/-- The bound (31): `max_τ ‖D_τ‖ ‖∇𝒢‖_{L¹(Ω)} ≤ C_G log n` for all `τ₀` and `η`, `|η| = 1`. -/
 def GreenBound (D : Fin ED.nel → EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d))
     (CG : ℝ) : Prop :=
   ∀ τ₀ η, ‖η‖ = 1 → ∀ g, ED.IsGreen D τ₀ η g → (⨆ τ, ‖D τ‖) * ED.gradL1 g ≤ CG * Real.log ED.n
@@ -711,21 +705,21 @@ namespace ConicProgram
 
 variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [FiniteDimensional ℝ X]
 
-/-! ### The per-node bound (Theorem 4.11) -/
+/-! ### The per-node bound (Theorem 4.10) -/
 
-/-- **Theorem 4.11 (a): the per-node bound.**  Suppose `Λ_∞(u(μ)) ≤ Λ̄` for `0 < μ ≤ μ₀` (23),
+/-- **Theorem 4.10 (a): the per-node bound.**  Suppose `Λ_∞(u(μ)) ≤ Λ̄` for `0 < μ ≤ μ₀` (24),
 `Λ̄ ≥ 1`, and run Algorithm 1 with a radius `β ≤ 1/(150 Λ̄²)` and a finite set `A ⊆ (0, 1)` of
-reductions containing `β/√ϑ_max`, from the output of Algorithm 2 run from `x₀` with the radius
-`β`, any levels and any `β_c ≤ β`.  Then Algorithm 1 never fails, and every pair `(x_j, λ_j)` it
-produces lies in `N_∞(β; μ_j)`, within `1/(20 Λ̄)` of the central point `u(μ_j)` in the local
-maximum norm, and has `Λ_∞(u_j) ≤ (3/2) Λ̄`. -/
+reductions containing an element at most `β/√ϑ_max`, from the output of Algorithm 2 run from `x₀`
+with the radius `β`, any levels and any `β_c ≤ β`.  Then Algorithm 1 never fails, and every pair
+`(x_j, λ_j)` it produces lies in `N_∞(β; μ_j)`, within `1/(20 Λ̄)` of the central point `u(μ_j)` in
+the local maximum norm, and has `Λ_∞(u_j) ≤ (3/2) Λ̄`. -/
 theorem per_node_bound_a (P : ConicProgram X) (hP : P.Standing) {x₀ : X} (hx₀ : P.Interior x₀)
     {μ₀ Λbar β βc ε : ℝ} (hμ₀ : 0 < μ₀) (hΛ : 1 ≤ Λbar)
     (hpath : ∀ μ, 0 < μ → μ ≤ μ₀ → ∀ x, P.IsCentral μ x → P.StabBound (P.u x) Λbar)
     (hβ : 0 < β) (hβΛ : β ≤ 1 / (150 * Λbar ^ 2)) (hβc : 0 < βc) (hβcβ : βc ≤ β) (hε : 0 < ε)
     {V : ℕ → Submodule ℝ X} {J : ℕ} (hV : IsHierarchy V J) {m : ℕ} {s₀ : P.State}
     (hs₀ : P.Alg2Out V J βc β μ₀ x₀ m s₀) {A : Set ℝ} (hA : A.Finite) (hA01 : A ⊆ Set.Ioo 0 1)
-    (hAmin : β / Real.sqrt P.ϑmax ∈ A) :
+    (hAsmall : ∃ α ∈ A, α ≤ β / Real.sqrt P.ϑmax) :
     ∀ j s, P.Reach β ε A s₀ j s →
       (ε < P.gap s.x s.l → ∃ s', P.Step β A s s') ∧ P.InNbhd β s.μ s.x s.l ∧
       (∀ xbar, P.IsCentral s.μ xbar →
@@ -733,35 +727,35 @@ theorem per_node_bound_a (P : ConicProgram X) (hP : P.Standing) {x₀ : X} (hx�
       P.StabBound (P.u s.x) (3 / 2 * Λbar) := by
   sorry
 
-/-- **Theorem 4.11 (b): the per-node bound.**  Run Algorithm 1 with a radius `0 < β ≤ 1/4` and a
-finite set `A ⊆ (0, 1)` of reductions whose smallest element is `β/√ϑ_max`, from the output of
+/-- **Theorem 4.10 (b): the per-node bound.**  Run Algorithm 1 with a radius `0 < β ≤ 1/4` and a
+finite set `A ⊆ (0, 1)` of reductions that are all at least `α₀ ∈ (0, 1)`, from the output of
 Algorithm 2 with the radius `β`.  Then
-`cᵀx_j - c_opt ≤ cᵀx_j + ⟨a, λ_j⟩ = ⟨λ_j, u_j⟩ ≤ (1 + β) ϑ̄ μ₀ (1 - β/√ϑ_max)^j` for every `j`, and
-Algorithm 1 returns or fails after at most `√ϑ_max β⁻¹ L + 1` iterations, a failed search
-included, where `L = log(5 ϑ̄ μ₀ / (4 ε))`: a state reached after `j` iterations from which
-another iteration starts has `j + 1` below the bound.  (The hypothesis `4ε ≤ 5 ϑ̄ μ₀`, that is
-`L ≥ 0`, excludes the case in which the algorithm returns at once.) -/
+`cᵀx_j - c_opt ≤ cᵀx_j + ⟨a, λ_j⟩ = ⟨λ_j, u_j⟩ ≤ (1 + β) ϑ̄ μ₀ (1 - α₀)^j` for every `j`, and
+Algorithm 1 returns or fails after at most `L/α₀ + 1` iterations, a failed search included, where
+`L = log(5 ϑ̄ μ₀ / (4 ε))`: a state reached after `j` iterations from which another iteration starts
+has `j + 1` below the bound.  (The hypothesis `4ε ≤ 5 ϑ̄ μ₀`, that is `L ≥ 0`, excludes the case in
+which the algorithm returns at once.)  For `α₀ = β/√ϑ_max` the bound is `√ϑ_max β⁻¹ L + 1`
+(`per_node_bound_b_min`). -/
 theorem per_node_bound_b (P : ConicProgram X) (hP : P.Standing) {x₀ : X} (hx₀ : P.Interior x₀)
     {μ₀ β βc ε : ℝ} (hμ₀ : 0 < μ₀) (hβ : 0 < β) (hβ4 : β ≤ 1 / 4) (hβc : 0 < βc) (hβcβ : βc ≤ β)
     (hε : 0 < ε) (hεμ : 4 * ε ≤ 5 * P.ϑbar * μ₀) {V : ℕ → Submodule ℝ X} {J : ℕ}
     (hV : IsHierarchy V J) {m : ℕ} {s₀ : P.State} (hs₀ : P.Alg2Out V J βc β μ₀ x₀ m s₀)
-    {A : Set ℝ} (hA : A.Finite) (hA01 : A ⊆ Set.Ioo 0 1) (hAmin : β / Real.sqrt P.ϑmax ∈ A)
-    (hAlb : ∀ α ∈ A, β / Real.sqrt P.ϑmax ≤ α) :
+    {A : Set ℝ} (hA : A.Finite) (hA01 : A ⊆ Set.Ioo 0 1) {a₀ : ℝ} (ha0 : 0 < a₀) (ha1 : a₀ < 1)
+    (hAlb : ∀ α ∈ A, a₀ ≤ α) :
     ∀ j s, P.Reach β ε A s₀ j s →
       (∀ x', P.Feasible x' → P.c s.x - P.c x' ≤ P.c s.x + P.dualVal s.l) ∧
       P.c s.x + P.dualVal s.l = P.gap s.x s.l ∧
-      P.gap s.x s.l ≤ (1 + β) * P.ϑbar * μ₀ * (1 - β / Real.sqrt P.ϑmax) ^ j ∧
-      (j : ℝ) ≤ Real.sqrt P.ϑmax / β * Real.log (5 * P.ϑbar * μ₀ / (4 * ε)) + 1 ∧
-      (ε < P.gap s.x s.l →
-        (j : ℝ) + 1 ≤ Real.sqrt P.ϑmax / β * Real.log (5 * P.ϑbar * μ₀ / (4 * ε)) + 1) := by
+      P.gap s.x s.l ≤ (1 + β) * P.ϑbar * μ₀ * (1 - a₀) ^ j ∧
+      (j : ℝ) ≤ Real.log (5 * P.ϑbar * μ₀ / (4 * ε)) / a₀ + 1 ∧
+      (ε < P.gap s.x s.l → (j : ℝ) + 1 ≤ Real.log (5 * P.ϑbar * μ₀ / (4 * ε)) / a₀ + 1) := by
   sorry
 
-/-! ### Radius refinement (Theorem 4.11 (c)) -/
+/-! ### Radius refinement (Theorem 4.10 (c)) -/
 
-/-- **Theorem 4.11 (c): radius refinement.**  Under (23) with `Λ̄ ≥ 1`, Algorithm 3, run from `x₀`
+/-- **Theorem 4.10 (c): radius refinement.**  Under (24) with `Λ̄ ≥ 1`, Algorithm 3, run from `x₀`
 with a starting radius `1/600 ≤ β ≤ 1/4` and any levels, `β_c` and `A`, calls Algorithm 1 at most
 `Γ = max(1, ⌈log₄(600 Λ̄² β)⌉)` times, makes at most `800 √ϑ_max Λ̄² L + Γ` iterations of
-Algorithm 1 in all (24), failed searches included, and at most `Γ` Newton steps in the
+Algorithm 1 in all (25), failed searches included, and at most `Γ` Newton steps in the
 re-centerings of line 7, and returns a pair whose duality gap, an upper bound for the
 suboptimality of `x`, is at most `ε`. -/
 theorem per_node_bound_c (P : ConicProgram X) (hP : P.Standing) {x₀ : X} (hx₀ : P.Interior x₀)
@@ -808,7 +802,7 @@ a compact set `R` of regular gradients with these constants (`EndConstants`), an
 `Λ* = Λ_{∞,𝒬}(W*)` (Lemma 6.2).  Then at the points of the central path with
 `μ ≤ μ₁ = c₀ ω_θ / (Λ*(1 + Λ*))`, `max_k |q_k(μ) - q*_k| ≤ 3 Λ* L₁ μ / (2 λ₋ ω_θ)` and
 `Λ_∞(u(μ)) ≤ 1 + (3/2) Λ*`.  In particular, for every `μ₀ ≤ μ₁` the supremum of `Λ_∞(u(μ))` over
-`0 < μ ≤ μ₀` lies between `max(1, Λ*)` and `1 + (3/2) Λ*`, and (23) holds with
+`0 < μ ≤ μ₀` lies between `max(1, Λ*)` and `1 + (3/2) Λ*`, and (24) holds with
 `Λ̄ = 1 + (3/2) Λ*`. -/
 theorem end_of_path (δ μbar L1 L2 lam L3 : ℝ) :
     ∃ c₀ > 0, ∀ (K0 : Set (EuclideanSpace ℝ (Fin (d + 2))))
@@ -860,17 +854,17 @@ theorem one_dimension {m n n₀ : ℕ} (len : Fin m → ℝ) (elem : Fin n → F
 /-! ### Higher dimensions (Section 7.2) -/
 
 /-- **Theorem 7.5: higher dimensions.**  Let `d ≥ 2`, let every `q*_k` lie in a compact set `R`
-of regular gradients with the constants of Theorem 6.5, let `r_θ ≤ r`, and let (30) hold with
+of regular gradients with the constants of Theorem 6.5, let `r_θ ≤ r`, and let (31) hold with
 `C_G` for `D*_τ = ∇²ℰ(∇y*_h|_τ)`.  Then the limit and the threshold of Theorem 6.5 satisfy
 `Λ* ≤ r_θ^{1/2} C_G log n` and `μ₁ ≥ c₀ ω_θ / (2 r_θ C_G² log² n)`.  Algorithm 3, started with the
 radius `1/4` from a strictly feasible point with a prescribed value `μ₀ ≤ μ₁` and a tolerance
 `ε ≤ 5 ϑ̄ μ₀ / 4`, returns a pair with a duality gap of at most `ε` after at most
 `C log² n · L + Γ` iterations of Algorithm 1, where
 `L = log(5 ϑ̄ μ₀ / (4ε)) ≤ log(c₀ ϑ₀ |Ω| / ε)`, `Γ = max(1, ⌈log₄(150 Λ̄²)⌉)` with
-`Λ̄ = 1 + (3/2) Λ*` is the number of calls of Algorithm 1 in Theorem 4.11 (c), and `C` depends
+`Λ̄ = 1 + (3/2) Λ*` is the number of calls of Algorithm 1 in Theorem 4.10 (c), and `C` depends
 only on `r`, `C_G`, `ϑ₀` and the constants of Theorem 6.5.  Here `|Ω| = ∑_k ω_k`, the rule
 integrating constants exactly.  The geometry of the mesh (a convex polytope, a shape regular
-quasi-uniform simplicial mesh) enters only through (30), which is a hypothesis.  The space `V_h⁰`
+quasi-uniform simplicial mesh) enters only through (31), which is a hypothesis.  The space `V_h⁰`
 is not trivial (`m ≥ 1`), as the paper assumes when it uses `Λ* ≥ 1`: without an interior
 vertex, `𝒬 = 0` and `Λ* = 0`. -/
 theorem higher_dimensions {d : ℕ} (hd : 2 ≤ d) (δ μbar L1 L2 lam L3 r CG ϑ0 : ℝ) :

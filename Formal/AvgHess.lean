@@ -6,7 +6,7 @@ public import Formal.Barriers
 # The averaged Hessian on a segment
 
 `W̄ = ∫₀¹ ∇²F(u + τ h) dτ` is symmetric, satisfies `∇F(u + h) - ∇F(u) = W̄ h`, and, when
-`‖h‖_u ≤ r < 1`, compares with `∇²F(u)` within the factors `(1 - r)^{±2}` (proof of Lemma 4.10).
+`‖h‖_u ≤ r < 1`, compares with `∇²F(u)` within the factors `(1 - r)^{±2}` (proof of Lemma 4.9).
 -/
 
 @[expose] public section

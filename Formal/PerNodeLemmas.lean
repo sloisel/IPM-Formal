@@ -6,7 +6,7 @@ public import Formal.CentralBasics
 public import Formal.CentralPath
 
 /-!
-# The per-node analysis: Lemmas 4.2 to 4.10 (Sections 4.1 and 4.2)
+# The per-node analysis: Lemmas 4.2 to 4.9 (Sections 4.1 and 4.2)
 -/
 
 @[expose] public section
@@ -326,8 +326,8 @@ theorem duality_gap (P : ConicProgram X) (hP : P.Standing) {β μ : ℝ} (hβ : 
     linarith
 
 /-- **Lemma 4.3: reducing the target.**  For a strictly feasible pair, `μ > 0` and `0 ≤ α < 1`,
-`Π_∞(x, λ; (1 - α) μ) ≤ (Π_∞(x, λ; μ) + α √ϑ_max) / (1 - α)`; and, as recorded in its proof, the
-classical `ℓ²` form `Π_2(x, λ; (1 - α) μ) ≤ (Π_2(x, λ; μ) + α √ϑ̂) / (1 - α)`. -/
+`Π_∞(x, λ; (1 - α) μ) ≤ (Π_∞(x, λ; μ) + α √ϑ_max) / (1 - α)` and
+`Π_2(x, λ; (1 - α) μ) ≤ (Π_2(x, λ; μ) + α √ϑ̂) / (1 - α)`. -/
 theorem reducing_target (P : ConicProgram X) (hP : P.Standing) {x : X} {l : P.Y} {μ α : ℝ}
     (h : P.StrictlyFeasible x l) (hμ : 0 < μ) (hα : 0 ≤ α) (hα1 : α < 1) :
     P.proxInf x l ((1 - α) * μ) ≤ (P.proxInf x l μ + α * Real.sqrt P.ϑmax) / (1 - α) ∧
@@ -395,9 +395,9 @@ theorem reducing_target (P : ConicProgram X) (hP : P.Standing) {x : X} {l : P.Y}
           rw [e, Real.sqrt_mul (sq_nonneg α), Real.sqrt_sq hα]
 
 /-- **Lemma 4.4: one Newton step.**  Let `(x, λ)` be strictly feasible, `μ⁺ > 0`, `d` the Newton
-step (12) towards `μ⁺` and `r_∞ = ‖G d‖_{u,∞}`.  If `r_∞ < 1/2`, the Newton pair
-`(x + d, λ + Δλ)` is strictly feasible with `Π_∞ ≤ r_∞² / (1 - r_∞)²` at `μ⁺`.  As recorded in its
-proof, the same holds for `r_2 = ‖G d‖_{u,2}` and `Π_2`, and `r_2 ≤ Π_2(x, λ; μ⁺)`. -/
+step (13) towards `μ⁺` and `r_∞ = ‖G d‖_{u,∞}`.  If `r_∞ < 1/2`, the Newton pair
+`(x + d, λ + Δλ)` is strictly feasible with `Π_∞ ≤ r_∞² / (1 - r_∞)²` at `μ⁺`.  The same holds
+with `r_2 = ‖G d‖_{u,2}` and `Π_2` in place of `r_∞` and `Π_∞`, and `r_2 ≤ Π_2(x, λ; μ⁺)`. -/
 theorem one_newton_step (P : ConicProgram X) (hP : P.Standing) {x d : X} {l : P.Y} {μp : ℝ}
     (h : P.StrictlyFeasible x l) (hμ : 0 < μp) (hd : P.IsNewtonStep μp x d) :
     (P.maxNorm (P.u x) (P.Gv d) < 1 / 2 →
@@ -691,86 +691,7 @@ theorem continuation_stab_point (P : ConicProgram X) (hP : P.Standing) {y y' : P
   exact continuation_stab P hP.θ_pos hP.injective (hP.posDef hy) (hP.posDef hy') hρ0
     (by linarith) (hess_cmp hP hy hρdef (by linarith)) hL h
 
-/-- **Lemma 4.9: continuation of `σ_∞`.**  If `y, ỹ ∈ int K` and `ρ = ‖ỹ - y‖_{y,∞}` satisfies
-`ρ Λ_∞(y) ≤ 1/20`, then `σ_∞(ỹ) ≤ (3/2) max(σ_∞(y), √ϑ_max)`. -/
-theorem continuation_speed (P : ConicProgram X) (hP : P.Standing) {y y' : P.Y}
-    (hy : ∀ k, y k ∈ interior (P.K k)) (hy' : ∀ k, y' k ∈ interior (P.K k)) {L s : ℝ}
-    (hL : P.StabBound y L) (hs : P.SpeedBound y s) (h : P.maxNorm y (y' - y) * L ≤ 1 / 20) :
-    P.SpeedBound y' (3 / 2 * max s (Real.sqrt P.ϑmax)) := by
-  have hs0 : 0 ≤ s := speedBound_nonneg hP hy hs
-  have hϑ1 : 1 ≤ Real.sqrt P.ϑmax := Real.one_le_sqrt.2 hP.ϑmax_ge_one
-  obtain ⟨σ, hσdef⟩ : ∃ σ, σ = max s (Real.sqrt P.ϑmax) := ⟨_, rfl⟩
-  rw [← hσdef]
-  have hσ1 : 1 ≤ σ := hσdef ▸ le_max_of_le_right hϑ1
-  have hsσ : s ≤ σ := hσdef ▸ le_max_left _ _
-  have hϑσ : Real.sqrt P.ϑmax ≤ σ := hσdef ▸ le_max_right _ _
-  by_cases hX : ∀ x : X, x = 0
-  · intro z hz
-    show P.wMax _ (P.Gv z) ≤ _
-    rw [hX z, Gv_zero, wMax_zero]
-    linarith
-  simp only [not_forall] at hX
-  obtain ⟨x₀, hx₀⟩ := hX
-  have : Nontrivial X := ⟨⟨x₀, 0, hx₀⟩⟩
-  have hL1 : 1 ≤ L := (stability_elementary P hP hy).1 this L hL
-  have hL' : P.StabBound y' (3 / 2 * L) := continuation_stab_point P hP hy hy' hL h
-  obtain ⟨ρ, hρdef⟩ : ∃ ρ, ρ = P.maxNorm y (y' - y) := ⟨_, rfl⟩
-  rw [← hρdef] at h
-  have hρ0 : 0 ≤ ρ := hρdef ▸ wMax_nonneg _ _
-  have hρ20 : ρ ≤ 1 / 20 := by nlinarith
-  have h1ρ : 0 < 1 - ρ := by linarith
-  have hW := hP.posDef hy
-  have hW' := hP.posDef hy'
-  obtain ⟨hmax_up, hmax_lo, hcorr⟩ :=
-    cmp_consequences (P := P) hW' hρ0 (by linarith) (hess_cmp hP hy hρdef (by linarith))
-  obtain ⟨a, ha⟩ : ∃ a : ℝ, a = (1 - ρ)⁻¹ := ⟨_, rfl⟩
-  rw [← ha] at hmax_up hmax_lo hcorr
-  have ha0 : 0 ≤ a := by rw [ha]; exact (inv_pos.2 h1ρ).le
-  have ham : a * (1 - ρ) = 1 := by rw [ha]; exact inv_mul_cancel₀ h1ρ.ne'
-  have hζ : 0 ≤ a ^ 2 - 1 := by nlinarith
-  intro z' hz'
-  -- `Q_{y'} y' = Q_{y'} (y' - y) + Q_y y + (Q_{y'} y - Q_y y)`
-  obtain ⟨z, hz⟩ := exists_isProjW hP.θ_pos hP.injective hW y
-  obtain ⟨z'', hz''⟩ := exists_isProjW hP.θ_pos hP.injective hW' y
-  obtain ⟨z₁, hz₁⟩ := exists_isProjW hP.θ_pos hP.injective hW' (y' - y)
-  choose b hb using fun k =>
-    (hW' k).exists_inv (P.H y' k (y k - P.G k z) - P.H y k (y k - P.G k z))
-  have hbproj := isProjW_corr hP.θ_pos hW hW' hz hz'' hb
-  have hsum : P.IsProjW (P.H y') y' (z₁ + z'') := by
-    have := isProjW_add hP.θ_pos hW' hz₁ hz''
-    rwa [sub_add_cancel] at this
-  have hz'eq : z' = z₁ + z'' := isProjW_unique hP.θ_pos hP.injective hW' hz' hsum
-  have hGz' : P.Gv z' = P.Gv z₁ + P.Gv z + P.Gv (z'' - z) := by
-    rw [hz'eq, Gv_add, Gv_sub]; abel
-  -- the three terms
-  have t1 : P.wMax (P.H y') (P.Gv z₁) ≤ 3 / 2 * L * (a * ρ) := by
-    refine (hL' (y' - y) z₁ hz₁).trans (mul_le_mul_of_nonneg_left ?_ (by linarith))
-    rw [hρdef]; exact hmax_up _
-  have t2 : P.wMax (P.H y') (P.Gv z) ≤ a * s :=
-    (hmax_up _).trans (mul_le_mul_of_nonneg_left (hs z hz) ha0)
-  have hyGz : P.wMax (P.H y) (y - P.Gv z) ≤ Real.sqrt P.ϑmax + s :=
-    (wMax_sub_le hW y (P.Gv z)).trans (add_le_add (wMax_H_self_le hP hy) (hs z hz))
-  have hb' : P.wMax (P.H y') b ≤ (a ^ 2 - 1) * (a * (Real.sqrt P.ϑmax + s)) :=
-    (wMax_le' (mul_nonneg hζ (wMax_nonneg _ _)) fun k =>
-      (wNorm_corr_le (hW k) (hW' k) hζ (hcorr k) (hb k)).trans
-        (mul_le_mul_of_nonneg_left (wNorm_le_wMax (P.H y') (y - P.Gv z) k) hζ)).trans
-      (mul_le_mul_of_nonneg_left ((hmax_up _).trans (mul_le_mul_of_nonneg_left hyGz ha0)) hζ)
-  have t3 : P.wMax (P.H y') (P.Gv (z'' - z)) ≤
-      3 / 2 * L * ((a ^ 2 - 1) * (a * (Real.sqrt P.ϑmax + s))) :=
-    (hL' b (z'' - z) hbproj).trans (mul_le_mul_of_nonneg_left hb' (by linarith))
-  calc P.maxNorm y' (P.Gv z') = P.wMax (P.H y') (P.Gv z₁ + P.Gv z + P.Gv (z'' - z)) := by
-        unfold maxNorm; rw [hGz']
-    _ ≤ P.wMax (P.H y') (P.Gv z₁ + P.Gv z) + P.wMax (P.H y') (P.Gv (z'' - z)) :=
-        wMax_add_le hW' _ _
-    _ ≤ P.wMax (P.H y') (P.Gv z₁) + P.wMax (P.H y') (P.Gv z) +
-          P.wMax (P.H y') (P.Gv (z'' - z)) := by
-        linarith [wMax_add_le hW' (P.Gv z₁) (P.Gv z)]
-    _ ≤ 3 / 2 * L * (a * ρ) + a * s +
-          3 / 2 * L * ((a ^ 2 - 1) * (a * (Real.sqrt P.ϑmax + s))) := by linarith
-    _ ≤ 3 / 2 * σ :=
-        speed_numeric hρ0 hL1 h ham hs0 hsσ (Real.sqrt_nonneg _) hϑσ hσ1
-
-/-- **Lemma 4.10: distance from proximity.**  Let `μ > 0`, `u° = u(μ)` with
+/-- **Lemma 4.9: distance from proximity.**  Let `μ > 0`, `u° = u(μ)` with
 `Λ_∞(u°) ≤ Λ̄`, and `(x, λ)` strictly feasible with `Π_∞(x, λ; μ) ≤ β` and
 `ρ = ‖u - u°‖_{u°,∞} ≤ 1/(20 Λ̄)`.  Then `ρ ≤ (7/4) Λ̄ β`. -/
 theorem distance_from_proximity (P : ConicProgram X) (hP : P.Standing) {μ β Λbar : ℝ}

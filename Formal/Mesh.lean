@@ -73,9 +73,9 @@ discrete gradients lie in `R` when `max_e |e| ≤ h₀`, and `κ_θ = max_k (ω_
 (a) `Λ* ≤ √2 (1 + κ_θ^{1/2} max_R ℰ'' / min_R ℰ'')`.
 (b) The threshold of Theorem 6.5 satisfies
 `μ₁ = c₀ ω_θ / (Λ*(1 + Λ*)) ≥ c₀ ω_θ / (4 (1 + κ_θ^{1/2} max_R ℰ'' / min_R ℰ'')²)`.
-(c) If `r_θ ≤ r₀` and `μ₀ ≤ μ₊ ω_θ`, then (23) holds with a constant `Λ̄` that depends only on
+(c) If `r_θ ≤ r₀` and `μ₀ ≤ μ₊ ω_θ`, then (24) holds with a constant `Λ̄` that depends only on
 `ℰ`, `F₀`, `f`, `Ω`, `y₋`, `y₊`, `r₀` and `μ₊`, and `ϑ̄ μ₀ ≤ ϑ₀ μ₊ |Ω|`, so that the bound of
-Theorem 4.11 does not depend on the number of elements.
+Theorem 4.10 does not depend on the number of elements.
 (b) assumes an interior vertex (`K ≥ 1`), as the paper does when it uses `Λ* ≥ 1`: with one
 element `V_h⁰ = 0`, `Λ* = 0`. -/
 theorem one_dimension_mesh (K0 : Set (EuclideanSpace ℝ (Fin (1 + 2))))
@@ -126,17 +126,17 @@ theorem green_stability {d : ℕ} (ED : ElemDisc d) (hED : ED.IsVertexRule) (hθ
   ED.green_stability_main hED hθ Dτ hD hG
 
 /-- **Theorem 7.5: higher dimensions.**  Let `d ≥ 2`, let every `q*_k` lie in a compact set `R`
-of regular gradients with the constants of Theorem 6.5, let `r_θ ≤ r`, and let (30) hold with
+of regular gradients with the constants of Theorem 6.5, let `r_θ ≤ r`, and let (31) hold with
 `C_G` for `D*_τ = ∇²ℰ(∇y*_h|_τ)`.  Then the limit and the threshold of Theorem 6.5 satisfy
 `Λ* ≤ r_θ^{1/2} C_G log n` and `μ₁ ≥ c₀ ω_θ / (2 r_θ C_G² log² n)`.  Algorithm 3, started with the
 radius `1/4` from a strictly feasible point with a prescribed value `μ₀ ≤ μ₁` and a tolerance
 `ε ≤ 5 ϑ̄ μ₀ / 4`, returns a pair with a duality gap of at most `ε` after at most
 `C log² n · L + Γ` iterations of Algorithm 1, where
 `L = log(5 ϑ̄ μ₀ / (4ε)) ≤ log(c₀ ϑ₀ |Ω| / ε)`, `Γ = max(1, ⌈log₄(150 Λ̄²)⌉)` with
-`Λ̄ = 1 + (3/2) Λ*` is the number of calls of Algorithm 1 in Theorem 4.11 (c), and `C` depends
+`Λ̄ = 1 + (3/2) Λ*` is the number of calls of Algorithm 1 in Theorem 4.10 (c), and `C` depends
 only on `r`, `C_G`, `ϑ₀` and the constants of Theorem 6.5.  Here `|Ω| = ∑_k ω_k`, the rule
 integrating constants exactly.  The geometry of the mesh (a convex polytope, a shape regular
-quasi-uniform simplicial mesh) enters only through (30), which is a hypothesis.  The space `V_h⁰`
+quasi-uniform simplicial mesh) enters only through (31), which is a hypothesis.  The space `V_h⁰`
 is not trivial (`m ≥ 1`), as the paper assumes when it uses `Λ* ≥ 1`: without an interior
 vertex, `𝒬 = 0` and `Λ* = 0`. -/
 theorem higher_dimensions {d : ℕ} (hd : 2 ≤ d) (δ μbar L1 L2 lam L3 r CG ϑ0 : ℝ) :
@@ -175,18 +175,16 @@ whose other `k = K` elements have the length `(1 - ℓ)/k`.  Let `μ₀ > 0`, `k
 (a) Assumption 2.2 holds, (P) has a solution, `Λ* = 1 - ℓ + (kℓ(1 - ℓ))^{1/2}`, and
 `(8/15) Λ* ≤ Λ_∞(u(μ)) ≤ 1 + (15/8) Λ*` for every `μ > 0`.  For `ℓ = ½ k^{2γ-1}` with
 `0 < γ ≤ ½`, `½ k^γ ≤ Λ* ≤ 1 + k^γ`.
-(b) Let `Λ̄ = 1 + (15/8) Λ*` and `ε ≤ 15 μ₀/4`.  Algorithm 1, run from the output of Algorithm 2 at
-`μ₀` with the radius `β = 1/(150 Λ̄²)` and a finite set `A ⊆ (0, 1)` whose smallest element is
-`β/√3`, never fails and returns a pair with a duality gap of at most `ε` after at most
-`2150 Λ*² L + 1` iterations; Algorithm 3, started with the radius `1/4`, returns such a pair after
-at most `11 500 Λ*² L + Γ` iterations of Algorithm 1, where `Γ = max(1, ⌈log₄(150 Λ̄²)⌉)` is the
-`Γ` of Theorem 4.11 (c).
-(c) Let `ε ≤ ℓδ²/4` and `0 < β ≤ 1/4`.  If Algorithm 1, run from the output of Algorithm 2 at `μ₀`
-with the radius `β` and a set `A ⊆ (0, 1)`, returns, then it has made at least
-`(1/(4√β))(δ(Λ* - 1)/√μ₀ - 1)` and at least `((1 - 2√β)/(2√β))(L - 3/2)` iterations, at the radius
-of (b) at least `5 Λ* (δ(Λ* - 1)/√μ₀ - 1)` and `10 Λ* (L - 3/2)`.  Algorithm 3, started with any
-radius `0 < β ≤ 1/4`, makes at least `(1/56)(δ(Λ* - 1)/√μ₀ - 1)₊²` iterations of Algorithm 1
-before it returns.  The lower bounds do not need `A` to be finite. -/
+(b) Let `ε ≤ ℓδ²/4` and `η = δ(Λ* - 1)/√μ₀ - 1 ≥ 0`.  Algorithm 1, run from the output of
+Algorithm 2 at `μ₀` with the radius `1/(150 Λ̄²)` of Theorem 4.10, where `Λ̄ = 1 + (15/8) Λ*`, and
+any set `A ⊆ (0, 1)`, makes at least
+`(η/56) max(η, L - 3/2) = δ²Λ*²/(56 μ₀) + O(Λ*) = δ²(1 - ℓ) n^{2γ}/(112·4^γ μ₀) + O(n^γ)`
+iterations before it returns, and so does Algorithm 3, started with any radius `0 < β ≤ 1/4`,
+counting the iterations of all its calls of Algorithm 1.  For fixed `μ₀` and `ε`, the term `O(Λ*)`
+is for `Λ* → ∞` (the bound, as a function of `Λ*`, minus `δ²Λ*²/(56 μ₀)` is `O(Λ*)` at infinity),
+and the last equality holds for `ℓ = ½ k^{2γ-1}`, as in (a), with `n = 2(k + 1) → ∞`.  The lower bounds do not need `A` to be
+finite.  The upper bounds of the remark after the theorem, Theorem 4.10 applied with (a), are
+`Sharp.alg1_upper` and `Sharp.alg3_upper`. -/
 theorem bound_attained (T : Mesh1) (ℓ : ℝ) (hT : Sharp.IsSharpMesh T ℓ) (hℓ : ℓ ≤ 1 / 2)
     (μ₀ : ℝ) (hμ₀ : 0 < μ₀) (hKℓ : 8 + 5 * μ₀ ≤ T.K * ℓ) :
     let D := T.disc (fun _ => 0) 0 1 (fun _ => 1 / (2 * ((T.K : ℝ) + 1)))
@@ -200,53 +198,41 @@ theorem bound_attained (T : Mesh1) (ℓ : ℝ) (hT : Sharp.IsSharpMesh T ℓ) (h
         8 / 15 * Λs ≤ P.stab (P.u x) ∧ P.stab (P.u x) ≤ 1 + 15 / 8 * Λs) ∧
       ∀ γ : ℝ, 0 < γ → γ ≤ 1 / 2 → ℓ = 1 / 2 * (T.K : ℝ) ^ (2 * γ - 1) →
         1 / 2 * (T.K : ℝ) ^ γ ≤ Λs ∧ Λs ≤ 1 + (T.K : ℝ) ^ γ) ∧
-    (∀ ε, 0 < ε → 4 * ε ≤ 15 * μ₀ →
-      let L := Real.log (15 * μ₀ / (4 * ε))
-      let β := 1 / (150 * Λbar ^ 2)
-      (∀ (x₀ : D.Var) (V : ℕ → Submodule ℝ D.Var) (J : ℕ) (βc : ℝ) (m : ℕ) (s₀ : P.State)
-          (A : Set ℝ), P.Interior x₀ → IsHierarchy V J → 0 < βc → βc ≤ β →
-          P.Alg2Out V J βc β μ₀ x₀ m s₀ → A.Finite → A ⊆ Set.Ioo 0 1 →
-          β / Real.sqrt 3 ∈ A → (∀ α ∈ A, β / Real.sqrt 3 ≤ α) →
-        (∀ j s, P.Reach β ε A s₀ j s →
-          (ε < P.gap s.x s.l → ∃ s', P.Step β A s s') ∧ (j : ℝ) ≤ 2150 * Λs ^ 2 * L + 1) ∧
-        ∃ j s, P.Reach β ε A s₀ j s ∧ P.gap s.x s.l ≤ ε) ∧
-      ∀ (x₀ : D.Var) (V : ℕ → Submodule ℝ D.Var) (J : ℕ) (βc : ℝ) (A : Set ℝ),
-        P.Interior x₀ → IsHierarchy V J → 0 < βc → A ⊆ Set.Ioo 0 1 →
-        (∀ η > 0, {α ∈ A | η < α}.Finite) →
-        let Γ : ℕ := max 1 ⌈Real.logb 4 (150 * Λbar ^ 2)⌉₊
-        (∀ c i r t, P.Alg3Reach V J βc (1 / 4) μ₀ ε A x₀ c i r t →
-          (i : ℝ) ≤ 11500 * Λs ^ 2 * L + Γ) ∧
-        ∃ c i r t, P.Alg3Reach V J βc (1 / 4) μ₀ ε A x₀ c i r t ∧ P.gap t.cur.x t.cur.l ≤ ε) ∧
     ∀ ε, 0 < ε → ε ≤ ℓ * δ ^ 2 / 4 →
       let L := Real.log (15 * μ₀ / (4 * ε))
-      let Z := δ * (Λs - 1) / Real.sqrt μ₀ - 1
-      (∀ (β : ℝ) (x₀ : D.Var) (V : ℕ → Submodule ℝ D.Var) (J : ℕ) (βc : ℝ) (m : ℕ)
-          (s₀ : P.State) (A : Set ℝ), 0 < β → β ≤ 1 / 4 → P.Interior x₀ → IsHierarchy V J →
-          0 < βc → βc ≤ β → P.Alg2Out V J βc β μ₀ x₀ m s₀ → A ⊆ Set.Ioo 0 1 →
-        ∀ j s, P.Reach β ε A s₀ j s → P.gap s.x s.l ≤ ε →
-          1 / (4 * Real.sqrt β) * Z ≤ j ∧
-          (1 - 2 * Real.sqrt β) / (2 * Real.sqrt β) * (L - 3 / 2) ≤ j ∧
-          (β = 1 / (150 * Λbar ^ 2) → 5 * Λs * Z ≤ j ∧ 10 * Λs * (L - 3 / 2) ≤ j)) ∧
-      ∀ (β₀ : ℝ) (x₀ : D.Var) (V : ℕ → Submodule ℝ D.Var) (J : ℕ) (βc : ℝ) (A : Set ℝ),
-        0 < β₀ → β₀ ≤ 1 / 4 → P.Interior x₀ → IsHierarchy V J → 0 < βc → A ⊆ Set.Ioo 0 1 →
-        ∀ c i r t, P.Alg3Reach V J βc β₀ μ₀ ε A x₀ c i r t → P.gap t.cur.x t.cur.l ≤ ε →
-          1 / 56 * max Z 0 ^ 2 ≤ i := by
+      let η := δ * (Λs - 1) / Real.sqrt μ₀ - 1
+      let β := 1 / (150 * Λbar ^ 2)
+      (0 ≤ η →
+        (∀ (x₀ : D.Var) (V : ℕ → Submodule ℝ D.Var) (J : ℕ) (βc : ℝ) (m : ℕ) (s₀ : P.State)
+            (A : Set ℝ), P.Interior x₀ → IsHierarchy V J → 0 < βc → βc ≤ β →
+            P.Alg2Out V J βc β μ₀ x₀ m s₀ → A ⊆ Set.Ioo 0 1 →
+          ∀ j s, P.Reach β ε A s₀ j s → P.gap s.x s.l ≤ ε → η / 56 * max η (L - 3 / 2) ≤ j) ∧
+        ∀ (β₀ : ℝ) (x₀ : D.Var) (V : ℕ → Submodule ℝ D.Var) (J : ℕ) (βc : ℝ) (A : Set ℝ),
+          0 < β₀ → β₀ ≤ 1 / 4 → P.Interior x₀ → IsHierarchy V J → 0 < βc → A ⊆ Set.Ioo 0 1 →
+          ∀ c i r t, P.Alg3Reach V J βc β₀ μ₀ ε A x₀ c i r t → P.gap t.cur.x t.cur.l ≤ ε →
+            η / 56 * max η (L - 3 / 2) ≤ i) ∧
+      (fun Λ : ℝ => (δ * (Λ - 1) / Real.sqrt μ₀ - 1) / 56 *
+          max (δ * (Λ - 1) / Real.sqrt μ₀ - 1) (L - 3 / 2) - δ ^ 2 / (56 * μ₀) * Λ ^ 2)
+        =O[atTop] (fun Λ : ℝ => Λ) ∧
+      ∀ γ : ℝ, 0 < γ → γ ≤ 1 / 2 →
+        (fun k : ℕ =>
+          let ℓk : ℝ := 1 / 2 * (k : ℝ) ^ (2 * γ - 1)
+          let Λk : ℝ := 1 - ℓk + Real.sqrt (k * ℓk * (1 - ℓk))
+          let ηk : ℝ := δ * (Λk - 1) / Real.sqrt μ₀ - 1
+          ηk / 56 * max ηk (L - 3 / 2) -
+            δ ^ 2 * (1 - ℓk) / (112 * (4 : ℝ) ^ γ * μ₀) * (2 * ((k : ℝ) + 1)) ^ (2 * γ))
+          =O[atTop] (fun k : ℕ => (2 * ((k : ℝ) + 1)) ^ γ) := by
   intro D P Λs Λbar δ
   have hKℓ8 : 8 ≤ T.K * ℓ := by linarith
   refine ⟨⟨Sharp.standing T, ⟨_, Sharp.isSolution_xsol hT⟩,
     fun xs _ => Sharp.lamStar_eq hT hℓ hKℓ8 xs,
     fun μ hμ x hx => Sharp.stab_bounds hT hℓ hKℓ8 hμ hx, fun γ hγ0 hγ hℓγ => ?_⟩,
-    fun ε hε hεμ => ⟨fun x₀ V J βc m s₀ A hx₀ hV hβc hβcβ hs₀ hA hA01 hAmin hAlb =>
-      Sharp.alg1_upper hT hℓ hμ₀ hKℓ hε hεμ hx₀ rfl hβc hβcβ hV hs₀ hA hA01 hAmin hAlb,
-      fun x₀ V J βc A hx₀ hV hβc hA01 hAfin =>
-      Sharp.alg3_upper hT hℓ hμ₀ hKℓ hε hεμ hx₀ hβc hV hA01 hAfin⟩,
-    fun ε hε hεδ => ⟨fun β x₀ V J βc m s₀ A _ hβ4 hx₀ hV hβc hβcβ hs₀ hA01 j s hs hgap =>
-      ⟨(Sharp.alg1_lower hT hℓ hμ₀ hKℓ hε hεδ hx₀ hβc hβcβ hβ4 hV hs₀ hA01 j s hs hgap).1,
-        (Sharp.alg1_lower hT hℓ hμ₀ hKℓ hε hεδ hx₀ hβc hβcβ hβ4 hV hs₀ hA01 j s hs hgap).2,
-        fun hβ => Sharp.alg1_lower_b hT hℓ hμ₀ hKℓ hε hεδ hx₀ hβ hβc hβcβ hV hs₀ hA01 j s hs
-          hgap⟩,
+    fun ε hε hεδ => ⟨fun hη => ⟨fun x₀ V J βc m s₀ A hx₀ hV hβc hβcβ hs₀ hA01 j s hs hgap =>
+        Sharp.alg1_lower_b hT hℓ hμ₀ hKℓ hε hεδ hη hx₀ rfl hβc hβcβ hV hs₀ hA01 j s hs hgap,
       fun β₀ x₀ V J βc A hβ₀ hβ₀4 hx₀ hV hβc hA01 c i r t ht hgap =>
-      Sharp.alg3_lower hT hℓ hμ₀ hKℓ hεδ hx₀ hβ₀ hβ₀4 hβc hV hA01 c i r t ht hgap⟩⟩
+        Sharp.alg3_lower hT hℓ hμ₀ hKℓ hε hεδ hη hx₀ hβ₀ hβ₀4 hβc hV hA01 c i r t ht hgap⟩,
+      Sharp.lower_expansion hμ₀ (by positivity),
+      fun γ hγ0 hγ => Sharp.lower_expansion_n hμ₀ (by positivity) hγ0 hγ⟩⟩
   subst hℓγ
   exact Sharp.lamS_gamma hT.one_le hγ0 hγ
 

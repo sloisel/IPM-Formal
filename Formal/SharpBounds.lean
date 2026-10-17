@@ -4,15 +4,16 @@ public import Formal.SharpPath
 public import Formal.PerNode
 
 /-!
-# The counts of Theorem 7.6 (b) and (c)
+# The counts of Theorem 7.6 (b) and of the remark after it
 
-On the family of Section 7.3: the upper bounds (b), from Theorem 4.11 and the stability bounds of
-`Formal.SharpPath`, and the lower bounds (c).  The lower bounds rest on three facts about a pair
-`(x, λ)` in `N_∞(β; μ)`: the proximity pins the slack gap `ρ = s - q²` at every node between
-`0.69 μ_k` and `1.81 μ_k` (`e:sharpgap`); a step that is at most `r̄` in the local norm at every
-node moves the gradient `ζ` of the first element by at most `2√β √(μ_k)` there and shrinks every
-`ρ` by at most the factor `1 - 2√β` (`e:sharpnorm`); and the gradient of the first element starts
-below `1 - δ + ½ √(μ₀/(mℓ))` and ends above `1 - δ/2`.
+On the family of Section 7.3: the upper bounds of the remark after Theorem 7.6, from Theorem 4.10
+and the stability bounds of `Formal.SharpPath`, and the lower bounds of Theorem 7.6 (b).  The
+lower bounds rest on three facts about a pair `(x, λ)` in `N_∞(β; μ)`: the proximity pins the
+slack gap `ρ = s - q²` at every node between `0.69 μ_k` and `1.81 μ_k` (`e:sharpgap`); a step that
+is at most `r̄` in the local norm at every node moves the gradient `ζ` of the first element by at
+most `2√β √(μ_k)` there and shrinks every `ρ` by at most the factor `1 - r̄ - r̄²/2 ≥ e^{-(10/3)√β}`
+(`e:sharpnorm`); and the gradient of the first element starts below `1 - δ + ½ √(μ₀/(mℓ))` and
+ends above `1 - δ/2`.
 -/
 
 @[expose] public section
@@ -119,6 +120,35 @@ lemma rbar_add_sq_le (β : ℝ) : rbar β + rbar β ^ 2 / 2 ≤ 2 * Real.sqrt β
 lemma rbar_le_two_sqrt (β : ℝ) : rbar β ≤ 2 * Real.sqrt β := by
   have := rbar_add_sq_le β
   nlinarith [sq_nonneg (rbar β)]
+
+/-- The factor of a step on the slack gap: `1 - r̄ - r̄²/2 ≥ e^{-(10/3)√β}` for `β ≤ 1/4`.  With
+`y = 2√β ≤ 1`, `r̄ = y/(1 + y)` and the factor is `(2 + 2y - y²)/(2(1 + y)²)`, whose inverse is
+`1 + x ≤ e^x` with `x = (2y + 3y²)/(2 + 2y - y²) ≤ 5y/3`. -/
+lemma step_factor {β : ℝ} (hβ4 : β ≤ 1 / 4) :
+    Real.exp (-(10 / 3 * Real.sqrt β)) ≤ 1 - rbar β - rbar β ^ 2 / 2 := by
+  have hs0 : 0 ≤ Real.sqrt β := Real.sqrt_nonneg _
+  have hs : Real.sqrt β ≤ 1 / 2 := by rw [Real.sqrt_le_left (by norm_num)]; linarith
+  obtain ⟨y, hy⟩ : ∃ y, y = 2 * Real.sqrt β := ⟨_, rfl⟩
+  have hy0 : 0 ≤ y := by rw [hy]; positivity
+  have hy1 : y ≤ 1 := by rw [hy]; linarith
+  have hq : 1 - rbar β - rbar β ^ 2 / 2 = (2 + 2 * y - y ^ 2) / (2 * (1 + y) ^ 2) := by
+    unfold rbar
+    rw [← hy]
+    field_simp
+    ring
+  have hc : 10 / 3 * Real.sqrt β = 5 / 3 * y := by rw [hy]; ring
+  rw [hc, hq]
+  have hpos : 0 < 5 / 3 * y + 1 := by linarith
+  have h1 : Real.exp (-(5 / 3 * y)) ≤ 1 / (5 / 3 * y + 1) := by
+    rw [Real.exp_neg, inv_eq_one_div]
+    exact one_div_le_one_div_of_le hpos (Real.add_one_le_exp _)
+  refine h1.trans ?_
+  rw [div_le_div_iff₀ hpos (by positivity)]
+  nlinarith [mul_nonneg hy0 (sub_nonneg.2 hy1), mul_nonneg (mul_nonneg hy0 (sub_nonneg.2 hy1)) hy0]
+
+/-- The factor of a step on the slack gap is positive for `β ≤ 1/4`. -/
+lemma step_factor_pos {β : ℝ} (hβ4 : β ≤ 1 / 4) : 0 < 1 - rbar β - rbar β ^ 2 / 2 :=
+  (Real.exp_pos _).trans_le (step_factor hβ4)
 
 /-! ### The dual and the proximity -/
 
@@ -289,7 +319,8 @@ lemma end_grd (hT : IsSharpMesh T ℓ) {x : (sDisc T).Var} {l : (sProg T).Y} {μ
 with reductions `A ⊆ (0, 1)` that are all at least `a`: `μ_j ≤ (1 - a)^j μ₀`; the gradient of the
 first element moves by at most `2 β^{1/2} μ_ℓ^{1/2} ∑_{i<j} (1 - a)^{i/2}` in all, since a step
 moves it by at most `r̄ (ρ/2)^{1/2} ≤ 2 (β μ_ℓ(μ_i))^{1/2}`; and every slack gap is at least
-`(1 - 2√β)^j` times its starting value, since a step changes it by at most `(r̄ + r̄²/2) ρ`. -/
+`(1 - r̄ - r̄²/2)^j` times its starting value, since a step changes it by at most
+`(r̄ + r̄²/2) ρ`. -/
 lemma run_inv {x₀ : (sDisc T).Var} (hx₀ : (sProg T).Interior x₀) {μ₀ β βc ε a : ℝ}
     (hμ₀ : 0 < μ₀) (hβc : 0 < βc) (hβcβ : βc ≤ β) (hβ4 : β ≤ 1 / 4)
     {V : ℕ → Submodule ℝ (sDisc T).Var} {J : ℕ} (hV : IsHierarchy V J) {m : ℕ}
@@ -300,7 +331,7 @@ lemma run_inv {x₀ : (sDisc T).Var} (hx₀ : (sProg T).Interior x₀) {μ₀ β
       |grd T s.x 0 - grd T s₀.x 0| ≤
         2 * Real.sqrt β * Real.sqrt (μE T μ₀ 0) *
           ∑ i ∈ Finset.range j, Real.sqrt (1 - a) ^ i ∧
-      ∀ k, (1 - 2 * Real.sqrt β) ^ j * rhoN T s₀.x k ≤ rhoN T s.x k := by
+      ∀ k, (1 - rbar β - rbar β ^ 2 / 2) ^ j * rhoN T s₀.x k ≤ rhoN T s.x k := by
   have hP := standing T
   have hβ : 0 < β := lt_of_lt_of_le hβc hβcβ
   have hreach := ConicProgram.reach_inNbhd hP hx₀ hμ₀ hβ4 hβc hβcβ hV hs₀ hA01 (ε := ε)
@@ -366,7 +397,7 @@ lemma run_inv {x₀ : (sDisc T).Var} (hx₀ : (sProg T).Interior x₀) {μ₀ β
           = |(grd T s.x 0 - grd T s₀.x 0) + T.slope 0 d.1| := by ring_nf
         _ ≤ |grd T s.x 0 - grd T s₀.x 0| + |T.slope 0 d.1| := abs_add_le _ _
         _ ≤ _ := add_le_add h4 hsl
-    · show (1 - 2 * Real.sqrt β) ^ (j + 1) * rhoN T s₀.x k ≤ rhoN T (s.x + d) k
+    · show (1 - rbar β - rbar β ^ 2 / 2) ^ (j + 1) * rhoN T s₀.x k ≤ rhoN T (s.x + d) k
       obtain ⟨ha, hb⟩ := step_bounds hx k d (hloc k)
       have hρ0 := rhoN_pos hx k
       have ha2 : (d.2 k - 2 * grd T s.x (T.elemOf k) * T.slope (T.elemOf k) d.1) ^ 2 ≤
@@ -374,14 +405,15 @@ lemma run_inv {x₀ : (sDisc T).Var} (hx₀ : (sProg T).Interior x₀) {μ₀ β
       have ha' := (abs_le_of_sq_le_sq' ha2 (by positivity)).1
       rw [rhoN_add, pow_succ]
       have h5k := h5 k
-      have hstep : (1 - 2 * Real.sqrt β) * rhoN T s.x k ≤ rhoN T s.x k +
+      have hstep : (1 - rbar β - rbar β ^ 2 / 2) * rhoN T s.x k ≤ rhoN T s.x k +
           (d.2 k - 2 * grd T s.x (T.elemOf k) * T.slope (T.elemOf k) d.1) -
             T.slope (T.elemOf k) d.1 ^ 2 := by
         nlinarith
-      calc (1 - 2 * Real.sqrt β) ^ j * (1 - 2 * Real.sqrt β) * rhoN T s₀.x k
-          = (1 - 2 * Real.sqrt β) * ((1 - 2 * Real.sqrt β) ^ j * rhoN T s₀.x k) := by ring
-        _ ≤ (1 - 2 * Real.sqrt β) * rhoN T s.x k :=
-            mul_le_mul_of_nonneg_left h5k (by linarith)
+      calc (1 - rbar β - rbar β ^ 2 / 2) ^ j * (1 - rbar β - rbar β ^ 2 / 2) * rhoN T s₀.x k
+          = (1 - rbar β - rbar β ^ 2 / 2) *
+              ((1 - rbar β - rbar β ^ 2 / 2) ^ j * rhoN T s₀.x k) := by ring
+        _ ≤ (1 - rbar β - rbar β ^ 2 / 2) * rhoN T s.x k :=
+            mul_le_mul_of_nonneg_left h5k (step_factor_pos hβ4).le
         _ ≤ _ := hstep
 
 /-! ### The lower bounds for Algorithm 1 -/
@@ -439,19 +471,13 @@ lemma lamS_le (hT : IsSharpMesh T ℓ) (hℓ : ℓ ≤ 1 / 2) {μ₀ δ : ℝ} (
   rw [he, div_div_eq_mul_div, div_le_div_iff_of_pos_right hs0]
   exact mul_le_mul_of_nonneg_left hl hδ
 
-/-- The step of the slack argument: `(1 - y)^j ≤ (724/621) ε/μ₀` forces
-`j ≥ ((1 - y)/y)(L - 3/2)`, `L = log(15 μ₀/(4ε))`. -/
-lemma slack_count {y ε μ₀ : ℝ} (j : ℕ) (hy0 : 0 < y) (hy1 : y ≤ 1) (hε : 0 < ε)
-    (hμ₀ : 0 < μ₀) (h : (1 - y) ^ j ≤ 724 / 621 * (ε / μ₀)) :
-    (1 - y) / y * (Real.log (15 * μ₀ / (4 * ε)) - 3 / 2) ≤ j := by
+/-- The step of the slack argument: `e^{-cj} ≤ (724/621) ε/μ₀` with `c > 0` forces
+`j ≥ (L - 3/2)/c`, `L = log(15 μ₀/(4ε))`, since `(724/621)(15/4) < 4.4 < e^{3/2}`. -/
+lemma slack_count {c ε μ₀ : ℝ} (j : ℕ) (hc : 0 < c) (hε : 0 < ε) (hμ₀ : 0 < μ₀)
+    (h : Real.exp (-c) ^ j ≤ 724 / 621 * (ε / μ₀)) :
+    (Real.log (15 * μ₀ / (4 * ε)) - 3 / 2) / c ≤ j := by
   obtain ⟨L, hL⟩ : ∃ L, L = Real.log (15 * μ₀ / (4 * ε)) := ⟨_, rfl⟩
   rw [← hL]
-  have hj0 : (0 : ℝ) ≤ j := Nat.cast_nonneg j
-  rcases le_or_gt (L - 3 / 2) 0 with hL0 | hL0
-  · have : 0 ≤ (1 - y) / y := div_nonneg (by linarith) hy0.le
-    nlinarith
-  rcases eq_or_lt_of_le hy1 with hy | hy
-  · rw [hy]; simp
   -- `exp (3/2) > 4.4`
   have he1 := Real.exp_one_gt_d9
   have hhalf : Real.exp (1 / 2) * Real.exp (1 / 2) = Real.exp 1 := by
@@ -461,35 +487,30 @@ lemma slack_count {y ε μ₀ : ℝ} (j : ℕ) (hy0 : 0 < y) (hy1 : y ≤ 1) (h�
   have h32 : Real.exp (3 / 2) = Real.exp 1 * Real.exp (1 / 2) := by
     rw [← Real.exp_add]; norm_num
   have hexp : 4.4 < Real.exp (3 / 2) := by rw [h32]; nlinarith
-  -- `(1 - y)^j ≤ exp (3/2 - L)`
+  -- `e^{-cj} ≤ exp (3/2 - L)`
   have hpos : 0 < 15 * μ₀ / (4 * ε) := by positivity
   have hexpL : Real.exp (3 / 2 - L) = Real.exp (3 / 2) * (4 * ε / (15 * μ₀)) := by
     rw [Real.exp_sub, hL, Real.exp_log hpos]
     field_simp
-  have hw0 : 0 < 1 - y := by linarith
-  have h' : (1 - y) ^ j ≤ Real.exp (3 / 2 - L) := by
-    rw [hexpL]
+  have hj : Real.exp (-c) ^ j = Real.exp (-c * j) := by
+    rw [← Real.exp_nat_mul]
+    congr 1
+    ring
+  have h' : Real.exp (-c * j) ≤ Real.exp (3 / 2 - L) := by
+    rw [← hj, hexpL]
     refine h.trans ?_
     have : 0 < ε / μ₀ := by positivity
     have e : 4 * ε / (15 * μ₀) = 4 / 15 * (ε / μ₀) := by field_simp
     rw [e]
     nlinarith
-  have hlog := Real.log_le_log (pow_pos hw0 j) h'
-  rw [Real.log_pow, Real.log_exp] at hlog
-  -- `-log (1 - y) ≤ y/(1 - y)`
-  have hl1 := Real.log_le_sub_one_of_pos (inv_pos.2 hw0)
-  rw [Real.log_inv] at hl1
-  have hyw : (1 - y)⁻¹ - 1 = y / (1 - y) := by field_simp; ring
-  rw [hyw] at hl1
-  have h4 : L - 3 / 2 ≤ j * (y / (1 - y)) := by nlinarith
-  rw [div_mul_eq_mul_div, div_le_iff₀ hy0]
-  have h5 := mul_le_mul_of_nonneg_left h4 hw0.le
-  have e2 : (1 - y) * (j * (y / (1 - y))) = j * y := by field_simp
-  rw [e2] at h5
-  linarith
+  have hlog := Real.exp_le_exp.1 h'
+  rw [div_le_iff₀ hc]
+  linarith [mul_comm c (j : ℝ)]
 
-/-- **Theorem 7.6 (c), Algorithm 1.**  A run of Algorithm 1 that returns has made at least
-`(1/(4√β))(δ(Λ* - 1)/√μ₀ - 1)` and at least `((1 - 2√β)/(2√β))(L - 3/2)` iterations. -/
+/-- **Theorem 7.6 (b), the count for every radius.**  A run of Algorithm 1 that returns has made at
+least `(1/(4√β)) max(δ(Λ* - 1)/√μ₀ - 1, L - 3/2)` iterations: at least
+`(1/(4√β))(δ(Λ* - 1)/√μ₀ - 1)` by the speed limit, and at least `(L - 3/2)/((10/3)√β)` by the
+slack. -/
 theorem alg1_lower (hT : IsSharpMesh T ℓ) (hℓ : ℓ ≤ 1 / 2) {μ₀ ε : ℝ} (hμ₀ : 0 < μ₀)
     (hKℓ : 8 + 5 * μ₀ ≤ T.K * ℓ) (hε : 0 < ε) (hεδ : ε ≤ ℓ * (μ₀ / (19 + 12 * μ₀)) ^ 2 / 4)
     {x₀ : (sDisc T).Var} (hx₀ : (sProg T).Interior x₀) {β βc : ℝ} (hβc : 0 < βc)
@@ -498,9 +519,8 @@ theorem alg1_lower (hT : IsSharpMesh T ℓ) (hℓ : ℓ ≤ 1 / 2) {μ₀ ε : �
     (hs₀ : (sProg T).Alg2Out V J βc β μ₀ x₀ m s₀) {A : Set ℝ} (hA01 : A ⊆ Ioo 0 1) :
     ∀ j s, (sProg T).Reach β ε A s₀ j s → (sProg T).gap s.x s.l ≤ ε →
       1 / (4 * Real.sqrt β) *
-          (μ₀ / (19 + 12 * μ₀) * (lamS T ℓ - 1) / Real.sqrt μ₀ - 1) ≤ j ∧
-        (1 - 2 * Real.sqrt β) / (2 * Real.sqrt β) *
-          (Real.log (15 * μ₀ / (4 * ε)) - 3 / 2) ≤ j := by
+          max (μ₀ / (19 + 12 * μ₀) * (lamS T ℓ - 1) / Real.sqrt μ₀ - 1)
+            (Real.log (15 * μ₀ / (4 * ε)) - 3 / 2) ≤ j := by
   intro j s hs hgap
   have hP := standing T
   have hβ : 0 < β := lt_of_lt_of_le hβc hβcβ
@@ -515,8 +535,9 @@ theorem alg1_lower (hT : IsSharpMesh T ℓ) (hℓ : ℓ ≤ 1 / 2) {μ₀ ε : �
   have hσ : 0 < Real.sqrt (μE T μ₀ 0) := Real.sqrt_pos.2 hM
   have hb : 0 < Real.sqrt β := Real.sqrt_pos.2 hβ
   have hδ0 : 0 ≤ μ₀ / (19 + 12 * μ₀) := by positivity
-  constructor
-  · -- the speed limit
+  -- the speed limit
+  have hspeed : 1 / (4 * Real.sqrt β) *
+      (μ₀ / (19 + 12 * μ₀) * (lamS T ℓ - 1) / Real.sqrt μ₀ - 1) ≤ j := by
     have hmove := forced_move hT hℓ hμ₀ hKℓ hεδ hx₀ hβc hβcβ hβ4 hV hs₀ h1 hN hgap
     simp only [sub_zero, Real.sqrt_one, one_pow, Finset.sum_const, Finset.card_range,
       nsmul_eq_mul, mul_one] at h4
@@ -532,7 +553,8 @@ theorem alg1_lower (hT : IsSharpMesh T ℓ) (hℓ : ℓ ≤ 1 / 2) {μ₀ ε : �
       _ ≤ j := by
           rw [div_le_iff₀ (by positivity)]
           nlinarith
-  · -- the slack
+  -- the slack
+  have hslack : (Real.log (15 * μ₀ / (4 * ε)) - 3 / 2) / (10 / 3 * Real.sqrt β) ≤ j := by
     have hk := h5 (node0 T 0)
     obtain ⟨hρ₀, -⟩ := prox_rho hN₀.1.1 hN₀.1.2.2 hμ₀ hβ4 (node0 T 0) (hN₀.2 (node0 T 0))
     obtain ⟨-, hρ⟩ := prox_rho hN.1.1 hN.1.2.2 h1 hβ4 (node0 T 0) (hN.2 (node0 T 0))
@@ -540,30 +562,40 @@ theorem alg1_lower (hT : IsSharpMesh T ℓ) (hℓ : ℓ ≤ 1 / 2) {μ₀ ε : �
     obtain ⟨hgl, -, -, -⟩ := ConicProgram.duality_gap (sProg T) hP hβ (by linarith) h1 hN
     rw [sProg_ϑbar] at hgl
     have hμε : s.μ ≤ 4 / 9 * ε := by nlinarith
-    have hy : 2 * Real.sqrt β ≤ 1 := by
-      have : Real.sqrt β ≤ 1 / 2 := by rw [Real.sqrt_le_left (by norm_num)]; linarith
-      linarith
-    have hpow0 : 0 ≤ (1 - 2 * Real.sqrt β) ^ j := pow_nonneg (by linarith) j
-    have hc : (1 - 2 * Real.sqrt β) ^ j ≤ 724 / 621 * (ε / μ₀) := by
+    have hpow0 : 0 ≤ (1 - rbar β - rbar β ^ 2 / 2) ^ j := pow_nonneg (step_factor_pos hβ4).le j
+    have hc : (1 - rbar β - rbar β ^ 2 / 2) ^ j ≤ 724 / 621 * (ε / μ₀) := by
       have hlen := T.len_pos 0
       have hm : 0 < ((T.K : ℝ) + 1) * T.len 0 := by positivity
       have e1 : μE T μ₀ 0 = μ₀ / (((T.K : ℝ) + 1) * T.len 0) := rfl
       have e2 : μE T s.μ 0 = s.μ / (((T.K : ℝ) + 1) * T.len 0) := rfl
       rw [e1] at hρ₀
       rw [e2] at hρ
-      have h6 : (1 - 2 * Real.sqrt β) ^ j * (69 / 100 * (μ₀ / (((T.K : ℝ) + 1) * T.len 0))) ≤
+      have h6 : (1 - rbar β - rbar β ^ 2 / 2) ^ j *
+            (69 / 100 * (μ₀ / (((T.K : ℝ) + 1) * T.len 0))) ≤
           181 / 100 * (s.μ / (((T.K : ℝ) + 1) * T.len 0)) :=
         (mul_le_mul_of_nonneg_left hρ₀ hpow0).trans (hk.trans hρ)
       rw [div_eq_mul_inv μ₀, div_eq_mul_inv s.μ] at h6
       have hinv0 : 0 < (((T.K : ℝ) + 1) * T.len 0)⁻¹ := inv_pos.2 hm
-      have h7 : (1 - 2 * Real.sqrt β) ^ j * (69 / 100 * μ₀) ≤ 181 / 100 * s.μ := by
+      have h7 : (1 - rbar β - rbar β ^ 2 / 2) ^ j * (69 / 100 * μ₀) ≤ 181 / 100 * s.μ := by
         have := mul_le_mul_of_nonneg_right h6 hm.le
         have e : ∀ t : ℝ, t * (((T.K : ℝ) + 1) * T.len 0)⁻¹ * (((T.K : ℝ) + 1) * T.len 0) = t :=
           fun t => by field_simp
         nlinarith [e μ₀, e s.μ]
       rw [mul_div_assoc', le_div_iff₀ hμ₀]
       nlinarith
-    exact slack_count j (by positivity) hy hε hμ₀ hc
+    exact slack_count j (by positivity) hε hμ₀
+      ((pow_le_pow_left₀ (Real.exp_pos _).le (step_factor hβ4) j).trans hc)
+  -- together
+  rw [mul_max_of_nonneg _ _ (by positivity)]
+  refine max_le hspeed ?_
+  obtain ⟨L', hL'⟩ : ∃ L', L' = Real.log (15 * μ₀ / (4 * ε)) - 3 / 2 := ⟨_, rfl⟩
+  rw [← hL'] at hslack ⊢
+  rcases le_or_gt 0 L' with hL0 | hL0
+  · refine le_trans ?_ hslack
+    have e : 1 / (4 * Real.sqrt β) * L' = L' / (4 * Real.sqrt β) := by ring
+    rw [e, div_le_div_iff₀ (by positivity) (by positivity)]
+    nlinarith [mul_nonneg hL0 hb.le]
+  · exact (mul_nonpos_of_nonneg_of_nonpos (by positivity) hL0.le).trans (Nat.cast_nonneg j)
 
 /-! ### The lower bound for Algorithm 3 -/
 
@@ -633,31 +665,41 @@ lemma geom_bounds {a : ℝ} (ha0 : 0 ≤ a) (ha1 : a ≤ 1) (j : ℕ) :
     have hqj : 0 ≤ Real.sqrt (1 - a) ^ j := pow_nonneg hq0 j
     nlinarith
 
-/-- **Theorem 7.6 (c), Algorithm 3.**  Started with any radius `β₀ ≤ 1/4`, Algorithm 3 makes at
-least `(1/56)(δ(Λ* - 1)/√μ₀ - 1)₊²` iterations of Algorithm 1 before it returns. -/
+/-- **Theorem 7.6 (b), Algorithm 3.**  For `Z = δ(Λ* - 1)/√μ₀ - 1 ≥ 0`, Algorithm 3 started with any
+radius `β₀ ≤ 1/4` makes at least `(Z/56) max(Z, L - 3/2)` iterations of Algorithm 1 in all before it
+returns.  Its last call, with the radius `β`, has made at least `(1/(4√β)) max(Z, L - 3/2)` of them
+(`alg1_lower`), and it returns only if `√β (δ - σ)/2 ≤ 4√3 σ`, `σ = μ_ℓ(μ₀)^{1/2}`: the gradient of
+the first element has to move by `(δ - σ)/2`, and a call whose reductions are at least `β/√3` moves
+it by at most `4√3 σ/√β`.  This gives `1/(4√β) ≥ Z/56`. -/
 theorem alg3_lower (hT : IsSharpMesh T ℓ) (hℓ : ℓ ≤ 1 / 2) {μ₀ ε : ℝ} (hμ₀ : 0 < μ₀)
-    (hKℓ : 8 + 5 * μ₀ ≤ T.K * ℓ) (hεδ : ε ≤ ℓ * (μ₀ / (19 + 12 * μ₀)) ^ 2 / 4)
+    (hKℓ : 8 + 5 * μ₀ ≤ T.K * ℓ) (hε : 0 < ε) (hεδ : ε ≤ ℓ * (μ₀ / (19 + 12 * μ₀)) ^ 2 / 4)
+    (hZ : 0 ≤ μ₀ / (19 + 12 * μ₀) * (lamS T ℓ - 1) / Real.sqrt μ₀ - 1)
     {x₀ : (sDisc T).Var} (hx₀ : (sProg T).Interior x₀) {β₀ βc : ℝ} (hβ₀ : 0 < β₀)
     (hβ₀4 : β₀ ≤ 1 / 4) (hβc : 0 < βc) {V : ℕ → Submodule ℝ (sDisc T).Var} {J : ℕ}
     (hV : IsHierarchy V J) {A : Set ℝ} (hA01 : A ⊆ Ioo 0 1) :
     ∀ c i r t, (sProg T).Alg3Reach V J βc β₀ μ₀ ε A x₀ c i r t →
       (sProg T).gap t.cur.x t.cur.l ≤ ε →
-      1 / 56 * max (μ₀ / (19 + 12 * μ₀) * (lamS T ℓ - 1) / Real.sqrt μ₀ - 1) 0 ^ 2 ≤ i := by
+      (μ₀ / (19 + 12 * μ₀) * (lamS T ℓ - 1) / Real.sqrt μ₀ - 1) / 56 *
+          max (μ₀ / (19 + 12 * μ₀) * (lamS T ℓ - 1) / Real.sqrt μ₀ - 1)
+            (Real.log (15 * μ₀ / (4 * ε)) - 3 / 2) ≤ i := by
   intro c i r t ht hgap
   have hP := standing T
   obtain ⟨hβ, hβle, ⟨x', V', J', βc', m', hx', hV', hβc', hβc'β, hout'⟩, j, hji, hj⟩ :=
     alg3_last hP hx₀ hμ₀ hβ₀ hβ₀4 hβc hV c i r t ht
   have hβ4 : t.β ≤ 1 / 4 := hβle.trans hβ₀4
   obtain ⟨hA', hAa⟩ := truncA_sharp hA01 hβ hβ4 (T := T)
+  -- the count of the last call, for its radius
+  have hcount := alg1_lower hT hℓ hμ₀ hKℓ hε hεδ hx' hβc' hβc'β hβ4 hV' hout' hA' j t.cur hj hgap
+  have hji' : (j : ℝ) ≤ i := by exact_mod_cast hji
+  -- the movement of the gradient of the first element over the last call
   have h3 : 1 ≤ Real.sqrt 3 := by rw [Real.one_le_sqrt]; norm_num
   have h3' : Real.sqrt 3 ≤ 7 / 4 := by rw [Real.sqrt_le_left (by norm_num)]; norm_num
-  have h33 : Real.sqrt 3 * Real.sqrt 3 = 3 := Real.mul_self_sqrt (by norm_num)
   have ha0 : 0 ≤ t.β / Real.sqrt 3 := div_nonneg hβ.le (by linarith)
   have ha1 : t.β / Real.sqrt 3 < 1 := by rw [div_lt_one (by linarith)]; linarith
   have hinv := run_inv (ε := ε) hx' hμ₀ hβc' hβc'β hβ4 hV' hout' hA' ha1 hAa
   obtain ⟨h1, -, hN, h4, -⟩ := hinv j t.cur hj
   have hmove := forced_move hT hℓ hμ₀ hKℓ hεδ hx' hβc' hβc'β hβ4 hV' hout' h1 hN hgap
-  obtain ⟨hSj, hSa⟩ := geom_bounds ha0 ha1.le j
+  obtain ⟨-, hSa⟩ := geom_bounds ha0 ha1.le j
   have hup := (abs_le.1 h4).2
   have hM := μE_pos hμ₀ 0 (T := T)
   have hσ : 0 < Real.sqrt (μE T μ₀ 0) := Real.sqrt_pos.2 hM
@@ -665,82 +707,72 @@ theorem alg3_lower (hT : IsSharpMesh T ℓ) (hℓ : ℓ ≤ 1 / 2) {μ₀ ε : �
   have hbb : Real.sqrt t.β * Real.sqrt t.β = t.β := Real.mul_self_sqrt hβ.le
   have hδ0 : 0 ≤ μ₀ / (19 + 12 * μ₀) := by positivity
   have hl := lamS_le hT hℓ hμ₀ hδ0 (μ₀ := μ₀)
-  have hji' : (j : ℝ) ≤ i := by exact_mod_cast hji
   obtain ⟨δ, hδ⟩ : ∃ δ, δ = μ₀ / (19 + 12 * μ₀) := ⟨_, rfl⟩
   obtain ⟨σ, hσd⟩ : ∃ σ, σ = Real.sqrt (μE T μ₀ 0) := ⟨_, rfl⟩
   obtain ⟨S, hS⟩ : ∃ S, S = ∑ i ∈ Finset.range j, Real.sqrt (1 - t.β / Real.sqrt 3) ^ i :=
     ⟨_, rfl⟩
-  rw [← hδ] at hmove hl hδ0 ⊢
+  rw [← hδ] at hmove hl hδ0 hZ hcount ⊢
   rw [← hσd] at hmove hl hup hσ
-  rw [← hS] at hup hSj hSa
-  obtain ⟨Z, hZ⟩ : ∃ Z, Z = δ * (lamS T ℓ - 1) / Real.sqrt μ₀ - 1 := ⟨_, rfl⟩
-  rw [← hZ]
-  have hZw : Z ≤ δ / σ - 1 := by rw [hZ]; linarith
+  rw [← hS] at hup hSa
+  obtain ⟨Z, hZd⟩ : ∃ Z, Z = δ * (lamS T ℓ - 1) / Real.sqrt μ₀ - 1 := ⟨_, rfl⟩
+  rw [← hZd] at hZ hcount ⊢
+  obtain ⟨M, hMd⟩ : ∃ M, M = max Z (Real.log (15 * μ₀ / (4 * ε)) - 3 / 2) := ⟨_, rfl⟩
+  rw [← hMd] at hcount ⊢
+  have hM0 : 0 ≤ M := by rw [hMd]; exact le_max_of_le_left hZ
+  have hZw : Z ≤ δ / σ - 1 := by rw [hZd]; linarith only [hl]
   rcases le_or_gt δ σ with hT0 | hT0
-  · -- the gradient need not move: nothing to prove
+  · -- then `Z = 0`, and there is nothing to prove
     have : δ / σ - 1 ≤ 0 := by rw [sub_nonpos, div_le_one hσ]; exact hT0
-    rw [max_eq_right (by linarith)]
-    simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero]
+    have hZ0 : Z = 0 := le_antisymm (by linarith only [hZw, this]) hZ
+    rw [hZ0, zero_div, zero_mul]
     exact Nat.cast_nonneg i
   · obtain ⟨w, hw⟩ : ∃ w, w = δ / σ - 1 := ⟨_, rfl⟩
     rw [← hw] at hZw
-    have hw0 : 0 < w := by rw [hw, sub_pos, one_lt_div hσ]; exact hT0
     have hσw : σ * w = δ - σ := by rw [hw]; field_simp
-    have hmax : 0 ≤ max Z 0 ∧ max Z 0 ≤ w := ⟨le_max_right _ _, max_le hZw hw0.le⟩
-    -- the two bounds on the movement `(δ - σ)/2`
+    -- the call returns only if `√β (δ - σ)/2 ≤ 4√3 σ`
     have hS0 : 0 ≤ S := by
       rw [hS]
       exact Finset.sum_nonneg fun i _ => pow_nonneg (Real.sqrt_nonneg _) i
-    have hA1 : (δ - σ) / 2 ≤ 2 * Real.sqrt t.β * σ * j := by
-      have := mul_le_mul_of_nonneg_left hSj (by positivity : 0 ≤ 2 * Real.sqrt t.β * σ)
-      linarith
     have hA2 : (δ - σ) / 2 * Real.sqrt t.β ≤ 4 * Real.sqrt 3 * σ := by
       have h5 : (δ - σ) / 2 * Real.sqrt t.β ≤ 2 * Real.sqrt t.β * σ * S * Real.sqrt t.β :=
-        mul_le_mul_of_nonneg_right (by linarith) hb.le
+        mul_le_mul_of_nonneg_right (by linarith only [hmove, hup]) hb.le
       have h6 : t.β * S ≤ 2 * Real.sqrt 3 := by
         have e : t.β / Real.sqrt 3 * S * Real.sqrt 3 = t.β * S := by field_simp
-        have := mul_le_mul_of_nonneg_right hSa (by linarith : 0 ≤ Real.sqrt 3)
-        linarith
+        have := mul_le_mul_of_nonneg_right hSa (Real.sqrt_nonneg 3)
+        linarith only [e, this]
       have e2 : 2 * Real.sqrt t.β * σ * S * Real.sqrt t.β = 2 * σ * (t.β * S) := by
         have : 2 * Real.sqrt t.β * σ * S * Real.sqrt t.β =
             2 * σ * S * (Real.sqrt t.β * Real.sqrt t.β) := by ring
         rw [this, hbb]; ring
       rw [e2] at h5
-      nlinarith
-    -- multiply them: `((δ - σ)/2)² ≤ 8√3 σ² j`
-    have hsq : ((δ - σ) / 2) ^ 2 ≤ 8 * Real.sqrt 3 * σ ^ 2 * j := by
-      have hT0' : 0 ≤ (δ - σ) / 2 := by linarith
-      have h7 : ((δ - σ) / 2) ^ 2 ≤ (δ - σ) / 2 * (2 * Real.sqrt t.β * σ * j) := by
-        rw [sq]; exact mul_le_mul_of_nonneg_left hA1 hT0'
-      have e3 : (δ - σ) / 2 * (2 * Real.sqrt t.β * σ * j) =
-          2 * σ * j * ((δ - σ) / 2 * Real.sqrt t.β) := by ring
-      rw [e3] at h7
-      have h8 := mul_le_mul_of_nonneg_left hA2 (by positivity : 0 ≤ 2 * σ * j)
-      exact h7.trans (h8.trans_eq (by ring))
-    have hw2 : w ^ 2 ≤ 56 * j := by
-      rw [← hσw] at hsq
-      have e4 : (σ * w / 2) ^ 2 = σ ^ 2 * (w ^ 2 / 4) := by ring
-      rw [e4] at hsq
-      have h9 : w ^ 2 / 4 ≤ 8 * Real.sqrt 3 * j := by
-        have e5 : 8 * Real.sqrt 3 * σ ^ 2 * j = σ ^ 2 * (8 * Real.sqrt 3 * j) := by ring
-        rw [e5] at hsq
-        exact le_of_mul_le_mul_left hsq (by positivity)
-      have hj0 : (0 : ℝ) ≤ j := Nat.cast_nonneg j
-      have h10 : 8 * Real.sqrt 3 * (j : ℝ) ≤ 14 * j := by
-        have := mul_le_mul_of_nonneg_right h3' hj0
-        linarith
-      linarith
-    have hm2 : max Z 0 ^ 2 ≤ w ^ 2 := pow_le_pow_left₀ hmax.1 hmax.2 2
-    linarith
+      calc (δ - σ) / 2 * Real.sqrt t.β ≤ 2 * σ * (t.β * S) := h5
+        _ ≤ 2 * σ * (2 * Real.sqrt 3) := mul_le_mul_of_nonneg_left h6 (by positivity)
+        _ = 4 * Real.sqrt 3 * σ := by ring
+    -- hence `1/(4√β) ≥ Z/56`
+    have hwb : w * Real.sqrt t.β ≤ 8 * Real.sqrt 3 := by
+      rw [← hσw] at hA2
+      have e1 : σ * w / 2 * Real.sqrt t.β = σ * (w * Real.sqrt t.β) / 2 := by ring
+      have e2 : 4 * Real.sqrt 3 * σ = σ * (8 * Real.sqrt 3) / 2 := by ring
+      rw [e1, e2] at hA2
+      have : σ * (w * Real.sqrt t.β) ≤ σ * (8 * Real.sqrt 3) := by linarith only [hA2]
+      exact le_of_mul_le_mul_left this hσ
+    have hZ56 : Z / 56 ≤ 1 / (4 * Real.sqrt t.β) := by
+      have h14 : 8 * Real.sqrt 3 ≤ 14 := by linarith only [h3']
+      have hZb : Z * Real.sqrt t.β ≤ 14 :=
+        (mul_le_mul_of_nonneg_right hZw hb.le).trans (hwb.trans h14)
+      rw [div_le_div_iff₀ (by norm_num) (by positivity)]
+      have e : Z * (4 * Real.sqrt t.β) = 4 * (Z * Real.sqrt t.β) := by ring
+      rw [e]
+      linarith only [hZb]
+    calc Z / 56 * M ≤ 1 / (4 * Real.sqrt t.β) * M := mul_le_mul_of_nonneg_right hZ56 hM0
+      _ ≤ j := hcount
+      _ ≤ i := hji'
 
-/-! ### The radius of (b) -/
+/-! ### The radius `1/(150 Λ̄²)` of Theorem 4.10 -/
 
-/-- At the radius `β = 1/(150 Λ̄²)`, `Λ̄ = 1 + (15/8) Λ*`: `1/(4√β) ≥ 5 Λ*` and
-`(1 - 2√β)/(2√β) ≥ 10 Λ*`. -/
-lemma radius_b_facts {Λ : ℝ} (hΛ : 5 / 2 ≤ Λ) :
-    5 * Λ ≤ 1 / (4 * Real.sqrt (1 / (150 * (1 + 15 / 8 * Λ) ^ 2))) ∧
-      10 * Λ ≤ (1 - 2 * Real.sqrt (1 / (150 * (1 + 15 / 8 * Λ) ^ 2))) /
-        (2 * Real.sqrt (1 / (150 * (1 + 15 / 8 * Λ) ^ 2))) := by
+/-- At the radius `β = 1/(150 Λ̄²)`, `Λ̄ = 1 + (15/8) Λ*`: `1/(4√β) ≥ 5 Λ*`. -/
+lemma radius_b_fact {Λ : ℝ} (hΛ : 5 / 2 ≤ Λ) :
+    5 * Λ ≤ 1 / (4 * Real.sqrt (1 / (150 * (1 + 15 / 8 * Λ) ^ 2))) := by
   have hΛb : 0 < 1 + 15 / 8 * Λ := by linarith
   have h150 : (12.2 : ℝ) ≤ Real.sqrt 150 := by rw [Real.le_sqrt (by norm_num) (by norm_num)]; norm_num
   have hs : Real.sqrt (1 / (150 * (1 + 15 / 8 * Λ) ^ 2)) = 1 / (Real.sqrt 150 * (1 + 15 / 8 * Λ)) := by
@@ -750,48 +782,99 @@ lemma radius_b_facts {Λ : ℝ} (hΛ : 5 / 2 ≤ Λ) :
   have hp : 0 < Real.sqrt 150 * (1 + 15 / 8 * Λ) := by positivity
   have hp' : 12.2 * (1 + 15 / 8 * Λ) ≤ Real.sqrt 150 * (1 + 15 / 8 * Λ) :=
     mul_le_mul_of_nonneg_right h150 hΛb.le
-  constructor
-  · rw [show 1 / (4 * (1 / (Real.sqrt 150 * (1 + 15 / 8 * Λ)))) =
-      Real.sqrt 150 * (1 + 15 / 8 * Λ) / 4 by field_simp]
-    linarith
-  · rw [show (1 - 2 * (1 / (Real.sqrt 150 * (1 + 15 / 8 * Λ)))) /
-        (2 * (1 / (Real.sqrt 150 * (1 + 15 / 8 * Λ)))) =
-      Real.sqrt 150 * (1 + 15 / 8 * Λ) / 2 - 1 by field_simp]
-    linarith
+  rw [show 1 / (4 * (1 / (Real.sqrt 150 * (1 + 15 / 8 * Λ)))) =
+    Real.sqrt 150 * (1 + 15 / 8 * Λ) / 4 by field_simp]
+  linarith
 
-/-- **Theorem 7.6 (c) at the radius of (b).** -/
+/-- `δ = μ₀/(19 + 12μ₀) ≤ √μ₀/30`, since `19 + 12 μ₀ ≥ 2 (228 μ₀)^{1/2} ≥ 30 √μ₀`. -/
+lemma delta_le_sqrt {μ₀ : ℝ} (hμ₀ : 0 < μ₀) : μ₀ / (19 + 12 * μ₀) ≤ Real.sqrt μ₀ / 30 := by
+  obtain ⟨s, hs⟩ : ∃ s, s = Real.sqrt μ₀ := ⟨_, rfl⟩
+  have hs0 : 0 < s := by rw [hs]; exact Real.sqrt_pos.2 hμ₀
+  have hμ : μ₀ = s * s := by rw [hs, Real.mul_self_sqrt hμ₀.le]
+  rw [← hs, div_le_div_iff₀ (by positivity) (by norm_num), hμ]
+  nlinarith [mul_nonneg hs0.le (sq_nonneg (s - 5 / 4))]
+
+/-- **Theorem 7.6 (b), Algorithm 1 at the radius `1/(150 Λ̄²)` of Theorem 4.10.**  For
+`Z = δ(Λ* - 1)/√μ₀ - 1 ≥ 0`, a run of Algorithm 1 that returns has made at least
+`(Z/56) max(Z, L - 3/2)` iterations, since `1/(4√β) ≥ 5 Λ*` there and `Z ≤ Λ*/30`, as
+`δ ≤ √μ₀/30`. -/
 theorem alg1_lower_b (hT : IsSharpMesh T ℓ) (hℓ : ℓ ≤ 1 / 2) {μ₀ ε : ℝ} (hμ₀ : 0 < μ₀)
     (hKℓ : 8 + 5 * μ₀ ≤ T.K * ℓ) (hε : 0 < ε) (hεδ : ε ≤ ℓ * (μ₀ / (19 + 12 * μ₀)) ^ 2 / 4)
+    (hZ : 0 ≤ μ₀ / (19 + 12 * μ₀) * (lamS T ℓ - 1) / Real.sqrt μ₀ - 1)
     {x₀ : (sDisc T).Var} (hx₀ : (sProg T).Interior x₀) {β βc : ℝ}
     (hβ : β = 1 / (150 * (1 + 15 / 8 * lamS T ℓ) ^ 2)) (hβc : 0 < βc) (hβcβ : βc ≤ β)
     {V : ℕ → Submodule ℝ (sDisc T).Var} {J : ℕ} (hV : IsHierarchy V J) {m : ℕ}
     {s₀ : (sProg T).State} (hs₀ : (sProg T).Alg2Out V J βc β μ₀ x₀ m s₀) {A : Set ℝ}
     (hA01 : A ⊆ Ioo 0 1) :
     ∀ j s, (sProg T).Reach β ε A s₀ j s → (sProg T).gap s.x s.l ≤ ε →
-      5 * lamS T ℓ * (μ₀ / (19 + 12 * μ₀) * (lamS T ℓ - 1) / Real.sqrt μ₀ - 1) ≤ j ∧
-        10 * lamS T ℓ * (Real.log (15 * μ₀ / (4 * ε)) - 3 / 2) ≤ j := by
+      (μ₀ / (19 + 12 * μ₀) * (lamS T ℓ - 1) / Real.sqrt μ₀ - 1) / 56 *
+          max (μ₀ / (19 + 12 * μ₀) * (lamS T ℓ - 1) / Real.sqrt μ₀ - 1)
+            (Real.log (15 * μ₀ / (4 * ε)) - 3 / 2) ≤ j := by
   intro j s hs hgap
   have hΛ : 5 / 2 ≤ lamS T ℓ := (Φ_sqrt_len_facts hT hℓ (by linarith)).2.2
   have hβ4 : β ≤ 1 / 4 := by
     rw [hβ, div_le_div_iff₀ (by positivity) (by norm_num)]
     nlinarith
-  obtain ⟨h1, h2⟩ := alg1_lower hT hℓ hμ₀ hKℓ hε hεδ hx₀ hβc hβcβ hβ4 hV hs₀ hA01 j s hs hgap
-  obtain ⟨c1, c2⟩ := radius_b_facts hΛ
-  rw [← hβ] at c1 c2
-  have hj0 : (0 : ℝ) ≤ j := Nat.cast_nonneg j
-  constructor
-  · rcases le_or_gt 0 (μ₀ / (19 + 12 * μ₀) * (lamS T ℓ - 1) / Real.sqrt μ₀ - 1) with hZ | hZ
-    · exact (mul_le_mul_of_nonneg_right c1 hZ).trans h1
-    · have : 5 * lamS T ℓ * (μ₀ / (19 + 12 * μ₀) * (lamS T ℓ - 1) / Real.sqrt μ₀ - 1) ≤ 0 :=
-        mul_nonpos_of_nonneg_of_nonpos (by linarith) hZ.le
-      linarith
-  · rcases le_or_gt 0 (Real.log (15 * μ₀ / (4 * ε)) - 3 / 2) with hZ | hZ
-    · exact (mul_le_mul_of_nonneg_right c2 hZ).trans h2
-    · have : 10 * lamS T ℓ * (Real.log (15 * μ₀ / (4 * ε)) - 3 / 2) ≤ 0 :=
-        mul_nonpos_of_nonneg_of_nonpos (by linarith) hZ.le
-      linarith
+  have h1 := alg1_lower hT hℓ hμ₀ hKℓ hε hεδ hx₀ hβc hβcβ hβ4 hV hs₀ hA01 j s hs hgap
+  have c1 := radius_b_fact hΛ
+  rw [← hβ] at c1
+  -- `Z ≤ Λ*/30`
+  have hs0 := Real.sqrt_pos.2 hμ₀
+  have h2 : μ₀ / (19 + 12 * μ₀) * (lamS T ℓ - 1) ≤ Real.sqrt μ₀ / 30 * (lamS T ℓ - 1) :=
+    mul_le_mul_of_nonneg_right (delta_le_sqrt hμ₀) (by linarith)
+  have h3 : μ₀ / (19 + 12 * μ₀) * (lamS T ℓ - 1) / Real.sqrt μ₀ ≤ (lamS T ℓ - 1) / 30 := by
+    rw [div_le_iff₀ hs0]
+    calc _ ≤ Real.sqrt μ₀ / 30 * (lamS T ℓ - 1) := h2
+      _ = (lamS T ℓ - 1) / 30 * Real.sqrt μ₀ := by ring
+  have hmax0 : 0 ≤ max (μ₀ / (19 + 12 * μ₀) * (lamS T ℓ - 1) / Real.sqrt μ₀ - 1)
+      (Real.log (15 * μ₀ / (4 * ε)) - 3 / 2) := le_max_of_le_left hZ
+  refine le_trans (mul_le_mul_of_nonneg_right ?_ hmax0) h1
+  linarith
 
-/-! ### Theorem 7.6 (b) -/
+/-- The leading term of the lower bound, explicitly: with `a = δ/√μ₀`, once
+`Λ ≥ max(1, (L - 3/2 + a + 1)/a)` the maximum is `Z = aΛ - (a + 1)`, `Z = δ(Λ - 1)/√μ₀ - 1`, and
+`|(Z/56) max(Z, L - 3/2) - δ²Λ²/(56 μ₀)| ≤ ((2a(a + 1) + (a + 1)²)/56) Λ`. -/
+lemma lower_expansion_le {μ₀ δ L Λ : ℝ} (hμ₀ : 0 < μ₀) (hδ : 0 < δ)
+    (hΛ : max 1 ((L - 3 / 2 + (δ / Real.sqrt μ₀ + 1)) / (δ / Real.sqrt μ₀)) ≤ Λ) :
+    |(δ * (Λ - 1) / Real.sqrt μ₀ - 1) / 56 * max (δ * (Λ - 1) / Real.sqrt μ₀ - 1) (L - 3 / 2) -
+        δ ^ 2 / (56 * μ₀) * Λ ^ 2| ≤
+      (2 * (δ / Real.sqrt μ₀) * (δ / Real.sqrt μ₀ + 1) + (δ / Real.sqrt μ₀ + 1) ^ 2) / 56 * Λ := by
+  have hs := Real.sqrt_pos.2 hμ₀
+  obtain ⟨a, ha⟩ : ∃ a, a = δ / Real.sqrt μ₀ := ⟨_, rfl⟩
+  rw [← ha] at hΛ ⊢
+  have ha0 : 0 < a := by rw [ha]; exact div_pos hδ hs
+  have ha2 : δ ^ 2 / (56 * μ₀) = a ^ 2 / 56 := by
+    rw [ha, div_pow, Real.sq_sqrt hμ₀.le]; ring
+  have hZ : δ * (Λ - 1) / Real.sqrt μ₀ - 1 = a * Λ - (a + 1) := by rw [ha]; ring
+  have hΛ1 : 1 ≤ Λ := le_of_max_le_left hΛ
+  have hΛ2 : (L - 3 / 2 + (a + 1)) / a ≤ Λ := le_of_max_le_right hΛ
+  rw [div_le_iff₀ ha0] at hΛ2
+  have hZL : L - 3 / 2 ≤ a * Λ - (a + 1) := by linarith
+  rw [hZ, max_eq_left hZL, ha2]
+  have e : (a * Λ - (a + 1)) / 56 * (a * Λ - (a + 1)) - a ^ 2 / 56 * Λ ^ 2 =
+      ((a + 1) ^ 2 - 2 * a * (a + 1) * Λ) / 56 := by ring
+  rw [e, abs_le]
+  have hb0 : 0 < a + 1 := by linarith
+  have h1 : (a + 1) ^ 2 ≤ (a + 1) ^ 2 * Λ := by nlinarith [sq_nonneg (a + 1)]
+  have h2 : 0 ≤ 2 * a * (a + 1) * Λ := by positivity
+  constructor <;> nlinarith [sq_nonneg (a + 1)]
+
+/-- **Theorem 7.6 (b), the leading term in `Λ*`.**  For fixed `μ₀ > 0`, `δ > 0` and `L`, the lower
+bound `(Z/56) max(Z, L - 3/2)`, `Z = δ(Λ - 1)/√μ₀ - 1`, is `δ²Λ²/(56 μ₀) + O(Λ)` as `Λ → ∞`. -/
+lemma lower_expansion {μ₀ δ L : ℝ} (hμ₀ : 0 < μ₀) (hδ : 0 < δ) :
+    (fun Λ : ℝ => (δ * (Λ - 1) / Real.sqrt μ₀ - 1) / 56 *
+        max (δ * (Λ - 1) / Real.sqrt μ₀ - 1) (L - 3 / 2) - δ ^ 2 / (56 * μ₀) * Λ ^ 2)
+      =O[atTop] (fun Λ : ℝ => Λ) := by
+  refine Asymptotics.IsBigO.of_bound
+    ((2 * (δ / Real.sqrt μ₀) * (δ / Real.sqrt μ₀ + 1) + (δ / Real.sqrt μ₀ + 1) ^ 2) / 56) ?_
+  filter_upwards [eventually_ge_atTop
+    (max 1 ((L - 3 / 2 + (δ / Real.sqrt μ₀ + 1)) / (δ / Real.sqrt μ₀)))] with Λ hΛ
+  have hΛ0 : 0 < Λ := lt_of_lt_of_le one_pos (le_of_max_le_left hΛ)
+  calc _ = |_| := Real.norm_eq_abs _
+    _ ≤ _ := lower_expansion_le hμ₀ hδ hΛ
+    _ = _ := by rw [Real.norm_eq_abs, abs_of_pos hΛ0]
+
+/-! ### The upper bounds of the remark after Theorem 7.6 -/
 
 /-- `150 √3 Λ̄² ≤ 2150 Λ*²` and `800 √3 Λ̄² ≤ 11 500 Λ*²` for `Λ̄ = 1 + (15/8) Λ*`, `Λ* ≥ 5/2`. -/
 lemma count_consts {Λ : ℝ} (hΛ : 5 / 2 ≤ Λ) :
@@ -806,13 +889,14 @@ lemma count_consts {Λ : ℝ} (hΛ : 5 / 2 ≤ Λ) :
     mul_le_mul h3 hb (sq_nonneg _) (by norm_num)
   constructor <;> nlinarith [sq_nonneg Λ]
 
-/-- The bound (23) on the family, with `Λ̄ = 1 + (15/8) Λ*`. -/
+/-- The bound (24) on the family, with `Λ̄ = 1 + (15/8) Λ*`. -/
 lemma hpath_sharp (hT : IsSharpMesh T ℓ) (hℓ : ℓ ≤ 1 / 2) (hKℓ : 8 ≤ T.K * ℓ) (μ₀ : ℝ) :
     ∀ μ, 0 < μ → μ ≤ μ₀ → ∀ x, (sProg T).IsCentral μ x →
       (sProg T).StabBound ((sProg T).u x) (1 + 15 / 8 * lamS T ℓ) :=
   fun _ hμ _ _ hx => (stab_central hT hℓ hKℓ hμ hx).1
 
-/-- **Theorem 7.6 (b), Algorithm 1.** -/
+/-- **The remark after Theorem 7.6, Algorithm 1:** at the radius `1/(150 Λ̄²)`, Algorithm 1 never
+fails and returns after at most `2150 Λ*² L + 1` iterations (Theorem 4.10 (a), (b) with (a)). -/
 theorem alg1_upper (hT : IsSharpMesh T ℓ) (hℓ : ℓ ≤ 1 / 2) {μ₀ ε : ℝ} (hμ₀ : 0 < μ₀)
     (hKℓ : 8 + 5 * μ₀ ≤ T.K * ℓ) (hε : 0 < ε) (hεμ : 4 * ε ≤ 15 * μ₀)
     {x₀ : (sDisc T).Var} (hx₀ : (sProg T).Interior x₀) {β βc : ℝ}
@@ -837,9 +921,9 @@ theorem alg1_upper (hT : IsSharpMesh T ℓ) (hℓ : ℓ ≤ 1 / 2) {μ₀ ε : �
   have hAlb' : ∀ α ∈ A, β / Real.sqrt (sProg T).ϑmax ≤ α := by rw [sProg_ϑmax]; exact hAlb
   have hεμ' : 4 * ε ≤ 5 * (sProg T).ϑbar * μ₀ := by rw [sProg_ϑbar]; linarith
   have ha := ConicProgram.per_node_bound_a (sProg T) hP hx₀ hμ₀ hΛb (hpath_sharp hT hℓ hKℓ8 μ₀)
-    hβ0 hβ.le hβc hβcβ hε hV hs₀ hA hA01 hAmin'
-  have hb := ConicProgram.per_node_bound_b (sProg T) hP hx₀ hμ₀ hβ0 hβ4 hβc hβcβ hε hεμ' hV hs₀
-    hA hA01 hAmin' hAlb'
+    hβ0 hβ.le hβc hβcβ hε hV hs₀ hA hA01 ⟨_, hAmin', le_rfl⟩
+  have hb := ConicProgram.per_node_bound_b_min (sProg T) hP hx₀ hμ₀ hβ0 hβ4 hβc hβcβ hε hεμ' hV hs₀
+    hA hA01 hAlb'
   have hL0 : 0 ≤ Real.log (15 * μ₀ / (4 * ε)) :=
     Real.log_nonneg (by rw [le_div_iff₀ (by positivity)]; linarith)
   have hcount : ∀ j s, (sProg T).Reach β ε A s₀ j s →
@@ -870,7 +954,8 @@ theorem alg1_upper (hT : IsSharpMesh T ℓ) (hℓ : ℓ ≤ 1 / 2) {μ₀ ε : �
   push_cast at h1
   linarith
 
-/-- **Theorem 7.6 (b), Algorithm 3.** -/
+/-- **The remark after Theorem 7.6, Algorithm 3:** started with the radius `1/4`, Algorithm 3
+returns after at most `11 500 Λ*² L + Γ` iterations of Algorithm 1 (Theorem 4.10 (c) with (a)). -/
 theorem alg3_upper (hT : IsSharpMesh T ℓ) (hℓ : ℓ ≤ 1 / 2) {μ₀ ε : ℝ} (hμ₀ : 0 < μ₀)
     (hKℓ : 8 + 5 * μ₀ ≤ T.K * ℓ) (hε : 0 < ε) (hεμ : 4 * ε ≤ 15 * μ₀)
     {x₀ : (sDisc T).Var} (hx₀ : (sProg T).Interior x₀) {βc : ℝ} (hβc : 0 < βc)
@@ -938,6 +1023,155 @@ lemma lamS_gamma {k : ℕ} (hk : 1 ≤ k) {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ �
     rw [Real.sqrt_le_left hg0.le]
     nlinarith
   constructor <;> linarith
+
+/-- The bound behind `lower_expansion_n`, at one `k ≥ 1`: for `0 ≤ ℓ ≤ 1/2` and `s ≥ 0` with
+`s² = ½ (k^γ)² (1 - ℓ)`, so that `Λ = 1 - ℓ + s` is the `Λ*` of the family, once
+`Λ ≥ max(1, (L - 3/2 + a + 1)/a)`, `a = δ/√μ₀`, the lower bound differs from
+`δ²(1 - ℓ) n^{2γ}/(112·4^γ μ₀)`, `n = 2(k + 1)`, by at most `(2C₁ + (7/2) δ²/(56 μ₀)) n^γ`, `C₁` the
+constant of `lower_expansion_le`: `Λ² - ½(1 - ℓ) k^{2γ} = (1 - ℓ)² + 2(1 - ℓ)s ∈ [0, 1 + 2k^γ]`,
+`n^{2γ} = 4^γ (k + 1)^{2γ}` and `0 ≤ (k + 1)^{2γ} - k^{2γ} ≤ 1`. -/
+lemma lower_expansion_n_le {μ₀ δ L γ k ℓ s : ℝ} (hμ₀ : 0 < μ₀) (hδ : 0 < δ) (hγ0 : 0 < γ)
+    (hγ : γ ≤ 1 / 2) (hK : 1 ≤ k) (hℓ0 : 0 ≤ ℓ) (hℓ1 : ℓ ≤ 1 / 2) (hs0 : 0 ≤ s)
+    (hss : s ^ 2 = 1 / 2 * (k ^ γ) ^ 2 * (1 - ℓ))
+    (hM : max 1 ((L - 3 / 2 + (δ / Real.sqrt μ₀ + 1)) / (δ / Real.sqrt μ₀)) ≤ 1 - ℓ + s) :
+    |(δ * (1 - ℓ + s - 1) / Real.sqrt μ₀ - 1) / 56 *
+          max (δ * (1 - ℓ + s - 1) / Real.sqrt μ₀ - 1) (L - 3 / 2) -
+        δ ^ 2 * (1 - ℓ) / (112 * (4 : ℝ) ^ γ * μ₀) * (2 * (k + 1)) ^ (2 * γ)| ≤
+      (2 * ((2 * (δ / Real.sqrt μ₀) * (δ / Real.sqrt μ₀ + 1) + (δ / Real.sqrt μ₀ + 1) ^ 2) / 56) +
+          7 / 2 * (δ ^ 2 / (56 * μ₀))) * (2 * (k + 1)) ^ γ := by
+  have hK0 : 0 < k := by linarith
+  -- the expansion in `Λ`
+  have hA := lower_expansion_le (L := L) hμ₀ hδ hM
+  obtain ⟨g, hg⟩ : ∃ g, g = k ^ γ := ⟨_, rfl⟩
+  rw [← hg] at hss
+  have hg0 : 0 < g := by rw [hg]; exact Real.rpow_pos_of_pos hK0 γ
+  obtain ⟨c, hc⟩ : ∃ c, c = δ ^ 2 / (56 * μ₀) := ⟨_, rfl⟩
+  have hc0 : 0 ≤ c := by rw [hc]; positivity
+  obtain ⟨C₁, hC₁⟩ : ∃ C₁, C₁ = (2 * (δ / Real.sqrt μ₀) * (δ / Real.sqrt μ₀ + 1) +
+      (δ / Real.sqrt μ₀ + 1) ^ 2) / 56 := ⟨_, rfl⟩
+  have hC₁0 : 0 ≤ C₁ := by rw [hC₁]; positivity
+  obtain ⟨N, hN⟩ : ∃ N, N = (2 * (k + 1)) ^ γ := ⟨_, rfl⟩
+  rw [← hc, ← hC₁, ← hN]
+  rw [← hc, ← hC₁] at hA
+  obtain ⟨Λ, hΛ⟩ : ∃ Λ, Λ = 1 - ℓ + s := ⟨_, rfl⟩
+  rw [← hΛ] at hA ⊢
+  obtain ⟨F, hF⟩ : ∃ F, F = (δ * (Λ - 1) / Real.sqrt μ₀ - 1) / 56 *
+      max (δ * (Λ - 1) / Real.sqrt μ₀ - 1) (L - 3 / 2) := ⟨_, rfl⟩
+  rw [← hF] at hA ⊢
+  have hA' := abs_le.1 hA
+  -- `Λ² - ½(1 - ℓ) g² ∈ [0, 1 + 2g]`
+  have hs2 : s ^ 2 ≤ g ^ 2 := by
+    rw [hss]; linarith only [mul_nonneg (sq_nonneg g) hℓ0, sq_nonneg g]
+  have hsg : s ≤ g := by nlinarith only [hs2, hs0, hg0]
+  have hB0 : 0 ≤ Λ ^ 2 - 1 / 2 * (1 - ℓ) * g ^ 2 := by
+    rw [hΛ]
+    linarith only [hss, mul_nonneg (by linarith : (0 : ℝ) ≤ 1 - ℓ) hs0, sq_nonneg (1 - ℓ)]
+  have hB1 : Λ ^ 2 - 1 / 2 * (1 - ℓ) * g ^ 2 ≤ 1 + 2 * g := by
+    have h1 : (1 - ℓ) * s ≤ 1 * s := mul_le_mul_of_nonneg_right (by linarith) hs0
+    have h2 : (1 - ℓ) * (1 - ℓ) ≤ 1 * 1 :=
+      mul_le_mul (by linarith) (by linarith) (by linarith) (by norm_num)
+    rw [hΛ]
+    linarith only [hss, h1, h2, hsg]
+  -- `n^{2γ} = 4^γ (k + 1)^{2γ}` and `0 ≤ (k + 1)^{2γ} - g² ≤ 1`
+  have h4 : 0 < (4 : ℝ) ^ γ := Real.rpow_pos_of_pos (by norm_num) γ
+  have hn2 : (2 * (k + 1)) ^ (2 * γ) = (4 : ℝ) ^ γ * (k + 1) ^ (2 * γ) := by
+    rw [Real.mul_rpow (by norm_num) (by linarith), Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 2),
+      Real.rpow_two]
+    norm_num
+  have hg2 : g ^ 2 = k ^ (2 * γ) := by
+    rw [hg, ← Real.rpow_natCast, ← Real.rpow_mul hK0.le]
+    congr 1
+    push_cast
+    ring
+  have hk1 : k ^ (2 * γ) ≤ (k + 1) ^ (2 * γ) :=
+    Real.rpow_le_rpow hK0.le (by linarith) (by linarith)
+  have hk2 : (k + 1) ^ (2 * γ) ≤ k ^ (2 * γ) + 1 := by
+    have := Real.rpow_add_le_add_rpow hK0.le zero_le_one (by linarith : (0 : ℝ) ≤ 2 * γ)
+      (by linarith : 2 * γ ≤ 1)
+    rwa [Real.one_rpow] at this
+  have hD : δ ^ 2 * (1 - ℓ) / (112 * (4 : ℝ) ^ γ * μ₀) * (2 * (k + 1)) ^ (2 * γ) =
+      c / 2 * (1 - ℓ) * (k + 1) ^ (2 * γ) := by
+    rw [hn2, hc]
+    field_simp
+    ring
+  rw [hD]
+  -- `N ≥ 1`, `N ≥ g`
+  have hN1 : 1 ≤ N := by rw [hN]; exact Real.one_le_rpow (by linarith) hγ0.le
+  have hgN : g ≤ N := by rw [hg, hN]; exact Real.rpow_le_rpow hK0.le (by linarith) hγ0.le
+  -- assemble
+  have hcB0 : 0 ≤ c * (Λ ^ 2 - 1 / 2 * (1 - ℓ) * g ^ 2) := mul_nonneg hc0 hB0
+  have hcB1 : c * (Λ ^ 2 - 1 / 2 * (1 - ℓ) * g ^ 2) ≤ c * (1 + 2 * g) :=
+    mul_le_mul_of_nonneg_left hB1 hc0
+  have hDd0 : 0 ≤ (k + 1) ^ (2 * γ) - g ^ 2 := by rw [hg2]; linarith
+  have hDd1 : (k + 1) ^ (2 * γ) - g ^ 2 ≤ 1 := by rw [hg2]; linarith
+  have hE0 : 0 ≤ c / 2 * (1 - ℓ) * ((k + 1) ^ (2 * γ) - g ^ 2) :=
+    mul_nonneg (mul_nonneg (by positivity) (by linarith)) hDd0
+  have hE1 : c / 2 * (1 - ℓ) * ((k + 1) ^ (2 * γ) - g ^ 2) ≤ c / 2 * 1 * 1 :=
+    mul_le_mul (mul_le_mul_of_nonneg_left (by linarith) (by positivity)) hDd1 hDd0
+      (by positivity)
+  have hΛN : Λ ≤ 2 * N := by
+    have : Λ ≤ 1 + g := by rw [hΛ]; linarith
+    linarith
+  have hC₁Λ : C₁ * Λ ≤ C₁ * (2 * N) := mul_le_mul_of_nonneg_left hΛN hC₁0
+  have hc3 : c * (1 + 2 * g) ≤ c * (3 * N) := mul_le_mul_of_nonneg_left (by linarith) hc0
+  have hcN : c / 2 ≤ c / 2 * N := le_mul_of_one_le_right (by positivity) hN1
+  have hcN0 : 0 ≤ c * N := mul_nonneg hc0 (by linarith)
+  have e : F - c / 2 * (1 - ℓ) * (k + 1) ^ (2 * γ) =
+      (F - c * Λ ^ 2) + c * (Λ ^ 2 - 1 / 2 * (1 - ℓ) * g ^ 2) -
+        c / 2 * (1 - ℓ) * ((k + 1) ^ (2 * γ) - g ^ 2) := by ring
+  rw [e, abs_le]
+  constructor <;> linarith only [hA'.1, hA'.2, hcB0, hcB1, hE0, hE1, hC₁Λ, hc3, hcN, hcN0]
+
+/-- **Theorem 7.6 (b), the leading term in `n`.**  For fixed `μ₀ > 0`, `δ > 0`, `L` and
+`0 < γ ≤ 1/2`, along the family `ℓ = ½ k^{2γ-1}`, with `n = 2(k + 1)` nodes, the lower bound
+`(Z/56) max(Z, L - 3/2)`, `Z = δ(Λ* - 1)/√μ₀ - 1`, `Λ* = 1 - ℓ + (kℓ(1 - ℓ))^{1/2}`, is
+`δ²(1 - ℓ) n^{2γ}/(112·4^γ μ₀) + O(n^γ)` as `k → ∞`. -/
+lemma lower_expansion_n {μ₀ δ L γ : ℝ} (hμ₀ : 0 < μ₀) (hδ : 0 < δ) (hγ0 : 0 < γ)
+    (hγ : γ ≤ 1 / 2) :
+    (fun k : ℕ =>
+      let ℓk : ℝ := 1 / 2 * (k : ℝ) ^ (2 * γ - 1)
+      let Λk : ℝ := 1 - ℓk + Real.sqrt (k * ℓk * (1 - ℓk))
+      let ηk : ℝ := δ * (Λk - 1) / Real.sqrt μ₀ - 1
+      ηk / 56 * max ηk (L - 3 / 2) -
+        δ ^ 2 * (1 - ℓk) / (112 * (4 : ℝ) ^ γ * μ₀) * (2 * ((k : ℝ) + 1)) ^ (2 * γ))
+      =O[atTop] (fun k : ℕ => (2 * ((k : ℝ) + 1)) ^ γ) := by
+  obtain ⟨M, hM⟩ : ∃ M, M = max 1 ((L - 3 / 2 + (δ / Real.sqrt μ₀ + 1)) / (δ / Real.sqrt μ₀)) :=
+    ⟨_, rfl⟩
+  have hev : ∀ᶠ k : ℕ in atTop, 1 ≤ k ∧ 2 * M ≤ (k : ℝ) ^ γ :=
+    (eventually_ge_atTop 1).and
+      (((tendsto_rpow_atTop hγ0).comp tendsto_natCast_atTop_atTop).eventually_ge_atTop (2 * M))
+  refine Asymptotics.IsBigO.of_bound
+    (2 * ((2 * (δ / Real.sqrt μ₀) * (δ / Real.sqrt μ₀ + 1) + (δ / Real.sqrt μ₀ + 1) ^ 2) / 56) +
+      7 / 2 * (δ ^ 2 / (56 * μ₀))) ?_
+  filter_upwards [hev] with k hk
+  obtain ⟨hk1, hkM⟩ := hk
+  have hK : (1 : ℝ) ≤ k := by exact_mod_cast hk1
+  have hK0 : (0 : ℝ) < k := by linarith
+  obtain ⟨hlo, -⟩ := lamS_gamma hk1 hγ0 hγ
+  have hr0 := Real.rpow_pos_of_pos hK0 (2 * γ - 1)
+  have hℓ0 : 0 ≤ 1 / 2 * (k : ℝ) ^ (2 * γ - 1) := by positivity
+  have hℓ1 : 1 / 2 * (k : ℝ) ^ (2 * γ - 1) ≤ 1 / 2 := by
+    have := Real.rpow_le_one_of_one_le_of_nonpos hK (by linarith : 2 * γ - 1 ≤ 0)
+    linarith
+  have hKℓ : (k : ℝ) * (1 / 2 * (k : ℝ) ^ (2 * γ - 1)) = 1 / 2 * ((k : ℝ) ^ γ) ^ 2 := by
+    rw [← Real.rpow_natCast, ← Real.rpow_mul hK0.le]
+    have : (k : ℝ) * (k : ℝ) ^ (2 * γ - 1) = (k : ℝ) ^ (γ * ((2 : ℕ) : ℝ)) := by
+      rw [show γ * ((2 : ℕ) : ℝ) = 1 + (2 * γ - 1) by push_cast; ring,
+        Real.rpow_add hK0, Real.rpow_one]
+    rw [← this]
+    ring
+  have hss : Real.sqrt (k * (1 / 2 * (k : ℝ) ^ (2 * γ - 1)) *
+        (1 - 1 / 2 * (k : ℝ) ^ (2 * γ - 1))) ^ 2 =
+      1 / 2 * ((k : ℝ) ^ γ) ^ 2 * (1 - 1 / 2 * (k : ℝ) ^ (2 * γ - 1)) := by
+    rw [Real.sq_sqrt (mul_nonneg (mul_nonneg hK0.le hℓ0) (by linarith)), hKℓ]
+  have hM' : max 1 ((L - 3 / 2 + (δ / Real.sqrt μ₀ + 1)) / (δ / Real.sqrt μ₀)) ≤
+      1 - 1 / 2 * (k : ℝ) ^ (2 * γ - 1) + Real.sqrt (k * (1 / 2 * (k : ℝ) ^ (2 * γ - 1)) *
+        (1 - 1 / 2 * (k : ℝ) ^ (2 * γ - 1))) := by
+    rw [← hM]; linarith
+  have hpos : 0 < (2 * ((k : ℝ) + 1)) ^ γ := Real.rpow_pos_of_pos (by positivity) γ
+  calc _ = |_| := Real.norm_eq_abs _
+    _ ≤ _ := lower_expansion_n_le hμ₀ hδ hγ0 hγ hK hℓ0 hℓ1 (Real.sqrt_nonneg _) hss hM'
+    _ = _ := by rw [Real.norm_eq_abs, abs_of_pos hpos]
 
 /-! ### Theorem 7.6 (a): the stability constant on the path -/
 

@@ -224,7 +224,7 @@ def IsNewtonStep (μ : ℝ) (x d : X) : Prop := ∀ d', P.newtonModel μ x d ≤
 /-- The Newton decrement `δ = (-gᵀd / θ_min)^{1/2}` of the step `d`, `g = θ_min ∇φ(x; μ)`. -/
 def decrement (μ : ℝ) (x d : X) : ℝ := Real.sqrt (-P.gradPhi μ x d / P.θmin)
 
-/-- The dual of the Newton step `d` towards `μ`: `λ + Δλ = -μ Θ (∇F(u) + H(u) G d)` (12). -/
+/-- The dual of the Newton step `d` towards `μ`: `λ + Δλ = -μ Θ (∇F(u) + H(u) G d)` (13). -/
 def newtonDual (μ : ℝ) (x d : X) : P.Y :=
   fun k => -(μ * P.θ k) • (gradient (P.F k) (P.u x k) + hessOp (P.F k) (P.u x k) (P.G k d))
 
@@ -267,13 +267,13 @@ def KappaBound (V : Submodule ℝ X) (y : P.Y) (κ : ℝ) : Prop :=
 /-- `κ_i(y)` for the level `V` (Section 4.4). -/
 def kappa (V : Submodule ℝ X) (y : P.Y) : ℝ := sInf {κ | 0 ≤ κ ∧ P.KappaBound V y κ}
 
-/-- The weighted Bregman distance `b̄(x) = θ_min⁻¹ ∑_k θ_k b_k(x)` of Lemma 4.14, from the central
+/-- The weighted Bregman distance `b̄(x) = θ_min⁻¹ ∑_k θ_k b_k(x)` of Lemma 4.13, from the central
 point `xc` to `x`. -/
 def bbar (xc x : X) : ℝ :=
   (∑ k, P.θ k * bregman (P.F k) (P.u xc k) (P.u x k)) / P.θmin
 
 /-- `x̂` minimizes `φ(·; μ₀)` over the strictly feasible points of the affine space `x₀ + V`, as
-the `x̂_i` of (13). -/
+the `x̂_i` of (14). -/
 def IsLevelMin (μ₀ : ℝ) (x₀ : X) (V : Submodule ℝ X) (xh : X) : Prop :=
   P.Interior xh ∧ xh - x₀ ∈ V ∧ ∀ x, P.Interior x → x - x₀ ∈ V → P.φ μ₀ xh ≤ P.φ μ₀ x
 

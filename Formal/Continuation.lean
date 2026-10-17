@@ -120,41 +120,6 @@ lemma wMax_le_of_quad {W W' : P.Weight} {c : ℝ} (hc : 0 ≤ c)
   wMax_le' (mul_nonneg hc (wMax_nonneg W v)) fun k =>
     (wNorm_le_of_quad hc (h k) (v k)).trans (mul_le_mul_of_nonneg_left (wNorm_le_wMax W v k) hc)
 
-/-- The numerical step of Lemma 4.9. -/
-lemma speed_numeric {ρ L a s t σ : ℝ} (hρ : 0 ≤ ρ) (hL : 1 ≤ L) (hρL : ρ * L ≤ 1 / 20)
-    (ha : a * (1 - ρ) = 1) (hs : 0 ≤ s) (hsσ : s ≤ σ) (ht : 0 ≤ t) (htσ : t ≤ σ) (hσ : 1 ≤ σ) :
-    3 / 2 * L * (a * ρ) + a * s + 3 / 2 * L * ((a ^ 2 - 1) * (a * (t + s))) ≤ 3 / 2 * σ := by
-  have hρ20 : ρ ≤ 1 / 20 := by nlinarith
-  have h1ρ : 0 < 1 - ρ := by linarith
-  have ha0 : 0 < a := by nlinarith
-  have ha2 : a ≤ 20 / 19 := by nlinarith
-  have e2 : a ^ 2 * (1 - ρ) ^ 2 = 1 := by rw [← mul_pow, ha, one_pow]
-  have e : a ^ 2 - 1 = a ^ 2 * (2 * ρ - ρ ^ 2) := by linear_combination e2
-  have hz : a ^ 2 - 1 ≤ 2 * ρ * a ^ 2 := by rw [e]; nlinarith [sq_nonneg (a * ρ)]
-  have hσ0 : 0 ≤ σ := by linarith
-  have h1 : 3 / 2 * L * (a * ρ) ≤ 3 / 40 * a * σ := by
-    calc 3 / 2 * L * (a * ρ) = 3 / 2 * a * (ρ * L) := by ring
-      _ ≤ 3 / 2 * a * (1 / 20) := mul_le_mul_of_nonneg_left hρL (by positivity)
-      _ = 3 / 40 * a * 1 := by ring
-      _ ≤ 3 / 40 * a * σ := mul_le_mul_of_nonneg_left hσ (by positivity)
-  have h2 : a * s ≤ a * σ := mul_le_mul_of_nonneg_left hsσ ha0.le
-  have h3 : 3 / 2 * L * ((a ^ 2 - 1) * (a * (t + s))) ≤ 3 / 10 * a ^ 3 * σ := by
-    have e1 : (a ^ 2 - 1) * (a * (t + s)) ≤ (2 * ρ * a ^ 2) * (a * (2 * σ)) :=
-      mul_le_mul hz (mul_le_mul_of_nonneg_left (by linarith) ha0.le)
-        (mul_nonneg ha0.le (add_nonneg ht hs)) (by positivity)
-    calc 3 / 2 * L * ((a ^ 2 - 1) * (a * (t + s)))
-        ≤ 3 / 2 * L * ((2 * ρ * a ^ 2) * (a * (2 * σ))) :=
-          mul_le_mul_of_nonneg_left e1 (by linarith)
-      _ = 6 * a ^ 3 * σ * (ρ * L) := by ring
-      _ ≤ 6 * a ^ 3 * σ * (1 / 20) := mul_le_mul_of_nonneg_left hρL (by positivity)
-      _ = 3 / 10 * a ^ 3 * σ := by ring
-  have ha3 : a ^ 3 ≤ (20 / 19) ^ 3 := pow_le_pow_left₀ ha0.le ha2 3
-  have hA : 3 / 40 * a + a + 3 / 10 * a ^ 3 ≤ 3 / 2 := by nlinarith
-  calc 3 / 2 * L * (a * ρ) + a * s + 3 / 2 * L * ((a ^ 2 - 1) * (a * (t + s)))
-      ≤ 3 / 40 * a * σ + a * σ + 3 / 10 * a ^ 3 * σ := by linarith
-    _ = (3 / 40 * a + a + 3 / 10 * a ^ 3) * σ := by ring
-    _ ≤ 3 / 2 * σ := mul_le_mul_of_nonneg_right hA hσ0
-
 /-- The consequences of `(1 - ρ)² W ⪯ W' ⪯ (1 - ρ)⁻² W`. -/
 lemma cmp_consequences {W W' : P.Weight} (hW' : ∀ k, IsPosDef (W' k)) {ρ : ℝ} (hρ : 0 ≤ ρ)
     (hρ1 : ρ < 1)

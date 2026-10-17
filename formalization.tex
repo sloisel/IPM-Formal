@@ -26,7 +26,7 @@ lemmas that do not mention the paper's objects are in \texttt{Formal/Lib/}.
 
 The dependencies are, roughly,
 \[
-\text{Lib}\to\text{Thm 2.1}\to\{\text{Prop 2.3},\ \text{Lemmas 4.2--4.10}\}\to\{\text{Sec.~3},\ \text{Thm 4.11}\}
+\text{Lib}\to\text{Thm 2.1}\to\{\text{Prop 2.3},\ \text{Lemmas 4.2--4.9}\}\to\{\text{Sec.~3},\ \text{Thm 4.10}\}
 \to\text{Sec.~4.4}\to\text{Sec.~5}\to\text{Sec.~6}\to\text{Sec.~7},
 \]
 with Section~8.1 depending only on Theorem~2.1.  Status (updated as the work proceeds):
@@ -36,11 +36,11 @@ with Section~8.1 depending only on Theorem~2.1.  Status (updated as the work pro
 Lib: three-point identity, polarization, PD weights, calculus, comparison, Riesz & done\\
 Theorem 2.1, Proposition 2.3 (central path: existence, uniqueness, $C^1$, $\mu\dot u=Q_uu$) & done\\
 Section 3: Theorem 3.1, Propositions 3.2, 3.3 (Algorithm 2: counting, termination) & done\\
-Lemmas 4.2--4.10, Corollary 4.7, Theorem 4.11(a,b) & done\\
-Algorithm 4: support bound (38), certificate, soundness & done\\
-Theorem 4.11(c): counts, termination, output & done\\
-Theorem 4.11, the $\bar\sigma$ count & deleted (last section)\\
-Section 4.4 (Lemmas 4.13, 4.14, Theorem 4.15) & done\\
+Lemmas 4.2--4.9, Corollary 4.7, Theorem 4.10(a,b) & done\\
+Algorithm 4: support bound (39), certificate, soundness & done\\
+Theorem 4.10(c): counts, termination, output & done\\
+Theorem 4.10, the $\bar\sigma$ count & deleted (last section)\\
+Section 4.4 (Lemmas 4.12, 4.13, Theorem 4.14) & done\\
 Lemma 5.2, Theorem 5.3 (with $X\ne0$) & done\\
 Section 6 (Lemma 6.1 with $L\ge0$; Lemmas 6.2--6.4; Theorem 6.5; Lemma 6.6 deleted) & done\\
 Proposition 7.1, Lemma 7.4 & done\\
@@ -188,10 +188,6 @@ $s=a^2\le400/361$ this gives $\Lambda'(1-s^2/5)\le sL\le\frac32(1-s^2/5)L$ becau
 $0.3s^2+s\le1.5$.  If $X=0$ every projection vanishes and the claim reduces to $L\ge0$ when some
 $\|v\|_{W,\infty}>0$.
 
-\paragraph{Lemma 4.9.}  $Q_{\tilde u}\tilde u=Q_{\tilde u}(\tilde u-u)+Q_u u+(Q_{\tilde u}u-Q_uu)$, the last term being
-$Q_{\tilde u}b$ for $b$ the correction of $r=u-Q_uu$.  With the cruder $\zeta\le2\rho a^2$ the three
-terms give $\sigma_\infty(\tilde u)\le a(\frac3{40}+0.3a^2\cdot2\hat\sigma/2+\hat\sigma)\le1.482\,\hat\sigma$.
-
 \section{Proposition 2.3}
 
 \paragraph{Existence.}  Fix $e_k\in\operatorname{int}K_k$.  Convexity along the segment from $e_k$ and
@@ -243,7 +239,7 @@ A step with $\delta\in(\beta_c,\beta]$ and $p>0$ forces $\beta_c<(4/9)^{2^p}$, i
 Termination: from a reachable state either the level is done or a step exists (Newton step on $V$,
 Armijo at small powers of $\frac12$, the least such power), and $(B-m)(J+1)+(J-i)$ decreases.
 
-\section{Theorem 4.15}
+\section{Theorem 4.14}
 
 The constant $C$ of the theorem comes before the problems, so the compactness constants are taken
 first: if $K_0$ is a regular cone with barrier $F_0$ (otherwise no problem satisfies the standing
@@ -252,7 +248,7 @@ $c'|w|\le\|w\|_u\le C'|w|$ (minimum and maximum of $\langle\nabla^2F_0(u)w,w\ran
 $\mathcal K'\times S^{N-1}$), and $\mathcal K\times\mathcal K'$ a bound $B$ of the Bregman distance;
 $C=160((C'/c')^2C_I^2m_{i_0}\max(B,0)+1/100)+2$.
 
-Lemma 4.13 is used in a split form: the $m$ steps of a level are $a+p$ with $a\le160\kappa^2\Delta_i$
+Lemma 4.12 is used in a split form: the $m$ steps of a level are $a+p$ with $a\le160\kappa^2\Delta_i$
 damped steps and $p\le2+\log_2\log(1/(\kappa\beta_i))$ full ones; on the levels $i>i_0$ the integer
 $a\le160\cdot\frac{256}{81}\cdot\frac1{50}<11$ is at most $10$.  The bound for $\kappa$ is always
 $\min(1,\cdot)$ of the paper's, and every bound for $\kappa_i$ on a nonzero level is at least
@@ -408,9 +404,9 @@ fixed $q$, and the envelope identity), so $|d_k|\le L_1$.  With $W_k=\mu S_k$ (p
 core estimate's $\Lambda_{\infty,\mathcal Q}(W)\le\frac32\Lambda^*$, $W_k\succeq\frac{19}{20}\lambda_-(\omega_k/\theta_k)$ give
 $S_k(\tilde q_k)\le\frac{45}{19}\mu\Lambda^{*2}L_1^2/(\omega_\theta\lambda_-)\le3c_0L_1^2/\lambda_-$.
 
-\section{The $\bar\sigma$ count of Theorem 4.11 (deleted)}
+\section{The $\bar\sigma$ count of Theorem 4.10 (deleted)}
 
-The last claim of Theorem~4.11(c) read: if $A$ contains every power of $\frac12$, the number of
+The last claim of Theorem~4.10(c) read: if $A$ contains every power of $\frac12$, the number of
 iterations is also at most $1600\bar\sigma_\infty\bar\Lambda_\infty L+\Gamma$.  The proof says that
 the reductions accepted in the call with the radius $\beta_\ell$ are at least
 $\bar\Lambda_\infty\beta_\ell/(2\bar\sigma_\infty)$ ``by the proof of (a)''.  The proof of (a) needs
@@ -427,7 +423,7 @@ of $\frac12$ in $A$ makes at most $2\bar\sigma_\infty\bar\Lambda_\infty^{-1}\bet
 Resolution (2026-10-15): the claim was replaced in the paper by part (d) below, the second count of
 Theorem~7.5 was restated for Algorithm~3 started with the radius $1/(150\bar\Lambda^2)$, and the
 abstract, introduction and conclusion were qualified accordingly (radius of the order of
-$1/\log^2n$); Remark~4.12 says why the refinement does not preserve the gain.  What is proved
+$1/\log^2n$); Remark~4.11 says why the refinement does not preserve the gain.  What is proved
 (\texttt{per\_node\_bound\_speed\_run}, \texttt{per\_node\_bound\_d}): with every power of
 $\frac12$ in $A$ and a starting radius $\beta\le1/(150\bar\Lambda_\infty^2)$, Algorithm~3 makes one call,
 whose accepted reductions are all at least $\bar\Lambda_\infty\beta/(2\bar\sigma_\infty)$ (the largest power of
@@ -435,7 +431,7 @@ $\frac12$ below $\bar\Lambda_\infty\beta/\bar\sigma_\infty$ passes, and if it is
 $\alpha_{\min}$, which passes, is at least it; $\bar\sigma_\infty$ is first replaced by
 $\min(\bar\sigma_\infty,\sqrt{\vartheta_{\max}}\bar\Lambda_\infty)$ so that $\alpha_{\min}\le\bar\Lambda_\infty\beta/\bar\sigma_\infty$), hence at most
 $2\bar\sigma_\infty\bar\Lambda_\infty^{-1}\beta^{-1}L+1$ iterations.  The paper now states this as
-Theorem~4.11(d) and restates the second count of Theorem~7.5 for Algorithm~3 started with the
+Theorem~4.10(d) and restates the second count of Theorem~7.5 for Algorithm~3 started with the
 radius $1/(150\bar\Lambda^2)$, $\bar\Lambda=1+\frac32r_\theta^{1/2}C_G\log n$: one call, at most $C\log n\cdot L+1$
 iterations (\texttt{higher\_dimensions}; $C_G>0$ follows from $\Lambda^*\ge1$ and Lemma~7.4, so no
 hypothesis on the sign of $C_G$ is needed).
@@ -445,7 +441,7 @@ hypothesis on the sign of $C_G$ is needed).
 (The companion \texttt{statements.tex} sets every statement of the paper side by side with a
 transcription of its Lean statement, with the differences flagged.)  Where the paper says that an
 algorithm returns, the Lean also states the existence of the returned pair (Theorems~3.1,
-4.11(c) and 7.5).
+4.10(c) and 7.5).
 
 Final resolution (2026-10-15, S.L.): the $\bar\sigma$ count, its restatement (d) and Lemma~6.6
 were deleted from the paper and from the Lean; Theorem~7.5 states only the $O(\log^2n)$ count,
@@ -453,7 +449,7 @@ whose proof never used them.  The abstract, the introduction and the conclusion 
 $O(\log^2n\log(1/\varepsilon))$.
 
 The Lean statements differ from the paper's only by the following hypotheses, now also written in
-the paper: Theorem~3.1, $\varepsilon\le(1+\beta)\bar\vartheta\mu_0$; Theorem~4.11(b,c) and 7.5,
+the paper: Theorem~3.1, $\varepsilon\le(1+\beta)\bar\vartheta\mu_0$; Theorem~4.10(b,c) and 7.5,
 $\varepsilon\le5\bar\vartheta\mu_0/4$ ($L\ge0$); Lemma~4.6(a) (its lower bound only, in the Lean) and
 Theorem~5.3, $X\ne0$; Theorems~7.3(b) and 7.5, at least one
 interior vertex ($V_h^0\ne0$).  Lemma~6.1(ii) carries $0\le L$ in its bound form, which the paper's
@@ -464,7 +460,7 @@ isolated in \texttt{per\_node\_bound\_c\_speed}, the only \texttt{sorry} of
 \texttt{Formal/PerNode.lean}; the other parts of (c) are \texttt{per\_node\_bound\_c\_counts} and
 \texttt{per\_node\_bound\_c\_output}.
 
-\section{Theorem 4.11(c): counts and output}
+\section{Theorem 4.10(c): counts and output}
 
 The invariant (\texttt{alg3\_inv}) at a state of Algorithm~3 after $c$ calls, $i$ iterations and
 $r$ re-centering steps: the radius is $\beta_c=4^{1-c}\beta_0$ ($\beta_c4^c=4\beta_0$); the current call
@@ -487,7 +483,7 @@ $i\le800\sqrt{\vartheta_{\max}}\bar\Lambda_\infty^2L+\Gamma$.  Output: if every 
 $\varepsilon$, every reachable state would have a successor (a step if the search succeeds, else a
 re-centering, which exists by Proposition~3.3), so states with every $i$ would be reachable, contrary
 to the count.  The returned pair lies in $\N_\infty(\beta_c;\mu)$ (\texttt{reach\_inNbhd}), so it is
-strictly feasible and its gap bounds the suboptimality (Lemma~4.10).
+strictly feasible and its gap bounds the suboptimality (Lemma~4.9).
 
 \section{Theorem 7.5}
 
@@ -500,7 +496,7 @@ every bound, and $\Lambda^*$ itself, is at least $1$; this needs $V_h^0\ne0$, a 
 to the statement ($m=0$ gives $\Lambda^*=0$, $\mu_1=0$ in Lean, and the inequality for $\mu_1$
 fails).  Then $\Lambda^*(1+\Lambda^*)\le2\Lambda^{*2}\le2r_\theta C_G^2\log^2n$.  The vertex rule puts
 $d+1\ge3$ nodes on an element, so $\log n\ge\log3>1$ and $\bar\Lambda=1+\frac32\Lambda^*\le A\log n$.
-Theorem~4.11(c) with $\beta_0=\frac14$ (counts and output), with (23) from Theorem~6.5 at the central
+Theorem~4.10(c) with $\beta_0=\frac14$ (counts and output), with (24) from Theorem~6.5 at the central
 points (unique), gives the count; $\Gamma$ matches since $600\bar\Lambda^2/4=150\bar\Lambda^2$.  Finally $\bar\vartheta=\vartheta_0$,
 $\mu_0\le\mu_1\le c_0\omega_\theta/2$ and $\omega_\theta\le\sum_k\theta_k(\omega_k/\theta_k)=\sum_k\omega_k$ bound $L$.
 
@@ -609,7 +605,7 @@ $6cx-2x^3-\alpha^3-\beta^3$.  Three sums of squares give $4c\le x^2$, $\alpha^2\
 and the self-concordance inequality is then a scalar inequality in $x,c,\alpha,\beta$.  The derivatives along
 lines are identified with \texttt{hessOp} and \texttt{third} by the uniqueness of derivatives.
 
-\emph{The stability constant.}  For weights constant on the elements, (34) is proved in both
+\emph{The stability constant.}  For weights constant on the elements, (35) is proved in both
 directions (\texttt{gradStabBound\_wElem\_iff}): the projection is computed from the one-dimensional
 formula of Proposition~7.1's proof, the supremum is attained at $\bar z_e=1$, $\bar z_j=-1$.  At a central
 point the slack equation $1/\mu_e=1/\rho+1/(2s)$ holds at every node (first-order condition in the
@@ -618,15 +614,26 @@ equation), and the Schur complements are computed in closed form; with $\mu_e S_
 Lemma~6.1 gives (a).  The fluxes $\zeta_e/(\rho_e|e|)$ are equal by the first-order condition in the
 directions of the unknowns, which gives the drift $1-\zeta_\ell(\mu_0)\ge\delta$.
 
-\emph{The counts.}  (b) is Theorem~4.11(a), (b), (c) with $\vartheta_{\max}=\bar\vartheta=3$ and
-$\bar\Lambda\le\frac{23}8\Lambda^*$; the existence of a returning run of Algorithm~1 follows from ``never fails'' and the
-count.  For (c), the proximity bounds $\rho$ through the direction $(1,0,0)$: every dual point has the
+\emph{The counts.}  The upper bounds of the remark after the theorem (\texttt{alg1\_upper}, \texttt{alg3\_upper})
+are Theorem~4.10(a), (b), (c) with $\vartheta_{\max}=\bar\vartheta=3$ and $\bar\Lambda\le\frac{23}8\Lambda^*$; the existence of a returning
+run of Algorithm~1 follows from ``never fails'' and the count.  For (b), the proximity bounds $\rho$ through the direction $(1,0,0)$: every dual point has the
 $s$-component $\omega_k$ (the dual equation in the direction of $s_k$), so that $|\langle\psi_k,(1,0,0)\rangle|\le\pi_k\|(1,0,0)\|_{u_k}$
-gives (32).  The run invariant (\texttt{run\_inv}) carries $\mu_j\le(1-a)^j\mu_0$ for reductions $\ge a$, the bound
-$2\sqrt{\beta\mu_\ell(\mu_0)}\sum_{i<j}(1-a)^{i/2}$ on the movement of $\zeta_\ell$, and $\rho_k(x_j)\ge(1-2\sqrt\beta)^j\rho_k(x_0)$, with $a=0$
-for Algorithm~1 and $a=\beta/\sqrt3$ for the last call of Algorithm~3.  For Algorithm~3 the invariant
+gives (33).  The run invariant (\texttt{run\_inv}) carries $\mu_j\le(1-a)^j\mu_0$ for reductions $\ge a$, the bound
+$2\sqrt{\beta\mu_\ell(\mu_0)}\sum_{i<j}(1-a)^{i/2}$ on the movement of $\zeta_\ell$, and $\rho_k(x_j)\ge(1-\bar r-\bar r^2/2)^j\rho_k(x_0)$, with $a=0$
+for Algorithm~1 and $a=\beta/\sqrt3$ for the last call of Algorithm~3; \texttt{step\_factor} gives
+$1-\bar r-\bar r^2/2\ge e^{-(10/3)\sqrt\beta}$ for $\beta\le\frac14$ (with $y=2\sqrt\beta$, the inverse of the factor is $1+x\le e^x$, and
+$x\le5y/3$ reduces to $y(1-y)(4+5y)\ge0$).  \texttt{alg1\_lower} is the count for every radius,
+$N\ge\max\{\eta,L-\frac32\}/(4\sqrt\beta)$: the speed limit and $N\ge3(L-\frac32)/(10\sqrt\beta)$ from the slack.  At the radius $1/(150\bar\Lambda^2)$ of Theorem~4.10,
+$1/(4\sqrt\beta)\ge5\Lambda^*\ge\eta/56$, as $\delta\le\sqrt{\mu_0}/30$ (\texttt{delta\_le\_sqrt}).  For Algorithm~3 the invariant
 \texttt{alg3\_last} gives the last call, its start (an output of Algorithm~2 at $\mu_0$ with the current
-radius) and $j\le i$.  The constants: $(1-2\sqrt\beta)^N\le\frac{724}{621}\varepsilon/\mu_0\le e^{3/2-L}$ uses $e^{3/2}>4.4$
-(from $e>2.7182818283$); $32\sqrt3\le56$.
+radius) and $j\le i$; the movement over that call, at most $4\sqrt3\sigma/\sqrt\beta$ with $\sigma=\mu_\ell(\mu_0)^{1/2}$, has to reach
+$(\delta-\sigma)/2$, which gives $1/(4\sqrt\beta)\ge\eta/56$.  The expansion $\delta^2\Lambda^{*2}/(56\mu_0)+O(\Lambda^*)$ is
+\texttt{lower\_expansion}, an \texttt{IsBigO} along \texttt{atTop}: the maximum is $\eta$ once $\eta\ge L-\frac32$ (the explicit form
+is \texttt{lower\_expansion\_le}).  The expansion in $n$ is \texttt{lower\_expansion\_n}, along $k\to\infty$ in $\mathbb N$ for
+$\ell=\frac12k^{2\gamma-1}$: eventually $k^\gamma\ge2\max(1,(L-\frac32+a+1)/a)$, $a=\delta/\sqrt{\mu_0}$, so that $\Lambda^*\ge\frac12k^\gamma$ is past the
+threshold of \texttt{lower\_expansion\_le}; then $\Lambda^{*2}-\frac12(1-\ell)k^{2\gamma}=(1-\ell)^2+2(1-\ell)s\in[0,1+2k^\gamma]$,
+$s=\sqrt{k\ell(1-\ell)}$, $n^{2\gamma}=4^\gamma(k+1)^{2\gamma}$ and $0\le(k+1)^{2\gamma}-k^{2\gamma}\le1$ (\texttt{Real.rpow\_add\_le\_add\_rpow},
+as $2\gamma\le1$) give the bound $(2C_1+\frac72\delta^2/(56\mu_0))\,n^\gamma$ (\texttt{lower\_expansion\_n\_le}).  The constants:
+$e^{-(10/3)\sqrt\beta N}\le\frac{724}{621}\varepsilon/\mu_0\le e^{3/2-L}$ uses $e^{3/2}>4.4$ (from $e>2.7182818283$); $32\sqrt3\le56$; $\sqrt{150}\ge12.2$.
 
 \end{document}

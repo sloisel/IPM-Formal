@@ -68,7 +68,7 @@ pseudocode line by line; the statements about an algorithm quantify over its run
 | Lemma 7.4: stability from the Green's function           | `green_stability`                                        |
 | Theorem 7.5: higher dimensions                           | `higher_dimensions`                                      |
 | Theorem 7.9: the bound is attained                       | `bound_attained`                                         |
-| The support bound (40) and the certificate of Algorithm 4 | `support_bound`, `ConicProgram.pc_certificate`, `pc_sound` |
+| The support bound (41) and the certificate of Algorithm 4 | `support_bound`, `ConicProgram.pc_certificate`, `pc_sound` |
 
 Each will be proved in the development and checked to rest on Lean's standard axioms alone.
 

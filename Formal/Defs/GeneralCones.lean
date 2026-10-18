@@ -66,13 +66,15 @@ def Nondeg.IsProjB (D : P.Nondeg) (w : P.Y) (z : X) : Prop :=
 def Nondeg.bNorm (D : P.Nondeg) (w : P.Y) : ℝ :=
   ⨆ k ∈ D.act, Real.sqrt (D.B k (w k) / P.θ k)
 
-/-- The intrinsic stability constant `Λ*` of Section 5: the stability constant of `𝒫_B` in the
+/-- The tangential stability constant `Λ*` of Section 5: the stability constant of `𝒫_B` in the
 norm `bNorm`. -/
 def Nondeg.lamStar (D : P.Nondeg) : ℝ :=
   sInf {L | 0 ≤ L ∧ ∀ w z, D.Tangent w → D.IsProjB w z →
     D.bNorm (fun k => P.G k z) ≤ L * D.bNorm w}
 
-/-- The limit `Λ₀` of Section 5, which adds the normal components to `Λ*`. -/
+/-- The stability function `Λ₀` of Section 5, the limit of `Λ_∞(u(μ))` along the central path
+(Theorem 5.3), as the paper's supremum over `(ζ, w)` with the normal components eliminated
+(`ζ_k² = θ_k - ‖w_k‖²_{B_k}`). -/
 def Nondeg.lamZero (D : P.Nondeg) : ℝ :=
   sSup {r | ∃ w z, D.Tangent w ∧ D.bNorm w ≤ 1 ∧ D.IsProjB w z ∧
     r = ⨆ k ∈ D.act,

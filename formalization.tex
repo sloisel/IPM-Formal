@@ -37,7 +37,7 @@ Lib: three-point identity, polarization, PD weights, calculus, comparison, Riesz
 Theorem 2.1, Proposition 2.3 (central path: existence, uniqueness, $C^1$, $\mu\dot u=Q_uu$) & done\\
 Section 3: Theorem 3.1, Propositions 3.2, 3.3 (Algorithm 2: counting, termination) & done\\
 Lemmas 4.2--4.9, Corollary 4.7, Theorem 4.10(a,b) & done\\
-Algorithm 4: support bound (40), certificate, soundness & done\\
+Algorithm 4: support bound (41), certificate, soundness & done\\
 Theorem 4.10(c): counts, termination, output & done\\
 Theorem 4.10, the $\bar\sigma$ count & deleted (last section)\\
 Section 4.4 (Lemmas 4.12, 4.13, Theorem 4.14) & done\\
@@ -276,7 +276,12 @@ minimizer), and every cluster point is a solution; the same for the dual with $\
 
 \section{Theorem 5.3}
 
-\emph{Edge case.} If $\mathcal A=\emptyset$, (c) forces $X=0$, and then $\Lambda_0$ (a maximum over $\mathcal A$) is
+\emph{The definition.} The paper defines $\Lambda_0$ as the limit superior (24) of $\Lambda_\infty(u(\mu))$ along the
+central path, and Theorem~5.3 identifies it with the norm of $(\zeta,w)\mapsto(\zeta,\mathcal P_Bw)$. The formal
+\lean{lamZero} is that norm with the normal components optimized out, $\zeta_k^2=\theta_k-\|w_k\|_{B_k}^2$, and
+\lean{limit\_of\_stability} proves that $\Lambda_\infty(u(\mu))$ converges to it, which identifies the two.
+
+\emph{Edge case.} If $\mathcal A=\emptyset$, (c) forces $X=0$, and then \lean{lamZero} (a maximum over $\mathcal A$) is
 $0$ in the formal definitions while the paper claims $\Lambda_0\ge1$; the statement gets the hypothesis
 that $X$ is nontrivial (equivalently $\mathcal A\ne\emptyset$).
 
@@ -496,7 +501,7 @@ every bound, and $\Lambda^*$ itself, is at least $1$; this needs $V_h^0\ne0$, a 
 to the statement ($m=0$ gives $\Lambda^*=0$, $\mu_1=0$ in Lean, and the inequality for $\mu_1$
 fails).  Then $\Lambda^*(1+\Lambda^*)\le2\Lambda^{*2}\le2r_\theta C_G^2\log^2n$.  The vertex rule puts
 $d+1\ge3$ nodes on an element, so $\log n\ge\log3>1$ and $\bar\Lambda=1+\frac32\Lambda^*\le A\log n$.
-Theorem~4.10(c) with $\beta_0=\frac14$ (counts and output), with (25) from Theorem~6.5 at the central
+Theorem~4.10(c) with $\beta_0=\frac14$ (counts and output), with (26) from Theorem~6.5 at the central
 points (unique), gives the count; $\Gamma$ matches since $600\bar\Lambda^2/4=150\bar\Lambda^2$.  Finally $\bar\vartheta=\vartheta_0$,
 $\mu_0\le\mu_1\le c_0\omega_\theta/2$ and $\omega_\theta\le\sum_k\theta_k(\omega_k/\theta_k)=\sum_k\omega_k$ bound $L$.
 
@@ -606,7 +611,7 @@ $6cx-2x^3-\alpha^3-\beta^3$.  Three sums of squares give $4c\le x^2$, $\alpha^2\
 and the self-concordance inequality is then a scalar inequality in $x,c,\alpha,\beta$.  The derivatives along
 lines are identified with \texttt{hessOp} and \texttt{third} by the uniqueness of derivatives.
 
-\emph{The stability constant.}  For weights constant on the elements, (36) is proved in both
+\emph{The stability constant.}  For weights constant on the elements, (37) is proved in both
 directions (\texttt{gradStabBound\_wElem\_iff}): the projection is computed from the one-dimensional
 formula of Proposition~7.1's proof, the supremum is attained at $\bar z_e=1$, $\bar z_j=-1$.  At a central
 point the slack equation $1/\mu_e=1/\rho+1/(2s)$ holds at every node (first-order condition in the
@@ -619,7 +624,7 @@ directions of the unknowns, which gives the drift $1-\zeta_1(\mu_0)\ge\delta$ of
 are Theorem~4.10(a), (b), (c) with $\vartheta_{\max}=\bar\vartheta=3$ and $\bar\Lambda\le\frac{23}8\Lambda^*$; the existence of a returning
 run of Algorithm~1 follows from ``never fails'' and the count.  For (b), the proximity bounds $\rho$ through the direction $(1,0,0)$: every dual point has the
 $s$-component $\omega_k$ (the dual equation in the direction of $s_k$), so that $|\langle\psi_k,(1,0,0)\rangle|\le\pi_k\|(1,0,0)\|_{u_k}$
-gives (34), Lemma~7.6(b).  The run invariant (\texttt{run\_inv}) carries $\mu_j\le(1-a)^j\mu_0$ for reductions $\ge a$, the bound
+gives (35), Lemma~7.6(b).  The run invariant (\texttt{run\_inv}) carries $\mu_j\le(1-a)^j\mu_0$ for reductions $\ge a$, the bound
 $2\sqrt{\beta\mu_0/(m\ell)}\sum_{i<j}(1-a)^{i/2}$ on the movement of $\zeta_1$, and $\rho_k(x_j)\ge(1-\bar r-\bar r^2/2)^j\rho_k(x_0)$, with $a=0$
 for Algorithm~1 and $a=\beta/\sqrt3$ for the last call of Algorithm~3; \texttt{step\_factor} gives
 $1-\bar r-\bar r^2/2\ge e^{-(10/3)\sqrt\beta}$ for $\beta\le\frac14$ (with $y=2\sqrt\beta$, the inverse of the factor is $1+x\le e^x$, and

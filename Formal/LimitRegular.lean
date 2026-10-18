@@ -9,7 +9,7 @@ public import Formal.GeneralCones
 
 If every nodal gradient `q*_k` of the solution is a regular gradient, the conic program of the
 discretization satisfies Assumption 5.1 with all nodes active, the defining functions
-`ρ_k = s - t ℰ(q / t)` and the multipliers `τ_k = ω_k`, and the intrinsic stability constant `Λ*`
+`ρ_k = s - t ℰ(q / t)` and the multipliers `τ_k = ω_k`, and the tangential stability constant `Λ*`
 is the stability constant `Λ_{∞,𝒬}(W*)` of the projection onto the nodal gradient fields for the
 weights `W*_k = (ω_k / θ_k) ∇²ℰ(q*_k)`.
 -/

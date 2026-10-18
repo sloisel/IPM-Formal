@@ -394,10 +394,12 @@ theorem reducing_target (P : ConicProgram X) (hP : P.Standing) {x : X} {l : P.Y}
             ring
           rw [e, Real.sqrt_mul (sq_nonneg α), Real.sqrt_sq hα]
 
-/-- **Lemma 4.4: one Newton step.**  Let `(x, λ)` be strictly feasible, `μ⁺ > 0`, `d` the Newton
-step (14) towards `μ⁺` and `r_∞ = ‖G d‖_{u,∞}`.  If `r_∞ < 1/2`, the Newton pair
-`(x + d, λ + Δλ)` is strictly feasible with `Π_∞ ≤ r_∞² / (1 - r_∞)²` at `μ⁺`.  The same holds
-with `r_2 = ‖G d‖_{u,2}` and `Π_2` in place of `r_∞` and `Π_∞`, and `r_2 ≤ Π_2(x, λ; μ⁺)`. -/
+/-- **Lemma 4.4: one Newton step**, with the classical `ℓ²` estimates of the remark after
+Theorem 3.1.  Let `(x, λ)` be strictly feasible, `μ⁺ > 0`, `d` the Newton step (14) towards
+`μ⁺`, `r_∞ = ‖G d‖_{u,∞}` and `r_2 = ‖G d‖_{u,2}`.  If `r_∞ < 1/2`, the Newton pair
+`(x + d, λ + Δλ)` is strictly feasible with `Π_∞ ≤ r_∞² / (1 - r_∞)²` at `μ⁺` (Lemma 4.4).
+The `ℓ²` estimates: `r_2 ≤ Π_2(x, λ; μ⁺)`, and if `r_2 < 1/2`, the Newton pair is strictly
+feasible with `Π_2 ≤ r_2² / (1 - r_2)²` at `μ⁺`. -/
 theorem one_newton_step (P : ConicProgram X) (hP : P.Standing) {x d : X} {l : P.Y} {μp : ℝ}
     (h : P.StrictlyFeasible x l) (hμ : 0 < μp) (hd : P.IsNewtonStep μp x d) :
     (P.maxNorm (P.u x) (P.Gv d) < 1 / 2 →

@@ -907,7 +907,7 @@ lemma delta_le_sqrt {μ₀ : ℝ} (hμ₀ : 0 < μ₀) : μ₀ / (19 + 12 * μ�
   rw [← hs, div_le_div_iff₀ (by positivity) (by norm_num), hμ]
   nlinarith [mul_nonneg hs0.le (sq_nonneg (s - 5 / 4))]
 
-/-- The bound (25) on the family, with `Λ̄ = 1 + (15/8) Λ*`. -/
+/-- The bound (26) on the family, with `Λ̄ = 1 + (15/8) Λ*`. -/
 lemma hpath_sharp (hT : IsSharpMesh T ℓ) (hℓ : ℓ ≤ 1 / 2) (hKℓ : 8 ≤ T.K * ℓ) (μ₀ : ℝ) :
     ∀ μ, 0 < μ → μ ≤ μ₀ → ∀ x, (sProg T).IsCentral μ x →
       (sProg T).StabBound ((sProg T).u x) (1 + 15 / 8 * lamS T ℓ) :=

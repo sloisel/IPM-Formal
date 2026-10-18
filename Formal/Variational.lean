@@ -27,7 +27,7 @@ section Variational
 variable {d : ℕ}
 
 /-- **Lemma 6.1: reduction to gradient fields.**  For the conic program of a discretization,
-whose range of `G` is (28), `Λ_{∞,𝒬}(y) ≤ Λ_∞(y) ≤ 1 + Λ_{∞,𝒬}(y)` at every `y ∈ int K`, where
+whose range of `G` is (29), `Λ_{∞,𝒬}(y) ≤ Λ_∞(y) ≤ 1 + Λ_{∞,𝒬}(y)` at every `y ∈ int K`, where
 `Λ_{∞,𝒬}(y)` is the stability constant of the projection onto the nodal gradient fields for the
 Schur complements `S_k(y_k)`.  (The bounds are nonnegative, as stability constants are: for
 `d = 0` every `L` bounds `Λ_{∞,𝒬}`.) -/
@@ -127,8 +127,10 @@ a compact set `R` of regular gradients with these constants (`EndConstants`), an
 `Λ* = Λ_{∞,𝒬}(W*)` (Lemma 6.2).  Then at the points of the central path with
 `μ ≤ μ₁ = c₀ ω_θ / (Λ*(1 + Λ*))`, `max_k |q_k(μ) - q*_k| ≤ 3 Λ* L₁ μ / (2 λ₋ ω_θ)` and
 `Λ_∞(u(μ)) ≤ 1 + (3/2) Λ*`.  In particular, for every `μ₀ ≤ μ₁` the supremum of `Λ_∞(u(μ))` over
-`0 < μ ≤ μ₀` lies between `max(1, Λ*)` and `1 + (3/2) Λ*`, and (25) holds with
-`Λ̄ = 1 + (3/2) Λ*`. -/
+`0 < μ ≤ μ₀` lies between `Λ₀` and `1 + (3/2) Λ*`, and (26) holds with `Λ̄ = 1 + (3/2) Λ*`; in
+terms of the stability function alone, `μ₁ ≥ c₀ ω_θ / (2 Λ₀²)` and the supremum is at most
+`(5/2) Λ₀`.  The Lean states the lower bound as `max(1, Λ*)`, which is at most `Λ₀` (Lemma 6.2),
+and leaves the two consequences in `Λ₀` to the reader. -/
 theorem end_of_path (δ μbar L1 L2 lam L3 : ℝ) :
     ∃ c₀ > 0, ∀ (K0 : Set (EuclideanSpace ℝ (Fin (d + 2))))
       (F0 : EuclideanSpace ℝ (Fin (d + 2)) → ℝ) (ϑ0 : ℝ) (R : Set (EuclideanSpace ℝ (Fin d))),

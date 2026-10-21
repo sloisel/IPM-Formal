@@ -52,6 +52,22 @@ Theorem 7.3(c) (\texttt{MeshLineC.lean}) & done
 \end{tabular}
 \end{center}
 
+\section{Units}
+
+These notes use the paper's notation: $\nu_k$ for the averaging weights, which the Lean calls \texttt{$\theta$}, and $\kappa$
+for the coefficient of $-\log\rho$ at a regular boundary point, which the Lean calls \texttt{$\nu$}.
+
+The paper states its $\ell^2$ results in the units of the averaged barrier $F_\nu=\sum_k\nu_kF_k$, which is
+self-concordant with the parameter $\nu_{\min}$ (in the sense of Nesterov and Nemirovskii, Definition 2.1.1): the barrier function is
+$\phi(x;\mu)=c^\top x/\mu+F_\nu(Gx+a)$, the norms $\|\cdot\|_{u,2}$ and the proximity $\Pi_2$ are means with the weights
+$\nu_k$, and Algorithm~2 stops when its decrement is at most $\nu_{\min}^{1/2}\beta_i$.  The definitions of
+\texttt{Formal/Defs} are in these units.  The classical arguments behind Theorem~3.1, Propositions 3.2 and 3.3
+and Section~4.4 are carried out for the standard self-concordant function $\phi/\nu_{\min}$, with the norms, the
+proximity and the decrement divided by $\nu_{\min}^{1/2}$; \texttt{Formal/Normalized.lean} defines these normalized
+quantities and the corresponding algorithm predicates, and proves the dictionary (for instance
+\texttt{decrement\_eq}, \texttt{levelStep\_iff}, \texttt{alg2Out\_iff}, \texttt{kappa\_eq}).  The normalized theorems carry
+the suffix \texttt{\_n}; the theorems without it state the paper's results in the paper's units.
+
 \section{The polarization of the third derivative}
 
 Theorem 2.1 compares Hessians in every direction, which needs
@@ -162,11 +178,11 @@ The Lean development works with the normal equations of the projections rather t
 matrices $Q_W=G(G^\top\Theta WG)^{-1}G^\top\Theta W$, and with the following replacements for the
 two places where the paper uses $\widetilde W^{1/2}$.
 
-\paragraph{Hypotheses.}  Lemma 4.8 assumes only $\theta_k>0$ and $G$ injective (no barrier), so
+\paragraph{Hypotheses.}  Lemma 4.8 assumes only $\nu_k>0$ and $G$ injective (no barrier), so
 the projections are developed under these hypotheses; the per-node maximum norm needs no
 nonemptiness ($\sup\emptyset=0$ in Lean's reals).  A finite stability bound always exists:
-$\theta_k\|(Gz)_k\|_{W_k}^2\le\|Gz\|_{\Theta W}^2\le\|v\|_{\Theta W}^2\le(\sum_j\theta_j)\|v\|_{W,\infty}^2$, so
-$\Lambda_\infty(W)\le((\sum_j\theta_j)(\sum_k\theta_k^{-1}))^{1/2}$.  This makes the infimum
+$\nu_k\|(Gz)_k\|_{W_k}^2\le\|Gz\|_{\Theta W}^2\le\|v\|_{\Theta W}^2\le(\sum_j\nu_j)\|v\|_{W,\infty}^2$, so
+$\Lambda_\infty(W)\le((\sum_j\nu_j)(\sum_k\nu_k^{-1}))^{1/2}$.  This makes the infimum
 $\Lambda_\infty(\widetilde W)$ a bound itself, which the fixed-point step below needs.
 
 \paragraph{The correction.}  With $a=(1-\rho)^{-1}$ the hypotheses read
@@ -196,7 +212,7 @@ hence $F_k(u)\ge C_k-\vartheta_k\log|u|$ on $\operatorname{int}K_k$ by homogenei
 pointed cone with $0$ interior is $\{0\}$, on which no barrier with $\vartheta\ge1$ exists).  A strictly
 feasible dual $\tilde\lambda$ (Assumption 2.2) has a ball $\tilde\lambda_k+B(0,2\gamma_k)\subset K_k^*$, so
 $\inner{\tilde\lambda_k}{v}\ge\gamma_k|v|$ on $K_k$, and $c^\top x=\sum_k\inner{\tilde\lambda_k}{u_k}-\sum_k\inner{\tilde\lambda_k}{a_k}$.  Thus
-$\theta_{\min}\phi(x)\ge\sum_k h_k(|u_k|)-C$ with $h_k(t)=\gamma_kt/\mu-\theta_k\vartheta_k\log t+\theta_kC_k$, each
+$\phi(x)\ge\sum_k h_k(|u_k|)-C$ with $h_k(t)=\gamma_kt/\mu-\nu_k\vartheta_k\log t+\nu_kC_k$, each
 bounded below and tending to $+\infty$.  The sublevel set $T=\{x\in S:\phi(x)\le\phi(x_0)\}$ is
 bounded ($G$ injective), and closed: at a limit $\bar x$ of points of $T$, some $u_k(\bar x)\in\partial K_k$
 would make $F_k\to+\infty$ while the other terms stay bounded below.  A continuous function on the
@@ -216,11 +232,16 @@ this is the normal equation of $G(\mu\dot x)=Q_uu$.
 
 \section{Proposition 3.3 (Algorithm 2)}
 
+This section and the next are written in the normalized units of \texttt{Formal/Normalized.lean}: $\phi$,
+$\delta$ and $\|\cdot\|_{u,2}$ below are the paper's $\phi/\nu_{\min}$, $\nu_{\min}^{-1/2}\delta$ and $\nu_{\min}^{-1/2}\|\cdot\|_{u,2}$, in which
+$\phi$ is a self-concordant function in the standard normalization; the statements in the paper's units
+follow by the dictionary of that file.
+
 Write $\delta$ for the decrement of the Newton step $d$ on the level $V$ at $x$; the $V$-normal
 equations $M(u)d\cdot w=-\nabla\phi\cdot w$ ($w\in V$) give $\delta=\|Gd\|_{u,2}$.
 
 \paragraph{Descent.}  Theorem 2.1(e) at each node, $\varpi_*(s)/s^2$ increasing and
-$\sum_k(\theta_k/\theta_{\min})r_k^2=\delta^2$ ($r_k=\|G_kd\|_{u_k}\le\delta$) give, for $s=\gamma\delta<1$,
+$\sum_k(\nu_k/\nu_{\min})r_k^2=\delta^2$ ($r_k=\|G_kd\|_{u_k}\le\delta$) give, for $s=\gamma\delta<1$,
 $\phi(x+\gamma d)-\phi(x)\le-\gamma\delta^2+\varpi_*(s)$, and $\varpi_*(s)\le s^2/2+s^3/(3(1-s))$.  Armijo
 ($-\gamma\delta^2/4$) holds when $s/2+s^2/(3(1-s))\le\frac34\delta$: for every $\gamma\le1/(1+\delta)$ (then
 $s\le\delta/(1+\delta)$, $1-s\ge1/(1+\delta)$, and the left side is at most $\delta(3+2\delta)/(6(1+\delta))$), and
@@ -228,7 +249,7 @@ for $\gamma=1$ when $\delta\le3/7$.  Hence the backtracking step is at least $1/
 with $\delta>\beta$ decreases $\phi$ by at least $\delta^2/(8(1+\delta))\ge\beta^2/(8(1+\beta))$.
 
 \paragraph{Quadratic convergence.}  After the full step, for $w\in V$,
-$\nabla\phi(x^+)\cdot w=\sum_k\theta_k\inner{e_k}{G_kw}$ with $e_k=\nabla F_k(u_k+v_k)-\nabla F_k(u_k)-H_kv_k$,
+$\nabla\phi(x^+)\cdot w=\sum_k\nu_k\inner{e_k}{G_kw}$ with $e_k=\nabla F_k(u_k+v_k)-\nabla F_k(u_k)-H_kv_k$,
 $\|e_k\|^*_{u^+_k}\le r_k^2/(1-r_k)^2\le r_k\delta/(1-\delta)^2$ (Theorem 2.1(d), then (a)); weighted
 Cauchy--Schwarz at $w=d^+$ gives $\delta^+\le(\delta/(1-\delta))^2\le\frac{16}9\delta^2$ for $\delta\le\frac14$.
 
@@ -252,14 +273,14 @@ Lemma 4.12 is used in a split form: the $m$ steps of a level are $a+p$ with $a\l
 damped steps and $p\le2+\log_2\log(1/(\kappa\beta_i))$ full ones; on the levels $i>i_0$ the integer
 $a\le160\cdot\frac{256}{81}\cdot\frac1{50}<11$ is at most $10$.  The bound for $\kappa$ is always
 $\min(1,\cdot)$ of the paper's, and every bound for $\kappa_i$ on a nonzero level is at least
-$\theta_{\min}^{1/2}$ (a nonzero field has a node with $\|v_k\|>0$ and $\|v\|_2\le\theta_{\min}^{-1/2}\|v\|_\infty$),
-which gives $\log(1/(\kappa\beta_i))\le\log(\theta_{\min}^{-1/2}/\beta_c)$; a zero level takes no step.
+$\nu_{\min}^{1/2}$ (a nonzero field has a node with $\|v_k\|>0$ and $\|v\|_2\le\nu_{\min}^{-1/2}\|v\|_\infty$),
+which gives $\log(1/(\kappa\beta_i))\le\log(\nu_{\min}^{-1/2}/\beta_c)$; a zero level takes no step.
 The signs of $C_{\mathcal K}$, $C_I$, $C_A$, which the statement does not fix, come from a nonzero
 level: a field with $v_k\ne0$ gives $C_{\mathcal K}\ge c_{\mathcal K}>0$ and $C_I>0$, and (H3) gives $C_A\ge0$.
 The iterates of a level are the points of the loop's run from the start of the level (a state
 $(i,m_i,x)$ of Algorithm 2 is reached by such a run and conversely), so (H4) applies to them; the
 first level starts at $x_0$.  The total count uses the invariant
-$m\le\min(i-1,i_0)\,C+(i-1)(12+L)+m_i$ with $L=\log_2\log(\theta_{\min}^{-1/2}/\beta_c)\ge0$.
+$m\le\min(i-1,i_0)\,C+(i-1)(12+L)+m_i$ with $L=\log_2\log(\nu_{\min}^{-1/2}/\beta_c)\ge0$.
 
 \section{Lemma 5.2}
 
@@ -278,7 +299,7 @@ minimizer), and every cluster point is a solution; the same for the dual with $\
 
 \emph{The definition.} The paper defines $\Lambda_0$ as the limit superior (24) of $\Lambda_\infty(u(\mu))$ along the
 central path, and Theorem~5.3 identifies it with the norm of $(\zeta,w)\mapsto(\zeta,\mathcal P_Bw)$. The formal
-\lean{lamZero} is that norm with the normal components optimized out, $\zeta_k^2=\theta_k-\|w_k\|_{B_k}^2$, and
+\lean{lamZero} is that norm with the normal components optimized out, $\zeta_k^2=\nu_k-\|w_k\|_{B_k}^2$, and
 \lean{limit\_of\_stability} proves that $\Lambda_\infty(u(\mu))$ converges to it, which identifies the two.
 
 \emph{Edge case.} If $\mathcal A=\emptyset$, (c) forces $X=0$, and then \lean{lamZero} (a maximum over $\mathcal A$) is
@@ -288,24 +309,24 @@ that $X$ is nontrivial (equivalently $\mathcal A\ne\emptyset$).
 \emph{The bounds} $\max(1,\Lambda^*)\le\Lambda_0\le(1+\Lambda^{*2})^{1/2}$ need only: $B_k\ge0$ on $T_k$; the normal
 equations of $\mathcal P_B$ and Pythagoras $\sum_k\|G_kz\|_{B_k}^2+\sum_k\|G_kz-w_k\|_{B_k}^2=\sum_k\|w_k\|_{B_k}^2$; homogeneity.
 
-\emph{The limit without square roots.}  Write $q_k=\mu\theta_kH_k(u_k(\mu))$.  For a weight $W$, with
-$M_k(x,y)=\theta_k\langle W_kG_kx,G_ky\rangle$ on $X$ and $M=\sum_kM_k$: if $Gz=Q_Wv$ and $\ell_k(x)=\theta_k\langle W_kv_k,G_kx\rangle$,
-then $Mz=\sum_k\ell_k$ and $\ell_k^2\le\theta_k\|v_k\|_{W_k}^2M_k$; conversely $v_k=G_k\xi_k$ gives $\ell_k=M_k(\xi_k,\cdot)$.  So
+\emph{The limit without square roots.}  Write $q_k=\mu\nu_kH_k(u_k(\mu))$.  For a weight $W$, with
+$M_k(x,y)=\nu_k\langle W_kG_kx,G_ky\rangle$ on $X$ and $M=\sum_kM_k$: if $Gz=Q_Wv$ and $\ell_k(x)=\nu_k\langle W_kv_k,G_kx\rangle$,
+then $Mz=\sum_k\ell_k$ and $\ell_k^2\le\nu_k\|v_k\|_{W_k}^2M_k$; conversely $v_k=G_k\xi_k$ gives $\ell_k=M_k(\xi_k,\cdot)$.  So
 $\Lambda_\infty$ is controlled by the per-node Gram forms $M_k$ on the fixed space $X$ and the functionals
 $\ell_k$.  Rescale $X$: with $\varphi_k(\mu)x=\nabla\rho_k(u_k(\mu))^\top G_kx$ ($k\in\mathcal A$) and an exact dual
 basis $x_j(\mu)$ ($\varphi_k(\mu)x_j(\mu)=\delta_{kj}$, $x_j(\mu)\to x_j^*$), $\Pi(\mu)y=y-\sum_j\varphi_j(\mu)(y)x_j(\mu)$ and
-$s_k=\tau_k(\mu)^2/(\mu\theta_k\nu_k)\to\infty$, let $S(\mu)x=\sum_js_j^{-1/2}\varphi_j^*(x)x_j(\mu)+\Pi(\mu)\pi_0x$ ($\pi_0$ the
+$s_k=\tau_k(\mu)^2/(\mu\nu_k\kappa_k)\to\infty$, let $S(\mu)x=\sum_js_j^{-1/2}\varphi_j^*(x)x_j(\mu)+\Pi(\mu)\pi_0x$ ($\pi_0$ the
 projection on $X_0$ along $\operatorname{span}x_j^*$).  The chart gives
 $q_k(v)=s_k(\nabla\rho_k^\top v)^2+C_k(v)$, $C_k\to-\tau_k\nabla^2\rho_k(u^*_k)$, so
 $\tilde M_k(\mu)(x,y)=q_k(G_kSx,G_kSy)\to\tilde M_k^*(x,y)=\varphi_k^*(x)\varphi_k^*(y)+B_k(G_k\pi_0x,G_k\pi_0y)$ for
 $k\in\mathcal A$ and $\to0$ for $k\in\mathcal I$, jointly in $(\mu,x,y)$; $\tilde M^*=\sum_k\tilde M^*_k$ is positive
 definite by (c).  Upper bound: a violating sequence $(v_j,z_j)$, normalized, gives bounded
-$\ell_j$ and $c_j=S^{-1}z_j$; at a cluster point $\ell_k^{*2}\le\theta_k\tilde M_k^*$, $\tilde M^*\bar c=\sum\ell^*_k$, and
-$\ell^*_k=\alpha_k\varphi^*_k+\lambda_k\circ\pi_0$ with $\lambda_k^2\le(\theta_k-\alpha_k^2)b_k$, $b_k(y)=B_k(G_ky)$; a PSD form represents
-every functional dominated by it ($\lambda_k=b_k(\eta_k,\cdot)$, $b_k(\eta_k)\le\theta_k-\alpha_k^2$), so
-$w_k=G_k\eta_k$, $z=\pi_0\bar c=\mathcal P_Bw$ is admissible and $\theta_k^{-1}\tilde M_k^*(\bar c)\le\Lambda_0^2$.  Lower
-bound: for admissible $(w,z)$, $\xi_k=\zeta_kx_k^*+\eta_k$ with $\zeta_k^2=\theta_k-\|w_k\|^2_{B_k}$ and
-$b_k(\eta_k,\cdot)=B_k(w_k,G_k\cdot)$ has $\tilde M_k^*(\xi_k)\le\theta_k$ and value exactly that of $w$; the
+$\ell_j$ and $c_j=S^{-1}z_j$; at a cluster point $\ell_k^{*2}\le\nu_k\tilde M_k^*$, $\tilde M^*\bar c=\sum\ell^*_k$, and
+$\ell^*_k=\alpha_k\varphi^*_k+\lambda_k\circ\pi_0$ with $\lambda_k^2\le(\nu_k-\alpha_k^2)b_k$, $b_k(y)=B_k(G_ky)$; a PSD form represents
+every functional dominated by it ($\lambda_k=b_k(\eta_k,\cdot)$, $b_k(\eta_k)\le\nu_k-\alpha_k^2$), so
+$w_k=G_k\eta_k$, $z=\pi_0\bar c=\mathcal P_Bw$ is admissible and $\nu_k^{-1}\tilde M_k^*(\bar c)\le\Lambda_0^2$.  Lower
+bound: for admissible $(w,z)$, $\xi_k=\zeta_kx_k^*+\eta_k$ with $\zeta_k^2=\nu_k-\|w_k\|^2_{B_k}$ and
+$b_k(\eta_k,\cdot)=B_k(w_k,G_k\cdot)$ has $\tilde M_k^*(\xi_k)\le\nu_k$ and value exactly that of $w$; the
 fields $v_k=G_kS(\mu)((1-\varepsilon)\xi_k)$ give it in the limit.
 
 \section{Lemma 6.3}
@@ -328,7 +349,7 @@ holds near $q_0$; differentiating it along $q_0+tv$, and differentiating the sta
 $\inner{\nabla F_0(u(q_0+tv))}{e_s}=-1/\mu$, gives
 $\nabla^2g(q_0)[v,v]=\mu(\sigma'b+c)$ with $\sigma'a+b=0$, where $a=H_{ss}$, $b=H_{sq}v$, $c=v^\top H_{qq}v$,
 that is $\mu(c-b^2/a)=\mu\,v^\top S(u_0)v$.  At the node $k$ this is
-$(\omega_k/\theta_k)\nabla^2g(q_k;\mu_k)=\mu S_k(u_k)$, and $\Lambda_{\infty,\mathcal Q}$ is invariant under the common factor
+$(\omega_k/\nu_k)\nabla^2g(q_k;\mu_k)=\mu S_k(u_k)$, and $\Lambda_{\infty,\mathcal Q}$ is invariant under the common factor
 $\mu$.  Minimality of the reduced objective: for $z$ with every node feasible, take the slack
 minimizers $s'_k$ at $q'_k$ and compare $\varphi(x;\mu)\le\varphi((z,s');\mu)$, multiplied by $\mu$.
 
@@ -339,7 +360,7 @@ hypotheses) gives $s\ge-\inner{\lambda}{(0,1,q)}$ on $\{s:(s,1,q)\in K_0\}$, so 
 they are closed and convex, $\mathcal E(q)$ is attained when the slice is nonempty, and the multiples
 $t(\mathcal E(q),1,q)$, $t>0$, are not interior to $K_0$.
 
-\emph{The graph.}  At a regular gradient $q_0$ with chart $(U,\nu,\rho,\tilde F)$, $\partial_s\rho(u_0)>0$: otherwise
+\emph{The graph.}  At a regular gradient $q_0$ with chart $(U,\kappa,\rho,\tilde F)$, $\partial_s\rho(u_0)>0$: otherwise
 $\rho(u_0-te_s)>0$ for small $t>0$, putting $(\mathcal E(q_0)-t,1,q_0)$ in $K_0$.  The implicit function theorem
 for $\rho(s,1,q)=0$ gives $\sigma\in C^3$ near $q_0$; on a ball where $\partial_s\rho>0$, $s\mapsto\rho(v+se_s)$ increases,
 so no $s<\sigma(q)$ lies in the (convex) slice, and $\mathcal E=\sigma$ near $q_0$.
@@ -348,7 +369,7 @@ so no $s<\sigma(q)$ lies in the (convex) slice, and $\mathcal E=\sigma$ near $q_
 $q'=v_q/v_t$, we have $\rho(P(v))=0$ ($P(v)\in K_0$, not interior, and $\rho>0$ would make it interior).  Then
 $\rho(v)=\rho_E(v)h(v)$ with $h(v)=\int_0^1\partial_s\rho(v-(1-\tau)\rho_E(v)e_s)\,d\tau$ (fundamental theorem of calculus),
 $h\in C^2$ by differentiation under the integral, $h(u_0)=\partial_s\rho(u_0)>0$, and the new chart is
-$(V,\nu,\rho_E,\tilde F-\nu\log h)$.  Derivatives: $D\rho_E(w)v=v_s-v_t\mathcal E(q')-\nabla\mathcal E(q')\cdot(v_q-v_tq')$ and, at
+$(V,\kappa,\rho_E,\tilde F-\kappa\log h)$.  Derivatives: $D\rho_E(w)v=v_s-v_t\mathcal E(q')-\nabla\mathcal E(q')\cdot(v_q-v_tq')$ and, at
 $t=1$, $D^2\rho_E(u)[v,v]=-\nabla^2\mathcal E(q)[v_q-v_tq]$.
 
 \emph{Lemma 6.2.}  The slacks of the solution are $\mathcal E(q^*_k)$ (otherwise lowering one decreases the
@@ -357,7 +378,7 @@ and a cluster point is optimal), and by the multiplier lemma it is $\tau'_k\nabl
 $\tau'_k=\inner{\lambda^*_k}{e_s}=\omega_k$ from the dual equation at $(0,e_k)$.  Linear independence: the functionals
 take the value $\delta_{jk}$ at $(0,e_j)$.  Second order: $B_k(G_kx)=\omega_k\nabla^2\mathcal E(q^*_k)[\nabla z_h(\xi_k)]$, and if
 all nodal gradients vanish then $x\in X_0$ forces $s=0$ and $Gx=0$.  Finally
-$B_k(v)/\theta_k=W^*_k(v_q-v_tq^*_k)$, under which tangent fields and $\mathcal P_B$ correspond to fields $q$ and $\mathcal P_{W^*}$
+$B_k(v)/\nu_k=W^*_k(v_q-v_tq^*_k)$, under which tangent fields and $\mathcal P_B$ correspond to fields $q$ and $\mathcal P_{W^*}$
 (take $w_k=(\nabla\mathcal E\cdot q_k,0,q_k)$ and $x=(z,(\nabla\mathcal E\cdot\nabla z_h(\xi_k))_k)$), so the admissible constants of
 $\Lambda^*$ and $\Lambda_{\infty,\mathcal Q}(W^*)$ coincide; Theorem 5.3 gives the limit.
 
@@ -366,14 +387,14 @@ $\Lambda^*$ and $\Lambda_{\infty,\mathcal Q}(W^*)$ coincide; Theorem 5.3 gives t
 The hypotheses are only that $K_0$ is a regular cone with $(-1,0,0)\notin K_0$; the slices are then bounded
 below by $-|(0,1,q)|/\varepsilon$, where the ball of radius $\varepsilon$ around $(-1,0,0)$ misses $K_0$ (scale $(s,1,q)$ by
 $1/|s|$), and the chart lemma of Lemma 6.2 applies.  A stationary slack is the minimizer by the tangent
-inequality of $F_0$, so no existence argument is needed.  In a $\rho_E$-chart $(V,\nu,\tilde F)$ at a regular gradient
-$q_0$, the implicit function theorem for $G(q,\mu,\sigma)=\sigma(1+\mu\partial_s\tilde F(\mathcal E(q)+\mu\sigma,1,q))-\nu$, of class $C^1$ with
-$G=\sigma-\nu$ at $\mu=0$, gives $\sigma(q,\mu)$ of class $C^1$ near $(q_0,0)$; for $\mu>0$, $\mathcal E(q)+\mu\sigma$ is the minimizer and
-$g=\mathcal E-\nu\mu\log\mu+\mu\chi_\ell$ with $\chi_\ell=\sigma-\nu\log\sigma+\tilde F(\mathcal E(q)+\mu\sigma,1,q)$.  The envelope identity gives
+inequality of $F_0$, so no existence argument is needed.  In a $\rho_E$-chart $(V,\kappa,\tilde F)$ at a regular gradient
+$q_0$, the implicit function theorem for $G(q,\mu,\sigma)=\sigma(1+\mu\partial_s\tilde F(\mathcal E(q)+\mu\sigma,1,q))-\kappa$, of class $C^1$ with
+$G=\sigma-\kappa$ at $\mu=0$, gives $\sigma(q,\mu)$ of class $C^1$ near $(q_0,0)$; for $\mu>0$, $\mathcal E(q)+\mu\sigma$ is the minimizer and
+$g=\mathcal E-\kappa\mu\log\mu+\mu\chi_\ell$ with $\chi_\ell=\sigma-\kappa\log\sigma+\tilde F(\mathcal E(q)+\mu\sigma,1,q)$.  The envelope identity gives
 $D_q\chi_\ell=\Gamma(q,\mu)=D\tilde F(\cdot)\circ(w\mapsto(\nabla\mathcal E(q)\cdot w,0,w))$, which is $C^1$ in $(q,\mu)$, so $\chi_\ell(\cdot,\mu)$ is $C^2$.
-The coefficient $\nu$ is unique ($(\nu'-\nu)\log r$ would stay bounded as $r\to0^+$), and nearby boundary points
-use the same chart, so regular gradients form an open set and $\nu$ is locally constant.  Globally,
-$\chi(q,\mu)=(g-\mathcal E+\nu\mu\log\mu)/\mu$ for $\mu>0$ and its limit at $\mu=0$; it agrees with every local $\chi_\ell$.  A
+The coefficient $\kappa$ is unique ($(\kappa'-\kappa)\log r$ would stay bounded as $r\to0^+$), and nearby boundary points
+use the same chart, so regular gradients form an open set and $\kappa$ is locally constant.  Globally,
+$\chi(q,\mu)=(g-\mathcal E+\kappa\mu\log\mu)/\mu$ for $\mu>0$ and its limit at $\mu=0$; it agrees with every local $\chi_\ell$.  A
 finite cover of $\mathcal R$ gives $\delta$ and $\bar\mu$ (half the smallest radius); $L_1$, $L_2$ come from bounds of the
 continuous $\nabla\chi$, $\partial_\mu\nabla\chi$, $\nabla^2\chi$ on the compact $\mathcal R_\delta\times[0,\bar\mu]$ and a uniform lower bound
 $\lambda>0$ of $\nabla^2\mathcal E$ there ($L_2=\max(M_3,0)/\lambda$).
@@ -383,12 +404,12 @@ $\lambda>0$ of $\nabla^2\mathcal E$ there ($L_2=\max(M_3,0)/\lambda$).
 $\Lambda_{\infty,\mathcal Q}(W)$ for $W_k=\langle\mathcal W_k\cdot,\cdot\rangle$ is literally $\Lambda_\infty(\mathcal W)$ of the conic program with $X=V_h^0$,
 node spaces $\R^d$ and $G=(\nabla z_h(\xi_k))_k$ (injective by the standing hypotheses), so Lemma 4.8, attainment of the
 infimum and $\Lambda\in\{0\}\cup[1,\infty)$ transfer.  If $\Lambda^*=0$ then $\mu_1=0$ and the statement is empty.  Otherwise, at a fixed
-$\mu$ with $\eta\le\delta$, $\mu\le\bar\mu\omega_\theta$, $\Lambda^*\rho\le1/20$ ($\rho=L_2^+\mu/\omega_\theta+L_3^+\eta$, $L^+=\max(L,0)$): the factors
+$\mu$ with $\eta\le\delta$, $\mu\le\bar\mu\omega_\nu$, $\Lambda^*\rho\le1/20$ ($\rho=L_2^+\mu/\omega_\nu+L_3^+\eta$, $L^+=\max(L,0)$): the factors
 $(1\pm L_2\mu_k)(1\pm L_3\eta)$ lie in $[(1-\rho)^2,(1-\rho)^{-2}]$, both for $W(\mu)$ and for the averaged Hessians
-$\bar W_k=(\omega_k/\theta_k)\int_0^1\nabla^2\mathcal E$; continuation gives $\frac32\Lambda^*$ for both.  The discrete Euler--Lagrange equation
+$\bar W_k=(\omega_k/\nu_k)\int_0^1\nabla^2\mathcal E$; continuation gives $\frac32\Lambda^*$ for both.  The discrete Euler--Lagrange equation
 comes from the dual solution $\lambda^*_k=\omega_k\nabla\rho_E(u^*_k)$, the reduced one from the central point's stationarity in
 the direction $(z,0)$ and the envelope identity $\nabla g(q)\cdot w=\mu_k\langle\nabla F_0,(0,0,w)\rangle$.  Their difference is the normal
-equation of $\mathcal P_{\bar W}$ for $-\bar W^{-1}\delta$, and $\bar W_k\succeq\lambda_-(\omega_k/\theta_k)I$ gives the motion bound.  The constant
+equation of $\mathcal P_{\bar W}$ for $-\bar W^{-1}\delta$, and $\bar W_k\succeq\lambda_-(\omega_k/\nu_k)I$ gives the motion bound.  The constant
 $c_0=\min(2\bar\mu,\,2\lambda_-\delta/(3(L_1^++1)),\,1/(40(L_2^++3L_3^+(L_1^++1)/\lambda_-+1)))$ makes the bounds improve to
 $\eta\le\delta/2$, $\Lambda^*\rho\le1/40$; with $g=\max(\eta/\delta,20\Lambda^*\rho)$, continuous on $(0,\infty)$ and tending to $0$ (Lemma 5.2), the
 step $g\le1\Rightarrow g\le\frac12$ and the intermediate value theorem give $g\le\frac12$ on $(0,\mu_1]$.
@@ -400,14 +421,14 @@ used it (the author's decision); the notes are kept for the record.
 
 With $z=\mu\dot x$ (so $Gz=Q_uu$ by Proposition 2.3, and every projection of $u$ has the same image),
 $G_kz=(\tilde s,0,\tilde q)$ and $\|G_kz\|^2_{u_k}=a\tilde s^2+2\tilde sb+c=(a\tilde s+b)^2/a+S_k(\tilde q)$.  Differentiating
-$\langle\nabla F_0(u_k(\mu)),e_s\rangle=-\omega_k/(\theta_k\mu)$ along the path gives $a\tilde s+b=\omega_k/(\theta_k\mu)=-\partial_sF_0$, and
+$\langle\nabla F_0(u_k(\mu)),e_s\rangle=-\omega_k/(\nu_k\mu)$ along the path gives $a\tilde s+b=\omega_k/(\nu_k\mu)=-\partial_sF_0$, and
 $(\partial_sF_0)^2\le\vartheta_0a$ ($\nabla F_0=-\nabla^2F_0u$ and Cauchy--Schwarz), so the slack part is at most $\vartheta_0$.  Differentiating
-$\mu\sum_k\theta_k\langle\nabla F_0(u_k),(0,0,w_k)\rangle=-\sum_k\omega_kf(\xi_k)z'_h(\xi_k)$ gives
-$\sum_k\theta_k(\langle\nabla^2F_0(u_k)G_kz,(0,0,w_k)\rangle+\langle\nabla F_0(u_k),(0,0,w_k)\rangle)=0$, i.e.\ $\sum_k\theta_k(S_k(\tilde q_k,w_k)+d_k\cdot w_k)=0$
+$\mu\sum_k\nu_k\langle\nabla F_0(u_k),(0,0,w_k)\rangle=-\sum_k\omega_kf(\xi_k)z'_h(\xi_k)$ gives
+$\sum_k\nu_k(\langle\nabla^2F_0(u_k)G_kz,(0,0,w_k)\rangle+\langle\nabla F_0(u_k),(0,0,w_k)\rangle)=0$, i.e.\ $\sum_k\nu_k(S_k(\tilde q_k,w_k)+d_k\cdot w_k)=0$
 with $d_k=q(\nabla F_0)+q(\nabla^2F_0e_s)/(\mu_ka)$, which is $\partial_\mu\nabla g(q_k;\mu_k)$ (implicit function for the slack in $\mu$ at
 fixed $q$, and the envelope identity), so $|d_k|\le L_1$.  With $W_k=\mu S_k$ (polarization), $\tilde q=\mathcal P_W(-W^{-1}\mu d)$, and the
-core estimate's $\Lambda_{\infty,\mathcal Q}(W)\le\frac32\Lambda^*$, $W_k\succeq\frac{19}{20}\lambda_-(\omega_k/\theta_k)$ give
-$S_k(\tilde q_k)\le\frac{45}{19}\mu\Lambda^{*2}L_1^2/(\omega_\theta\lambda_-)\le3c_0L_1^2/\lambda_-$.
+core estimate's $\Lambda_{\infty,\mathcal Q}(W)\le\frac32\Lambda^*$, $W_k\succeq\frac{19}{20}\lambda_-(\omega_k/\nu_k)$ give
+$S_k(\tilde q_k)\le\frac{45}{19}\mu\Lambda^{*2}L_1^2/(\omega_\nu\lambda_-)\le3c_0L_1^2/\lambda_-$.
 
 \section{The $\bar\sigma$ count of Theorem 4.10 (deleted)}
 
@@ -437,7 +458,7 @@ $\alpha_{\min}$, which passes, is at least it; $\bar\sigma_\infty$ is first repl
 $\min(\bar\sigma_\infty,\sqrt{\vartheta_{\max}}\bar\Lambda_\infty)$ so that $\alpha_{\min}\le\bar\Lambda_\infty\beta/\bar\sigma_\infty$), hence at most
 $2\bar\sigma_\infty\bar\Lambda_\infty^{-1}\beta^{-1}L+1$ iterations.  The paper now states this as
 Theorem~4.10(d) and restates the second count of Theorem~7.5 for Algorithm~3 started with the
-radius $1/(150\bar\Lambda^2)$, $\bar\Lambda=1+\frac32r_\theta^{1/2}C_G\log n$: one call, at most $C\log n\cdot L+1$
+radius $1/(150\bar\Lambda^2)$, $\bar\Lambda=1+\frac32r_\nu^{1/2}C_G\log n$: one call, at most $C\log n\cdot L+1$
 iterations (\texttt{higher\_dimensions}; $C_G>0$ follows from $\Lambda^*\ge1$ and Lemma~7.4, so no
 hypothesis on the sign of $C_G$ is needed).
 
@@ -477,7 +498,7 @@ $i\le\sqrt{\vartheta_{\max}}L\beta_0^{-1}(4^{c-1}-1)/3+c-1+j$; if $c\ge2$ the pr
 $4\beta_c>1/(150\bar\Lambda_\infty^2)$ by (a); and $r\le c$, $r=0$ if $c=1$.  A failed call adds
 $j+1\le\sqrt{\vartheta_{\max}}\beta_c^{-1}L+1$ iterations by the last clause of (b), which turns the sum
 $\sum_{\ell<c}$ into $\sum_{\ell\le c}$.  The re-centering (\texttt{recenter\_count}) starts from a
-decrement $\delta\le\beta_c\le\frac14$ for the radius $\beta_c/4$: the full step is accepted
+normalized decrement $\delta\le\beta_c\le\frac14$ for the radius $\beta_c/4$: the full step is accepted
 (\texttt{armijo\_one}) and $\delta^+\le(\delta/(1-\delta))^2\le\frac{16}9\delta^2$ (\texttt{quadratic\_on}), so
 the loop stops after one step if $\beta_c\le9/64$ (in particular for $c\ge2$, $\beta_c\le\frac1{16}$) and
 after two in any case, since $(\frac{16}9)^3\beta^4\le\beta/4$ for $\beta\le\frac14$.
@@ -495,15 +516,15 @@ strictly feasible and its gap bounds the suboptimality (Lemma~4.9).
 An assembly (\texttt{Formal/MeshHigher.lean}).  The constant $c_0$ is that of Theorem~6.5,
 $C=800\sqrt{\vartheta_0}A^2$ with $A=1+\frac32\sqrt r|C_G|$.  Lemma~7.4 with
 $D_\tau=\nabla^2\mathcal E(\nabla y^*_h|_\tau)$ and $\Gamma=C_G\log n/\max_\tau\|D_\tau\|$ gives
-$\Lambda^*\le r_\theta^{1/2}C_G\log n$ (the nodal gradients of the vertex rule are the element
+$\Lambda^*\le r_\nu^{1/2}C_G\log n$ (the nodal gradients of the vertex rule are the element
 gradients, so these weights are $W^*$); a nonzero field of $\mathcal Q$ is its own projection, so
 every bound, and $\Lambda^*$ itself, is at least $1$; this needs $V_h^0\ne0$, a hypothesis added
 to the statement ($m=0$ gives $\Lambda^*=0$, $\mu_1=0$ in Lean, and the inequality for $\mu_1$
-fails).  Then $\Lambda^*(1+\Lambda^*)\le2\Lambda^{*2}\le2r_\theta C_G^2\log^2n$.  The vertex rule puts
+fails).  Then $\Lambda^*(1+\Lambda^*)\le2\Lambda^{*2}\le2r_\nu C_G^2\log^2n$.  The vertex rule puts
 $d+1\ge3$ nodes on an element, so $\log n\ge\log3>1$ and $\bar\Lambda=1+\frac32\Lambda^*\le A\log n$.
 Theorem~4.10(c) with $\beta_0=\frac14$ (counts and output), with (26) from Theorem~6.5 at the central
 points (unique), gives the count; $\Gamma$ matches since $600\bar\Lambda^2/4=150\bar\Lambda^2$.  Finally $\bar\vartheta=\vartheta_0$,
-$\mu_0\le\mu_1\le c_0\omega_\theta/2$ and $\omega_\theta\le\sum_k\theta_k(\omega_k/\theta_k)=\sum_k\omega_k$ bound $L$.
+$\mu_0\le\mu_1\le c_0\omega_\nu/2$ and $\omega_\nu\le\sum_k\nu_k(\omega_k/\nu_k)=\sum_k\omega_k$ bound $L$.
 
 \section{Theorem 7.3(a,b)}
 
@@ -511,17 +532,17 @@ $\mu_0\le\mu_1\le c_0\omega_\theta/2$ and $\omega_\theta\le\sum_k\theta_k(\omega
 $\zeta_e(z)=(z_{e+1}-z_e)/|e|$ with $z_0=z_{K+1}=0$; they satisfy $\sum_e|e|\zeta_e=0$ (telescoping,
 \texttt{fin\_telescope}), and every such family is the slope family of some $z$ (the vertex values
 $Y_i=\sum_{e<i}|e|\zeta_e$, \texttt{exists\_slope}).  So the projection onto $\mathcal Q$ for
-$W^*$ is the projection of Proposition~7.1 with $S_k=(\omega_k/\theta_k)\mathcal E''(\zeta^*_e)$ and two nodes
+$W^*$ is the projection of Proposition~7.1 with $S_k=(\omega_k/\nu_k)\mathcal E''(\zeta^*_e)$ and two nodes
 per element ($W^*_k(v)=S_kv_0^2$ in $\mathbb R^1$), and its upper bound $\sqrt2(1+\mathrm{RH})$ applies
-(\texttt{OneDimProj.upper} and uniqueness).  \texttt{RH\_le}: with $A_e=|e|E_e/\theta_e$ and
-$m_-\le E_e\le m_+$, $b_e^2=|e|\theta_e/E_e$, $(b_e/\theta_e)^2\le X/m_-$ ($X=\max|e|/\theta_e$),
-$\sum b_e\le\sqrt{\sum|e|}\sqrt{\sum\theta_e}/\sqrt{m_-}$ (Cauchy--Schwarz), $\mathrm{Sb}\ge\sum|e|/m_+$, so
-$\mathrm{RH}\le(m_+/m_-)(X\sum\theta_e/\sum|e|)^{1/2}=Q\kappa_\theta^{1/2}$ since $\sum_e\theta_e=\frac12$ and
-$\max_k\omega_k/\theta_k=\frac12X$ (the supremum over nodes equals the one over elements, as
+(\texttt{OneDimProj.upper} and uniqueness).  \texttt{RH\_le}: with $A_e=|e|E_e/\nu_e$ and
+$m_-\le E_e\le m_+$, $b_e^2=|e|\nu_e/E_e$, $(b_e/\nu_e)^2\le X/m_-$ ($X=\max|e|/\nu_e$),
+$\sum b_e\le\sqrt{\sum|e|}\sqrt{\sum\nu_e}/\sqrt{m_-}$ (Cauchy--Schwarz), $\mathrm{Sb}\ge\sum|e|/m_+$, so
+$\mathrm{RH}\le(m_+/m_-)(X\sum\nu_e/\sum|e|)^{1/2}=Q\kappa_\nu^{1/2}$ since $\sum_e\nu_e=\frac12$ and
+$\max_k\omega_k/\nu_k=\frac12X$ (the supremum over nodes equals the one over elements, as
 \texttt{elemOf} is onto).  $m_-=\min_R\mathcal E''>0$ by compactness and continuity of $\mathcal E''$ at
 regular gradients.  (b): with $K\ge1$ (hypothesis added; for $K=0$, $\Lambda^*=0$ and the claim is
 false in Lean since $\mu_1=0$), a nonzero field of $\mathcal Q$ gives $\Lambda^*\ge1$, and
-$\Lambda^*(1+\Lambda^*)\le2\Lambda^{*2}\le4(1+\kappa_\theta^{1/2}Q)^2$.  \texttt{Mesh1.disc} was made
+$\Lambda^*(1+\Lambda^*)\le2\Lambda^{*2}\le4(1+\kappa_\nu^{1/2}Q)^2$.  \texttt{Mesh1.disc} was made
 \texttt{@[reducible]} (as \texttt{toConic}), so that \texttt{(T.disc …).m} is \texttt{T.K} for instances.
 
 \section{Lemma 7.2: plan (carried out)}
@@ -593,7 +614,7 @@ Proposition~7.1 for weights $E_e\in[m_1,m_2]$ (\texttt{gradStabBound\_of\_bounds
 $\delta,\bar\mu,L_1,L_2$, $\lambda_-=\min_{R_\delta}\mathcal E''$, $L_3=\max_{R_\delta}|\mathcal E'''|/\lambda_-$ by the mean value
 inequality on the balls $B(q,\delta)\subset R_\delta$).  Assembly: for $K=0$, $\mathcal Q=0$ and Lemma~6.1 gives
 $\Lambda_\infty\le1$; for $K\ge1$ and $\mu\le\mu_1$, Theorem~6.5 and (a); for $\mu>\mu_1$, (b) gives
-$\mu_e=\mu\theta_e/(|e|/2)\in[\mu_-,\mu_+]$ with $\mu_-=c_0/(4r_0(1+r_0^{1/2}Q)^2)$ ($r_0\to\max(r_0,1)$), the
+$\mu_e=\mu\nu_e/(|e|/2)\in[\mu_-,\mu_+]$ with $\mu_-=c_0/(4r_0(1+r_0^{1/2}Q)^2)$ ($r_0\to\max(r_0,1)$), the
 gradients lie in $[-Z,Z]$, $g''\in[G_-,G_+]$ on the compact box, and \texttt{stab\_far} (Lemma~6.3's
 identity $W(\mu)=\mu S(u)$, Proposition~7.1, Lemma~6.1) gives $1+\sqrt2(1+r_0^{1/2}G_+/G_-)$.
 

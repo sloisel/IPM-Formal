@@ -81,7 +81,6 @@ lemma slackProg_standing (hK0 : IsRegularCone K0) (hF0 : IsLHSCBarrier K0 F0 ϑ0
 lemma slackProg_φ (q : EuclideanSpace ℝ (Fin d)) (μ s : ℝ) :
     (slackProg K0 F0 ϑ0 q).φ μ s = s / μ + F0 (stq s 1 q) := by
   unfold ConicProgram.φ
-  rw [slackProg_θmin, div_one]
   simp only [Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton, one_mul]
   rw [slackProg_u]
   rfl
@@ -596,7 +595,7 @@ theorem reduced_min (hP : (D.toConic K0 F0 ϑ0).Standing) (hω : ∀ k, 0 < D.ω
         ∑ k, D.θ k * F0 (stq (s' k) 1 (D.gradBd k + D.grad k z)) := by
     have := hx.2 (z, s') hx'
     unfold ConicProgram.φ at this
-    rw [div_le_div_iff_of_pos_right hP.θmin_pos, c_toConic, c_toConic] at this
+    rw [c_toConic, c_toConic] at this
     simp only [u_toConic] at this
     exact this
   have hgx : ∀ k, smoothedEnergy K0 F0 (μ * D.θ k / D.ω k) (D.gradBd k + D.grad k x.1) =

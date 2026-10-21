@@ -40,9 +40,10 @@ lemma count_log {ε C a : ℝ} (j : ℕ) (hε : 0 < ε) (hC : 0 < C) (ha : 0 < a
   have hj : (0 : ℝ) ≤ j := Nat.cast_nonneg j
   nlinarith [mul_le_mul_of_nonneg_left hla hj]
 
-/-- `N_2(β; μ) ⊆ N_∞(β; μ)`. -/
+/-- The normalized `N_2(β; μ)` lies in `N_∞(β; μ)`; in the paper's units,
+`N_2(θ_min^{1/2} β; μ) ⊆ N_∞(β; μ)`. -/
 lemma inNbhd_of_inNbhd2 (hP : P.Standing) {β μ : ℝ} {x : X} {l : P.Y}
-    (h : P.InNbhd2 β μ x l) : P.InNbhd β μ x l :=
+    (h : P.InNbhd2n β μ x l) : P.InNbhd β μ x l :=
   ⟨h.1, fun k => (prox_le_proxTwo hP x l μ k).trans h.2⟩
 
 lemma Standing.ϑhat_ge_one (hP : P.Standing) : 1 ≤ P.ϑhat := by
@@ -57,7 +58,7 @@ lemma rbar_one_25 : rbar (1 / 25) = 2 / 7 := by
 
 /-- `zᵀM(u)z = θ_min ‖Gz‖²_{u,2}`. -/
 lemma mForm_self (hP : P.Standing) {x : X} (hx : P.Interior x) (d : X) :
-    P.mForm (P.u x) d d = P.θmin * P.norm2 (P.u x) (P.Gv d) ^ 2 := by
+    P.mForm (P.u x) d d = P.θmin * P.norm2n (P.u x) (P.Gv d) ^ 2 := by
   rw [norm2_sq hP, Finset.mul_sum]
   simp only [mForm]
   refine Finset.sum_congr rfl fun k _ => ?_
@@ -68,13 +69,13 @@ lemma mForm_self (hP : P.Standing) {x : X} (hx : P.Interior x) (d : X) :
 
 /-- The decrement of a Newton step is `‖Gd‖_{u,2}`. -/
 lemma decrement_eq_norm2 (hP : P.Standing) {μ : ℝ} {x d : X} (hx : P.Interior x)
-    (hd : P.IsNewtonStep μ x d) : P.decrement μ x d = P.norm2 (P.u x) (P.Gv d) := by
+    (hd : P.IsNewtonStep μ x d) : P.decrementn μ x d = P.norm2n (P.u x) (P.Gv d) := by
   have hneq := (isNewtonStep_iff hP hx).1 hd d
   have hm := mForm_self hP hx d
-  unfold decrement
+  unfold decrementn
   rw [show -P.gradPhi μ x d = P.mForm (P.u x) d d by linarith, hm,
     mul_div_cancel_left₀ _ hP.θmin_pos.ne',
-    Real.sqrt_sq (show 0 ≤ P.norm2 (P.u x) (P.Gv d) from Real.sqrt_nonneg _)]
+    Real.sqrt_sq (show 0 ≤ P.norm2n (P.u x) (P.Gv d) from Real.sqrt_nonneg _)]
 
 /-- The residual of the Newton pair at its own point: `ψ = -H(u) G d`. -/
 lemma resid_newtonDual_self (hP : P.Standing) {μ : ℝ} (hμ : μ ≠ 0) (x d : X) (k : Fin P.n) :
@@ -95,8 +96,8 @@ lemma prox_newtonDual_self (hP : P.Standing) {μ : ℝ} (hμ : μ ≠ 0) {x : X}
 
 lemma proxTwo_newtonDual_self (hP : P.Standing) {μ : ℝ} (hμ : μ ≠ 0) {x : X}
     (hx : P.Interior x) (d : X) :
-    P.proxTwo x (P.newtonDual μ x d) μ = P.norm2 (P.u x) (P.Gv d) := by
-  unfold proxTwo dualNorm2 norm2
+    P.proxTwon x (P.newtonDual μ x d) μ = P.norm2n (P.u x) (P.Gv d) := by
+  unfold proxTwon dualNorm2n norm2n
   congr 1
   refine Finset.sum_congr rfl fun k _ => ?_
   have := prox_newtonDual_self hP hμ hx d k
@@ -107,9 +108,9 @@ lemma proxTwo_newtonDual_self (hP : P.Standing) {μ : ℝ} (hμ : μ ≠ 0) {x :
 /-- Change of the point in the weighted `ℓ²` norm: `‖z‖_{y',2} ≤ ‖z‖_{y,2} / (1 - R)` for
 `R = ‖y' - y‖_{y,2} < 1`. -/
 lemma norm2_change (hP : P.Standing) {y y' : P.Y} (hy : ∀ k, y k ∈ interior (P.K k))
-    (hR : P.norm2 y (y' - y) < 1) (z : P.Y) :
-    P.norm2 y' z ≤ P.norm2 y z / (1 - P.norm2 y (y' - y)) := by
-  obtain ⟨R, hRdef⟩ : ∃ R, R = P.norm2 y (y' - y) := ⟨_, rfl⟩
+    (hR : P.norm2n y (y' - y) < 1) (z : P.Y) :
+    P.norm2n y' z ≤ P.norm2n y z / (1 - P.norm2n y (y' - y)) := by
+  obtain ⟨R, hRdef⟩ : ∃ R, R = P.norm2n y (y' - y) := ⟨_, rfl⟩
   rw [← hRdef] at hR ⊢
   have hR0 : 0 ≤ R := hRdef ▸ Real.sqrt_nonneg _
   have h1R : 0 < 1 - R := by linarith
@@ -123,7 +124,7 @@ lemma norm2_change (hP : P.Standing) {y y' : P.Y} (hy : ∀ k, y k ∈ interior 
     rw [show y k + (y' k - y k) = y' k by abel] at this
     exact this.trans (div_le_div_of_nonneg_left (wNorm_nonneg _ _) h1R (by linarith))
   have hw : ∀ k, 0 ≤ P.θ k / P.θmin := fun k => div_nonneg (hP.θ_pos k).le hP.θmin_pos.le
-  unfold norm2
+  unfold norm2n
   rw [le_div_iff₀ h1R, ← Real.sqrt_sq h1R.le, ← Real.sqrt_mul (Finset.sum_nonneg fun k _ =>
     mul_nonneg (hw k) (sq_nonneg _))]
   apply Real.sqrt_le_sqrt
@@ -143,19 +144,19 @@ lemma norm2_change (hP : P.Standing) {y y' : P.Y} (hy : ∀ k, y k ∈ interior 
 /-- The distance from a point to the central point in the norm at the point (Nesterov's
 estimate): `‖u - u(μ)‖_{u,2} ≤ δ/(1 - δ)` for the decrement `δ < 1` of the Newton step. -/
 lemma central_distance (hP : P.Standing) {μ : ℝ} {x d xc : X} (hx : P.Interior x)
-    (hd : P.IsNewtonStep μ x d) (hxc : P.IsCentral μ xc) (hδ : P.decrement μ x d < 1) :
-    P.norm2 (P.u x) (P.u xc - P.u x) ≤ P.decrement μ x d / (1 - P.decrement μ x d) := by
+    (hd : P.IsNewtonStep μ x d) (hxc : P.IsCentral μ xc) (hδ : P.decrementn μ x d < 1) :
+    P.norm2n (P.u x) (P.u xc - P.u x) ≤ P.decrementn μ x d / (1 - P.decrementn μ x d) := by
   have hθ := hP.θmin_pos
-  obtain ⟨δ, hδdef⟩ : ∃ δ, δ = P.decrement μ x d := ⟨_, rfl⟩
+  obtain ⟨δ, hδdef⟩ : ∃ δ, δ = P.decrementn μ x d := ⟨_, rfl⟩
   rw [← hδdef] at hδ ⊢
   have hδ0 : 0 ≤ δ := hδdef ▸ Real.sqrt_nonneg _
-  have hδn : δ = P.norm2 (P.u x) (P.Gv d) := hδdef.trans (decrement_eq_norm2 hP hx hd)
+  have hδn : δ = P.norm2n (P.u x) (P.Gv d) := hδdef.trans (decrement_eq_norm2 hP hx hd)
   have hGv : P.u xc - P.u x = P.Gv (xc - x) := by
     ext k : 1
     rw [Pi.sub_apply, u_sub_u]
     rfl
   rw [hGv]
-  obtain ⟨R, hRdef⟩ : ∃ R, R = P.norm2 (P.u x) (P.Gv (xc - x)) := ⟨_, rfl⟩
+  obtain ⟨R, hRdef⟩ : ∃ R, R = P.norm2n (P.u x) (P.Gv (xc - x)) := ⟨_, rfl⟩
   rw [← hRdef]
   have hR0 : 0 ≤ R := hRdef ▸ Real.sqrt_nonneg _
   have hw : ∀ k, 0 ≤ P.θ k := fun k => (hP.θ_pos k).le
@@ -235,18 +236,13 @@ lemma central_distance (hP : P.Standing) {μ : ℝ} {x d xc : X} (hx : P.Interio
 
 end ClassicalHelpers
 
-/-- **Theorem 3.1: the classical bound.**  With `β = 1/25` and `α = 1/(25 √ϑ̂)`, Algorithm 1 run
-with `A = {α}` from a pair in `N_2(β; μ₀)` never fails; its iterates satisfy `μ_j = (1 - α)^j μ₀`
-and `(x_j, λ_j) ∈ N_2(β; μ_j)`, and `cᵀx_j - c_opt ≤ cᵀx_j + ⟨a, λ_j⟩ = ⟨λ_j, u_j⟩ ≤
-(1 + β) ϑ̄ μ₀ (1 - α)^j`; in particular it stops after at most
-`25 √ϑ̂ log((1 + β) ϑ̄ μ₀ / ε) + 1` iterations.  (For `ε ≥ (1 + β) ϑ̄ μ₀` the algorithm stops at
-once; the hypothesis `ε ≤ (1 + β) ϑ̄ μ₀` keeps the logarithm nonnegative.) -/
-theorem classical_bound (P : ConicProgram X) (hP : P.Standing) {μ₀ ε : ℝ} (hμ₀ : 0 < μ₀)
+/-- Theorem 3.1 in the normalized units of `F_θ / θ_min`. -/
+theorem classical_bound_n (P : ConicProgram X) (hP : P.Standing) {μ₀ ε : ℝ} (hμ₀ : 0 < μ₀)
     (hε : 0 < ε) (hεμ : ε ≤ (1 + 1 / 25) * P.ϑbar * μ₀) {s₀ : P.State} (hs₀μ : s₀.μ = μ₀)
-    (hs₀ : P.InNbhd2 (1 / 25) μ₀ s₀.x s₀.l) :
+    (hs₀ : P.InNbhd2n (1 / 25) μ₀ s₀.x s₀.l) :
     (∀ j s, P.Reach (1 / 25) ε {1 / (25 * Real.sqrt P.ϑhat)} s₀ j s →
       (ε < P.gap s.x s.l → ∃ s', P.Step (1 / 25) {1 / (25 * Real.sqrt P.ϑhat)} s s') ∧
-      s.μ = (1 - 1 / (25 * Real.sqrt P.ϑhat)) ^ j * μ₀ ∧ P.InNbhd2 (1 / 25) s.μ s.x s.l ∧
+      s.μ = (1 - 1 / (25 * Real.sqrt P.ϑhat)) ^ j * μ₀ ∧ P.InNbhd2n (1 / 25) s.μ s.x s.l ∧
       (∀ x', P.Feasible x' → P.c s.x - P.c x' ≤ P.c s.x + P.dualVal s.l) ∧
       P.c s.x + P.dualVal s.l = P.gap s.x s.l ∧
       P.gap s.x s.l ≤ (1 + 1 / 25) * P.ϑbar * μ₀ * (1 - 1 / (25 * Real.sqrt P.ϑhat)) ^ j ∧
@@ -263,24 +259,24 @@ theorem classical_bound (P : ConicProgram X) (hP : P.Standing) {μ₀ ε : ℝ} 
     rw [hα]; field_simp
   have hϑbar := hP.ϑbar_pos
   -- one step from `N_2(1/25; μ)`
-  have hstep : ∀ s : P.State, 0 < s.μ → P.InNbhd2 (1 / 25) s.μ s.x s.l →
+  have hstep : ∀ s : P.State, 0 < s.μ → P.InNbhd2n (1 / 25) s.μ s.x s.l →
       ∀ d, P.IsNewtonStep ((1 - α) * s.μ) s.x d →
-        P.InNbhd2 (1 / 25) ((1 - α) * s.μ) (s.x + d) (P.newtonDual ((1 - α) * s.μ) s.x d) ∧
+        P.InNbhd2n (1 / 25) ((1 - α) * s.μ) (s.x + d) (P.newtonDual ((1 - α) * s.μ) s.x d) ∧
         P.Passes (1 / 25) s.μ α s.x d := by
     intro s hμ hN d hd
     have hμ' : 0 < (1 - α) * s.μ := mul_pos (by linarith) hμ
-    obtain ⟨-, h2, h3⟩ := one_newton_step P hP hN.1 hμ' hd
-    have hred := (reducing_target P hP hN.1 hμ hα0.le hα1).2
-    have hr : P.norm2 (P.u s.x) (P.Gv d) ≤ 1 / 12 := by
-      calc P.norm2 (P.u s.x) (P.Gv d) ≤ P.proxTwo s.x s.l ((1 - α) * s.μ) := h3
-        _ ≤ (P.proxTwo s.x s.l s.μ + α * Real.sqrt P.ϑhat) / (1 - α) := hred
+    obtain ⟨-, h2, h3⟩ := one_newton_step_n P hP hN.1 hμ' hd
+    have hred := (reducing_target_n P hP hN.1 hμ hα0.le hα1).2
+    have hr : P.norm2n (P.u s.x) (P.Gv d) ≤ 1 / 12 := by
+      calc P.norm2n (P.u s.x) (P.Gv d) ≤ P.proxTwon s.x s.l ((1 - α) * s.μ) := h3
+        _ ≤ (P.proxTwon s.x s.l s.μ + α * Real.sqrt P.ϑhat) / (1 - α) := hred
         _ ≤ (1 / 25 + 1 / 25) / (1 - 1 / 25) := by
             rw [hαs]
             exact div_le_div₀ (by norm_num) (by linarith [hN.2]) (by norm_num) (by linarith)
         _ = 1 / 12 := by norm_num
-    have hr0 : 0 ≤ P.norm2 (P.u s.x) (P.Gv d) := Real.sqrt_nonneg _
+    have hr0 : 0 ≤ P.norm2n (P.u s.x) (P.Gv d) := Real.sqrt_nonneg _
     obtain ⟨hsf, hπ2⟩ := h2 (by linarith)
-    have hπ2' : P.proxTwo (s.x + d) (P.newtonDual ((1 - α) * s.μ) s.x d) ((1 - α) * s.μ) ≤
+    have hπ2' : P.proxTwon (s.x + d) (P.newtonDual ((1 - α) * s.μ) s.x d) ((1 - α) * s.μ) ≤
         1 / 25 := by
       refine hπ2.trans ((sq_div_one_sub_sq_mono hr0 hr (by norm_num)).trans ?_)
       norm_num
@@ -291,7 +287,7 @@ theorem classical_bound (P : ConicProgram X) (hP : P.Standing) {μ₀ ε : ℝ} 
     Real.log_nonneg (by rw [le_div_iff₀ hε]; linarith)
   -- the invariant
   have inv : ∀ j s, P.Reach (1 / 25) ε {α} s₀ j s → s.μ = (1 - α) ^ j * μ₀ ∧
-      P.InNbhd2 (1 / 25) s.μ s.x s.l ∧
+      P.InNbhd2n (1 / 25) s.μ s.x s.l ∧
       (j : ℝ) ≤ 25 * Real.sqrt P.ϑhat * Real.log ((1 + 1 / 25) * P.ϑbar * μ₀ / ε) + 1 := by
     intro j s hs
     induction hs with
@@ -321,7 +317,7 @@ theorem classical_bound (P : ConicProgram X) (hP : P.Standing) {μ₀ ε : ℝ} 
       linarith
   have main : ∀ j s, P.Reach (1 / 25) ε {α} s₀ j s →
       (ε < P.gap s.x s.l → ∃ s', P.Step (1 / 25) {α} s s') ∧
-      s.μ = (1 - α) ^ j * μ₀ ∧ P.InNbhd2 (1 / 25) s.μ s.x s.l ∧
+      s.μ = (1 - α) ^ j * μ₀ ∧ P.InNbhd2n (1 / 25) s.μ s.x s.l ∧
       (∀ x', P.Feasible x' → P.c s.x - P.c x' ≤ P.c s.x + P.dualVal s.l) ∧
       P.c s.x + P.dualVal s.l = P.gap s.x s.l ∧
       P.gap s.x s.l ≤ (1 + 1 / 25) * P.ϑbar * μ₀ * (1 - α) ^ j ∧
@@ -358,26 +354,21 @@ theorem classical_bound (P : ConicProgram X) (hP : P.Standing) {μ₀ ε : ℝ} 
   push_cast at h1
   linarith
 
-/-- **Proposition 3.2: the starting pair.**  Let `x₀` be strictly feasible, `μ₀ > 0`, `d` the
-Newton step for `φ(·; μ₀)` at `x₀`, `δ` its Newton decrement, which is
-`θ_min^{1/2} ‖∇φ(x₀; μ₀)‖_{M(u₀)⁻¹}`, and `λ₀ = -μ₀ Θ (∇F(u₀) + H(u₀) G d)`, which is
-`-μ₀ Θ ∇F(u₀) + μ₀ θ_min Θ H(u₀) G M(u₀)⁻¹ ∇φ(x₀; μ₀)`.  Then `Gᵀλ₀ = c` and
-`Π_2(x₀, λ₀; μ₀) = δ`; if `δ < 1`, the pair is strictly feasible and lies in `N_2(δ; μ₀)`; and if
-`δ < 1/2`, `‖u₀ - u(μ₀)‖_{u(μ₀),2} ≤ δ / (1 - 2δ)` (18). -/
-theorem starting_pair (P : ConicProgram X) (hP : P.Standing) {x₀ d : X} {μ₀ : ℝ}
+/-- Proposition 3.2 in the normalized units of `F_θ / θ_min`. -/
+theorem starting_pair_n (P : ConicProgram X) (hP : P.Standing) {x₀ d : X} {μ₀ : ℝ}
     (hx₀ : P.Interior x₀) (hμ₀ : 0 < μ₀) (hd : P.IsNewtonStep μ₀ x₀ d) :
     P.DualEq (P.newtonDual μ₀ x₀ d) ∧
-      P.proxTwo x₀ (P.newtonDual μ₀ x₀ d) μ₀ = P.decrement μ₀ x₀ d ∧
-      (P.decrement μ₀ x₀ d < 1 →
+      P.proxTwon x₀ (P.newtonDual μ₀ x₀ d) μ₀ = P.decrementn μ₀ x₀ d ∧
+      (P.decrementn μ₀ x₀ d < 1 →
         P.StrictlyFeasible x₀ (P.newtonDual μ₀ x₀ d) ∧
-          P.InNbhd2 (P.decrement μ₀ x₀ d) μ₀ x₀ (P.newtonDual μ₀ x₀ d)) ∧
-      (P.decrement μ₀ x₀ d < 1 / 2 → ∀ xc, P.IsCentral μ₀ xc →
-        P.norm2 (P.u xc) (P.u x₀ - P.u xc) ≤
-          P.decrement μ₀ x₀ d / (1 - 2 * P.decrement μ₀ x₀ d)) := by
+          P.InNbhd2n (P.decrementn μ₀ x₀ d) μ₀ x₀ (P.newtonDual μ₀ x₀ d)) ∧
+      (P.decrementn μ₀ x₀ d < 1 / 2 → ∀ xc, P.IsCentral μ₀ xc →
+        P.norm2n (P.u xc) (P.u x₀ - P.u xc) ≤
+          P.decrementn μ₀ x₀ d / (1 - 2 * P.decrementn μ₀ x₀ d)) := by
   have hdual := newtonDual_dualEq hP hμ₀.ne' hx₀ hd
-  have hPi : P.proxTwo x₀ (P.newtonDual μ₀ x₀ d) μ₀ = P.decrement μ₀ x₀ d := by
+  have hPi : P.proxTwon x₀ (P.newtonDual μ₀ x₀ d) μ₀ = P.decrementn μ₀ x₀ d := by
     rw [proxTwo_newtonDual_self hP hμ₀.ne' hx₀, decrement_eq_norm2 hP hx₀ hd]
-  have hsf : P.decrement μ₀ x₀ d < 1 → P.StrictlyFeasible x₀ (P.newtonDual μ₀ x₀ d) := by
+  have hsf : P.decrementn μ₀ x₀ d < 1 → P.StrictlyFeasible x₀ (P.newtonDual μ₀ x₀ d) := by
     intro hδ
     refine ⟨hx₀, fun k => ?_, hdual⟩
     have hθμ : 0 < P.θ k * μ₀ := mul_pos (hP.θ_pos k) hμ₀
@@ -388,12 +379,12 @@ theorem starting_pair (P : ConicProgram X) (hP : P.Standing) {x₀ d : X} {μ₀
     have := smul_mem_interior_dualCone hc hθμ
     rwa [smul_smul, mul_inv_cancel₀ hθμ.ne', one_smul] at this
   refine ⟨hdual, hPi, fun hδ => ⟨hsf hδ, hsf hδ, hPi.le⟩, fun hδ xc hxc => ?_⟩
-  obtain ⟨δ, hδdef⟩ : ∃ δ, δ = P.decrement μ₀ x₀ d := ⟨_, rfl⟩
+  obtain ⟨δ, hδdef⟩ : ∃ δ, δ = P.decrementn μ₀ x₀ d := ⟨_, rfl⟩
   rw [← hδdef] at hδ ⊢
   have hδ0 : 0 ≤ δ := hδdef ▸ Real.sqrt_nonneg _
   have hdist := central_distance hP hx₀ hd hxc (by rw [← hδdef]; linarith)
   rw [← hδdef] at hdist
-  obtain ⟨R, hRdef⟩ : ∃ R, R = P.norm2 (P.u x₀) (P.u xc - P.u x₀) := ⟨_, rfl⟩
+  obtain ⟨R, hRdef⟩ : ∃ R, R = P.norm2n (P.u x₀) (P.u xc - P.u x₀) := ⟨_, rfl⟩
   rw [← hRdef] at hdist
   have hR0 : 0 ≤ R := hRdef ▸ Real.sqrt_nonneg _
   have h1δ : 0 < 1 - δ := by linarith
@@ -402,9 +393,9 @@ theorem starting_pair (P : ConicProgram X) (hP : P.Standing) {x₀ d : X} {μ₀
   have hchg := norm2_change hP (y := P.u x₀) (y' := P.u xc) hx₀ (by rw [← hRdef]; exact hRlt)
     (P.u x₀ - P.u xc)
   rw [← hRdef] at hchg
-  have hneg : P.norm2 (P.u x₀) (P.u x₀ - P.u xc) = R := by
+  have hneg : P.norm2n (P.u x₀) (P.u x₀ - P.u xc) = R := by
     rw [hRdef]
-    unfold norm2
+    unfold norm2n
     congr 1
     refine Finset.sum_congr rfl fun k _ => ?_
     rw [Pi.sub_apply, Pi.sub_apply, ← neg_sub, show localNorm (P.F k) (P.u x₀ k)
@@ -490,14 +481,14 @@ lemma exists_newtonStepOn (hP : P.Standing) (V : Submodule ℝ X) (μ : ℝ) {x 
 /-- The decrement of the Newton step on a level is `‖Gd‖_{u,2}`. -/
 lemma decrement_eq_norm2_on (hP : P.Standing) {V : Submodule ℝ X} {μ : ℝ} {x d : X}
     (hx : P.Interior x) (hd : P.IsNewtonStepOn V μ x d) :
-    P.decrement μ x d = P.norm2 (P.u x) (P.Gv d) := by
+    P.decrementn μ x d = P.norm2n (P.u x) (P.Gv d) := by
   obtain ⟨hdV, hneq⟩ := (isNewtonStepOn_iff hP hx).1 hd
   have h1 := hneq d hdV
   have hm := mForm_self hP hx d
-  unfold decrement
+  unfold decrementn
   rw [show -P.gradPhi μ x d = P.mForm (P.u x) d d by linarith, hm,
     mul_div_cancel_left₀ _ hP.θmin_pos.ne',
-    Real.sqrt_sq (show 0 ≤ P.norm2 (P.u x) (P.Gv d) from Real.sqrt_nonneg _)]
+    Real.sqrt_sq (show 0 ≤ P.norm2n (P.u x) (P.Gv d) from Real.sqrt_nonneg _)]
 
 /-- On the level `⊤` the Newton step is the Newton step. -/
 lemma isNewtonStepOn_top_iff {μ : ℝ} {x d : X} :
@@ -507,14 +498,14 @@ lemma isNewtonStepOn_top_iff {μ : ℝ} {x d : X} :
 /-- **Descent along a Newton step on a level.**  With `δ` the decrement and `s = γδ < 1`, the
 point `x + γd` is strictly feasible and `φ(x + γd) ≤ φ(x) - γδ² + s²/2 + s³/(3(1 - s))`. -/
 lemma descent (hP : P.Standing) {V : Submodule ℝ X} {μ : ℝ} {x d : X} (hx : P.Interior x)
-    (hd : P.IsNewtonStepOn V μ x d) {γ : ℝ} (hγ : 0 ≤ γ) (hs : γ * P.decrement μ x d < 1) :
+    (hd : P.IsNewtonStepOn V μ x d) {γ : ℝ} (hγ : 0 ≤ γ) (hs : γ * P.decrementn μ x d < 1) :
     P.Interior (x + γ • d) ∧
-    P.φ μ (x + γ • d) ≤ P.φ μ x - γ * P.decrement μ x d ^ 2 +
-      ((γ * P.decrement μ x d) ^ 2 / 2 +
-        (γ * P.decrement μ x d) ^ 3 / (3 * (1 - γ * P.decrement μ x d))) := by
+    P.φn μ (x + γ • d) ≤ P.φn μ x - γ * P.decrementn μ x d ^ 2 +
+      ((γ * P.decrementn μ x d) ^ 2 / 2 +
+        (γ * P.decrementn μ x d) ^ 3 / (3 * (1 - γ * P.decrementn μ x d))) := by
   have hθ := hP.θmin_pos
   have hδn := decrement_eq_norm2_on hP hx hd
-  obtain ⟨δ, hδdef⟩ : ∃ δ, δ = P.decrement μ x d := ⟨_, rfl⟩
+  obtain ⟨δ, hδdef⟩ : ∃ δ, δ = P.decrementn μ x d := ⟨_, rfl⟩
   rw [← hδdef] at hs ⊢
   rw [← hδdef] at hδn
   have hδ0 : 0 ≤ δ := hδdef ▸ Real.sqrt_nonneg _
@@ -589,7 +580,7 @@ lemma descent (hP : P.Standing) {V : Submodule ℝ X} {μ : ℝ} {x d : X} (hx :
         (sv ^ 2 / 2 + sv ^ 3 / (3 * (1 - sv))) * P.θmin := by
     rw [hc, e2]
     linarith
-  unfold φ
+  unfold φn
   rw [div_le_iff₀ hθ]
   refine key.trans (le_of_eq ?_)
   field_simp
@@ -597,9 +588,9 @@ lemma descent (hP : P.Standing) {V : Submodule ℝ X} {μ : ℝ} {x d : X} (hx :
 /-- **Armijo for short steps:** the condition holds for every `0 ≤ γ ≤ 1/(1 + δ)`. -/
 lemma armijo_of_le (hP : P.Standing) {V : Submodule ℝ X} {μ : ℝ} {x d : X} (hx : P.Interior x)
     (hd : P.IsNewtonStepOn V μ x d) {γ : ℝ} (hγ : 0 ≤ γ)
-    (hγ1 : γ ≤ 1 / (1 + P.decrement μ x d)) :
-    P.Armijo μ x d (P.decrement μ x d) γ := by
-  obtain ⟨δ, hδdef⟩ : ∃ δ, δ = P.decrement μ x d := ⟨_, rfl⟩
+    (hγ1 : γ ≤ 1 / (1 + P.decrementn μ x d)) :
+    P.Armijon μ x d (P.decrementn μ x d) γ := by
+  obtain ⟨δ, hδdef⟩ : ∃ δ, δ = P.decrementn μ x d := ⟨_, rfl⟩
   have hδ0 : 0 ≤ δ := hδdef ▸ Real.sqrt_nonneg _
   rw [← hδdef] at hγ1 ⊢
   have h1δ : 0 < 1 + δ := by linarith
@@ -645,9 +636,9 @@ lemma armijo_of_le (hP : P.Standing) {V : Submodule ℝ X} {μ : ℝ} {x d : X} 
 
 /-- **The full step is accepted** when `δ ≤ 1/4`. -/
 lemma armijo_one (hP : P.Standing) {V : Submodule ℝ X} {μ : ℝ} {x d : X} (hx : P.Interior x)
-    (hd : P.IsNewtonStepOn V μ x d) (hδ : P.decrement μ x d ≤ 1 / 4) :
-    P.Armijo μ x d (P.decrement μ x d) 1 := by
-  obtain ⟨δ, hδdef⟩ : ∃ δ, δ = P.decrement μ x d := ⟨_, rfl⟩
+    (hd : P.IsNewtonStepOn V μ x d) (hδ : P.decrementn μ x d ≤ 1 / 4) :
+    P.Armijon μ x d (P.decrementn μ x d) 1 := by
+  obtain ⟨δ, hδdef⟩ : ∃ δ, δ = P.decrementn μ x d := ⟨_, rfl⟩
   have hδ0 : 0 ≤ δ := hδdef ▸ Real.sqrt_nonneg _
   rw [← hδdef] at hδ ⊢
   obtain ⟨hint, hval⟩ := descent hP hx hd zero_le_one (by rw [← hδdef, one_mul]; linarith)
@@ -663,25 +654,25 @@ lemma armijo_one (hP : P.Standing) {V : Submodule ℝ X} {μ : ℝ} {x d : X} (h
 /-- **Backtracking:** the step `(1/2)^m` of a level step is at least `1/(2(1 + δ))`. -/
 lemma backtrack_ge (hP : P.Standing) {V : Submodule ℝ X} {μ : ℝ} {x d : X} (hx : P.Interior x)
     (hd : P.IsNewtonStepOn V μ x d) {m : ℕ}
-    (hmin : ∀ m' < m, ¬ P.Armijo μ x d (P.decrement μ x d) ((1 / 2) ^ m')) :
-    1 / (2 * (1 + P.decrement μ x d)) ≤ (1 / 2 : ℝ) ^ m := by
-  have hδ0 : 0 ≤ P.decrement μ x d := Real.sqrt_nonneg _
+    (hmin : ∀ m' < m, ¬ P.Armijon μ x d (P.decrementn μ x d) ((1 / 2) ^ m')) :
+    1 / (2 * (1 + P.decrementn μ x d)) ≤ (1 / 2 : ℝ) ^ m := by
+  have hδ0 : 0 ≤ P.decrementn μ x d := Real.sqrt_nonneg _
   rcases Nat.eq_zero_or_pos m with rfl | hm
   · rw [pow_zero, div_le_one (by positivity)]; linarith
   · obtain ⟨m', rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
     have h := hmin m' (by omega)
-    have hlt : 1 / (1 + P.decrement μ x d) < (1 / 2 : ℝ) ^ m' := by
+    have hlt : 1 / (1 + P.decrementn μ x d) < (1 / 2 : ℝ) ^ m' := by
       by_contra hcon
       exact h (armijo_of_le hP hx hd (by positivity) (le_of_not_gt hcon))
     rw [pow_succ]
-    have : 1 / (2 * (1 + P.decrement μ x d)) = 1 / (1 + P.decrement μ x d) * (1 / 2) := by
+    have : 1 / (2 * (1 + P.decrementn μ x d)) = 1 / (1 + P.decrementn μ x d) * (1 / 2) := by
       field_simp
     rw [this]
     nlinarith
 
 /-- The full Newton step on a level with `δ < 1` stays strictly feasible. -/
 lemma interior_add_of_decrement_lt (hP : P.Standing) {V : Submodule ℝ X} {μ : ℝ} {x d : X}
-    (hx : P.Interior x) (hd : P.IsNewtonStepOn V μ x d) (hδ : P.decrement μ x d < 1) :
+    (hx : P.Interior x) (hd : P.IsNewtonStepOn V μ x d) (hδ : P.decrementn μ x d < 1) :
     P.Interior (x + d) := by
   have := (descent hP hx hd zero_le_one (by rwa [one_mul])).1
   rwa [one_smul] at this
@@ -689,14 +680,14 @@ lemma interior_add_of_decrement_lt (hP : P.Standing) {V : Submodule ℝ X} {μ :
 /-- **Quadratic convergence on a level** (Nesterov): after the full Newton step on `V` from a
 point with decrement `δ < 1`, the decrement is at most `(δ/(1 - δ))²`. -/
 lemma quadratic_on (hP : P.Standing) {V : Submodule ℝ X} {μ : ℝ} {x d d' : X}
-    (hx : P.Interior x) (hd : P.IsNewtonStepOn V μ x d) (hδ : P.decrement μ x d < 1)
+    (hx : P.Interior x) (hd : P.IsNewtonStepOn V μ x d) (hδ : P.decrementn μ x d < 1)
     (hd' : P.IsNewtonStepOn V μ (x + d) d') :
-    P.decrement μ (x + d) d' ≤ (P.decrement μ x d / (1 - P.decrement μ x d)) ^ 2 := by
+    P.decrementn μ (x + d) d' ≤ (P.decrementn μ x d / (1 - P.decrementn μ x d)) ^ 2 := by
   have hθ := hP.θmin_pos
   have hx' := interior_add_of_decrement_lt hP hx hd hδ
-  obtain ⟨δ, hδdef⟩ : ∃ δ, δ = P.decrement μ x d := ⟨_, rfl⟩
+  obtain ⟨δ, hδdef⟩ : ∃ δ, δ = P.decrementn μ x d := ⟨_, rfl⟩
   rw [← hδdef] at hδ ⊢
-  have hδn : δ = P.norm2 (P.u x) (P.Gv d) := hδdef.trans (decrement_eq_norm2_on hP hx hd)
+  have hδn : δ = P.norm2n (P.u x) (P.Gv d) := hδdef.trans (decrement_eq_norm2_on hP hx hd)
   have hδ0 : 0 ≤ δ := hδdef ▸ Real.sqrt_nonneg _
   have h1δ : 0 < 1 - δ := by linarith
   have hrk : ∀ k, localNorm (P.F k) (P.u x k) (P.G k d) ≤ δ := fun k => by
@@ -705,9 +696,9 @@ lemma quadratic_on (hP : P.Standing) {V : Submodule ℝ X} {μ : ℝ} {x d d' : 
     lt_of_le_of_lt (hrk k) hδ
   have hu : ∀ k, P.u (x + d) k = P.u x k + P.G k d := fun k => by
     simp only [u, map_add]; abel
-  obtain ⟨δ', hδ'def⟩ : ∃ δ', δ' = P.decrement μ (x + d) d' := ⟨_, rfl⟩
+  obtain ⟨δ', hδ'def⟩ : ∃ δ', δ' = P.decrementn μ (x + d) d' := ⟨_, rfl⟩
   rw [← hδ'def]
-  have hδ'n : δ' = P.norm2 (P.u (x + d)) (P.Gv d') :=
+  have hδ'n : δ' = P.norm2n (P.u (x + d)) (P.Gv d') :=
     hδ'def.trans (decrement_eq_norm2_on hP hx' hd')
   have hδ'0 : 0 ≤ δ' := hδ'def ▸ Real.sqrt_nonneg _
   obtain ⟨hdV, hneq⟩ := (isNewtonStepOn_iff hP hx).1 hd
@@ -858,13 +849,13 @@ lemma sq_div_one_add_mono {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) :
 lemma alg2_inv (hP : P.Standing) {V : ℕ → Submodule ℝ X} {J : ℕ} (hV : IsHierarchy V J)
     {βc β μ₀ : ℝ} (hβc : 0 < βc) (hβcβ : βc ≤ β) (hβ : β ≤ 1 / 4) {x₀ : X}
     (hx₀ : P.Interior x₀) :
-    ∀ m t, P.Alg2Reach V J βc β μ₀ x₀ m t → P.Interior t.2.2 ∧ 1 ≤ t.1 ∧ t.1 ≤ J ∧
+    ∀ m t, P.Alg2Reachn V J βc β μ₀ x₀ m t → P.Interior t.2.2 ∧ 1 ≤ t.1 ∧ t.1 ≤ J ∧
       ∃ a b p : ℕ, m = a + b ∧
-        (a : ℝ) * (β ^ 2 / (8 * (1 + β))) ≤ P.φ μ₀ x₀ - P.φ μ₀ t.2.2 ∧
+        (a : ℝ) * (β ^ 2 / (8 * (1 + β))) ≤ P.φn μ₀ x₀ - P.φn μ₀ t.2.2 ∧
         (b : ℝ) ≤ ((t.1 : ℝ) - 1) * (2 + Real.logb 2 (Real.log (1 / βc))) + p ∧
         (p : ℝ) ≤ 2 + Real.logb 2 (Real.log (1 / βc)) ∧ (t.1 = J → p = 0) ∧
-        (0 < p → ∀ d, P.IsNewtonStepOn (V t.1) μ₀ t.2.2 d → P.decrement μ₀ t.2.2 d ≤ β ∧
-          16 / 9 * P.decrement μ₀ t.2.2 d ≤ (4 / 9 : ℝ) ^ (2 ^ p)) := by
+        (0 < p → ∀ d, P.IsNewtonStepOn (V t.1) μ₀ t.2.2 d → P.decrementn μ₀ t.2.2 d ≤ β ∧
+          16 / 9 * P.decrementn μ₀ t.2.2 d ≤ (4 / 9 : ℝ) ^ (2 ^ p)) := by
   have hβ0 : 0 < β := lt_of_lt_of_le hβc hβcβ
   have hβc4 : βc ≤ 1 / 4 := hβcβ.trans hβ
   have hK := two_le_K hβc hβc4
@@ -878,7 +869,7 @@ lemma alg2_inv (hP : P.Standing) {V : ℕ → Submodule ℝ X} {J : ℕ} (hV : I
     obtain ⟨hx, hi1, hiJ, a, b, p, hm, ha, hb, hpK, hpJ, hpdec⟩ := ih
     dsimp only at hx hi1 hiJ ha hb hpJ hpdec ⊢
     obtain ⟨d, hd, hrad, m', hArm, hmin, rfl⟩ := hstep
-    set δ := P.decrement μ₀ x d with hδdef
+    set δ := P.decrementn μ₀ x d with hδdef
     have hδ0 : 0 ≤ δ := Real.sqrt_nonneg _
     refine ⟨hArm.1, hi1, hiJ, ?_⟩
     by_cases hδβ : β < δ
@@ -913,7 +904,7 @@ lemma alg2_inv (hP : P.Standing) {V : ℕ → Submodule ℝ X} {J : ℕ} (hV : I
         exact hmin 0 (Nat.pos_of_ne_zero hm') (by simpa using armijo_one hP hx hd hδ4)
       subst hm0
       simp only [pow_zero, one_smul] at hArm ⊢
-      have hφ : P.φ μ₀ (x + d) ≤ P.φ μ₀ x := by
+      have hφ : P.φn μ₀ (x + d) ≤ P.φn μ₀ x := by
         have := hArm.2; simp only [one_mul, one_smul] at this; nlinarith [sq_nonneg δ]
       refine ⟨a, b + 1, p + 1, by rw [hm]; ring, by linarith, ?_, ?_,
         fun h => absurd h (ne_of_lt hiJ'), fun _ d' hd' => ?_⟩
@@ -927,7 +918,7 @@ lemma alg2_inv (hP : P.Standing) {V : ℕ → Submodule ℝ X} {J : ℕ} (hV : I
           push_cast
           exact (phase2_count hβc hβc4 h2).le
       · have hq := quadratic_on hP hx hd (by linarith) hd'
-        set δ' := P.decrement μ₀ (x + d) d'
+        set δ' := P.decrementn μ₀ (x + d) d'
         have h1δ : 0 < 1 - δ := by linarith
         have hq' : δ' ≤ 16 / 9 * δ ^ 2 := by
           refine hq.trans ?_
@@ -954,23 +945,17 @@ lemma alg2_inv (hP : P.Standing) {V : ℕ → Submodule ℝ X} {J : ℕ} (hV : I
 
 end Levels
 
-/-- **Proposition 3.3: the output of the initial phase.**  Algorithm 2, run from a strictly
-feasible `x₀` with radii `0 < β_c ≤ β ≤ 1/4`, any levels and any `μ₀ > 0` (given or computed),
-stops after at most `8(1 + β)/β² (φ(x₀; μ₀) - φ(x(μ₀); μ₀)) + (J - 1)(2 + log₂ log(1/β_c))`
-Newton steps in all, and its output `(x, λ)` is a strictly feasible pair with
-`Π_2(x, λ; μ₀) ≤ β` and `‖u - u(μ₀)‖_{u(μ₀),2} ≤ β / (1 - 2β)`.  In particular, if
-`β ≤ 1/(150 Λ̄²)` with `Λ̄ ≥ 1`, then `max_k π_k ≤ β` and
-`max_k ‖u_k - u_k(μ₀)‖_{u_k(μ₀)} ≤ β / (1 - 2β) ≤ 1/(20 Λ̄)`. -/
-theorem initial_phase_output (P : ConicProgram X) (hP : P.Standing) {V : ℕ → Submodule ℝ X}
+/-- Proposition 3.3 in the normalized units of `F_θ / θ_min`. -/
+theorem initial_phase_output_n (P : ConicProgram X) (hP : P.Standing) {V : ℕ → Submodule ℝ X}
     {J : ℕ} (hV : IsHierarchy V J) {βc β μ₀ : ℝ} (hβc : 0 < βc) (hβcβ : βc ≤ β) (hβ : β ≤ 1 / 4)
     (hμ₀ : 0 < μ₀) {x₀ xc : X} (hx₀ : P.Interior x₀) (hxc : P.IsCentral μ₀ xc) :
-    (∀ m t, P.Alg2Reach V J βc β μ₀ x₀ m t →
-      (m : ℝ) ≤ 8 * (1 + β) / β ^ 2 * (P.φ μ₀ x₀ - P.φ μ₀ xc) +
+    (∀ m t, P.Alg2Reachn V J βc β μ₀ x₀ m t →
+      (m : ℝ) ≤ 8 * (1 + β) / β ^ 2 * (P.φn μ₀ x₀ - P.φn μ₀ xc) +
         ((J : ℝ) - 1) * (2 + Real.logb 2 (Real.log (1 / βc)))) ∧
-      (∃ m s, P.Alg2Out V J βc β μ₀ x₀ m s) ∧
-      ∀ m s, P.Alg2Out V J βc β μ₀ x₀ m s →
-        P.StrictlyFeasible s.x s.l ∧ P.proxTwo s.x s.l μ₀ ≤ β ∧
-        P.norm2 (P.u xc) (P.u s.x - P.u xc) ≤ β / (1 - 2 * β) ∧
+      (∃ m s, P.Alg2Outn V J βc β μ₀ x₀ m s) ∧
+      ∀ m s, P.Alg2Outn V J βc β μ₀ x₀ m s →
+        P.StrictlyFeasible s.x s.l ∧ P.proxTwon s.x s.l μ₀ ≤ β ∧
+        P.norm2n (P.u xc) (P.u s.x - P.u xc) ≤ β / (1 - 2 * β) ∧
         ∀ Λbar : ℝ, 1 ≤ Λbar → β ≤ 1 / (150 * Λbar ^ 2) →
           (∀ k, P.prox s.x s.l μ₀ k ≤ β) ∧
           P.maxNorm (P.u xc) (P.u s.x - P.u xc) ≤ β / (1 - 2 * β) ∧
@@ -979,16 +964,16 @@ theorem initial_phase_output (P : ConicProgram X) (hP : P.Standing) {V : ℕ →
   have hβc4 : βc ≤ 1 / 4 := hβcβ.trans hβ
   have hK := two_le_K hβc hβc4
   -- the step count
-  have hcount : ∀ m t, P.Alg2Reach V J βc β μ₀ x₀ m t →
-      (m : ℝ) ≤ 8 * (1 + β) / β ^ 2 * (P.φ μ₀ x₀ - P.φ μ₀ xc) +
+  have hcount : ∀ m t, P.Alg2Reachn V J βc β μ₀ x₀ m t →
+      (m : ℝ) ≤ 8 * (1 + β) / β ^ 2 * (P.φn μ₀ x₀ - P.φn μ₀ xc) +
         ((J : ℝ) - 1) * (2 + Real.logb 2 (Real.log (1 / βc))) := by
     intro m t ht
     obtain ⟨hx, hi1, hiJ, a, b, p, hm, ha, hb, hpK, hpJ, hpdec⟩ :=
       alg2_inv hP hV hβc hβcβ hβ hx₀ m t ht
-    have hφ : P.φ μ₀ xc ≤ P.φ μ₀ t.2.2 := hxc.2 _ hx
+    have hφ : P.φn μ₀ xc ≤ P.φn μ₀ t.2.2 := hxc.φn_le hP hx
     have hc : 0 < β ^ 2 / (8 * (1 + β)) := by positivity
-    have ha' : (a : ℝ) ≤ 8 * (1 + β) / β ^ 2 * (P.φ μ₀ x₀ - P.φ μ₀ xc) := by
-      have h1 : (a : ℝ) * (β ^ 2 / (8 * (1 + β))) ≤ P.φ μ₀ x₀ - P.φ μ₀ xc := ha.trans (by linarith)
+    have ha' : (a : ℝ) ≤ 8 * (1 + β) / β ^ 2 * (P.φn μ₀ x₀ - P.φn μ₀ xc) := by
+      have h1 : (a : ℝ) * (β ^ 2 / (8 * (1 + β))) ≤ P.φn μ₀ x₀ - P.φn μ₀ xc := ha.trans (by linarith)
       rw [← le_div_iff₀ hc] at h1
       refine h1.trans (le_of_eq ?_)
       field_simp
@@ -1002,14 +987,14 @@ theorem initial_phase_output (P : ConicProgram X) (hP : P.Standing) {V : ℕ →
     push_cast
     linarith
   -- termination: the run reaches an output
-  have hexists : ∃ m s, P.Alg2Out V J βc β μ₀ x₀ m s := by
+  have hexists : ∃ m s, P.Alg2Outn V J βc β μ₀ x₀ m s := by
     classical
-    obtain ⟨B, hBdef⟩ : ∃ B : ℕ, B = ⌊8 * (1 + β) / β ^ 2 * (P.φ μ₀ x₀ - P.φ μ₀ xc) +
+    obtain ⟨B, hBdef⟩ : ∃ B : ℕ, B = ⌊8 * (1 + β) / β ^ 2 * (P.φn μ₀ x₀ - P.φn μ₀ xc) +
         ((J : ℝ) - 1) * (2 + Real.logb 2 (Real.log (1 / βc)))⌋₊ := ⟨_, rfl⟩
-    have hmB : ∀ m t, P.Alg2Reach V J βc β μ₀ x₀ m t → m ≤ B := fun m t ht => by
+    have hmB : ∀ m t, P.Alg2Reachn V J βc β μ₀ x₀ m t → m ≤ B := fun m t ht => by
       rw [hBdef]; exact Nat.le_floor (hcount m t ht)
-    have key : ∀ n : ℕ, ∀ m i mi x, P.Alg2Reach V J βc β μ₀ x₀ m (i, mi, x) →
-        (B - m) * (J + 1) + (J - i) ≤ n → ∃ m' s, P.Alg2Out V J βc β μ₀ x₀ m' s := by
+    have key : ∀ n : ℕ, ∀ m i mi x, P.Alg2Reachn V J βc β μ₀ x₀ m (i, mi, x) →
+        (B - m) * (J + 1) + (J - i) ≤ n → ∃ m' s, P.Alg2Outn V J βc β μ₀ x₀ m' s := by
       intro n
       induction n using Nat.strong_induction_on with
       | _ n ih =>
@@ -1017,46 +1002,46 @@ theorem initial_phase_output (P : ConicProgram X) (hP : P.Standing) {V : ℕ →
         obtain ⟨hx, hi1, hiJ, -⟩ := alg2_inv hP hV hβc hβcβ hβ hx₀ m _ hr
         simp only at hx hi1 hiJ
         obtain ⟨d, hd⟩ := exists_newtonStepOn hP (V i) μ₀ hx
-        by_cases hdone : P.decrement μ₀ x d ≤ levelRad J βc β i
+        by_cases hdone : P.decrementn μ₀ x d ≤ levelRad J βc β i
         · by_cases hiJ' : i = J
           · subst hiJ'
             refine ⟨m, ⟨x, P.newtonDual μ₀ x d, μ₀⟩, mi, d, hr, hd, ?_, rfl, rfl⟩
             simpa [levelRad] using hdone
           · have hlt : i < J := lt_of_le_of_ne hiJ hiJ'
-            have hr' := Alg2Reach.next hr ⟨d, hd, hdone⟩ hlt
+            have hr' := Alg2Reachn.next hr ⟨d, hd, hdone⟩ hlt
             refine ih ((B - m) * (J + 1) + (J - (i + 1))) ?_ m (i + 1) 0 x hr' le_rfl
             have : J - (i + 1) < J - i := by omega
             omega
-        · have hdone' : levelRad J βc β i < P.decrement μ₀ x d := lt_of_not_ge hdone
-          have hex : ∃ k : ℕ, P.Armijo μ₀ x d (P.decrement μ₀ x d) ((1 / 2) ^ k) := by
-            have hδ0 : 0 ≤ P.decrement μ₀ x d := Real.sqrt_nonneg _
+        · have hdone' : levelRad J βc β i < P.decrementn μ₀ x d := lt_of_not_ge hdone
+          have hex : ∃ k : ℕ, P.Armijon μ₀ x d (P.decrementn μ₀ x d) ((1 / 2) ^ k) := by
+            have hδ0 : 0 ≤ P.decrementn μ₀ x d := Real.sqrt_nonneg _
             obtain ⟨k, hk⟩ := exists_pow_lt_of_lt_one
-              (show (0 : ℝ) < 1 / (1 + P.decrement μ₀ x d) by positivity)
+              (show (0 : ℝ) < 1 / (1 + P.decrementn μ₀ x d) by positivity)
               (show (1 / 2 : ℝ) < 1 by norm_num)
             exact ⟨k, armijo_of_le hP hx hd (by positivity) hk.le⟩
-          have hstep : P.LevelStep (V i) μ₀ (levelRad J βc β i) x
+          have hstep : P.LevelStepn (V i) μ₀ (levelRad J βc β i) x
               (x + ((1 : ℝ) / 2) ^ (Nat.find hex) • d) :=
             ⟨d, hd, hdone', Nat.find hex, Nat.find_spec hex,
               fun k' hk' => Nat.find_min hex hk', rfl⟩
-          have hr' := Alg2Reach.step hr hstep
+          have hr' := Alg2Reachn.step hr hstep
           have hmB' := hmB _ _ hr'
           refine ih ((B - (m + 1)) * (J + 1) + (J - i)) ?_ (m + 1) i (mi + 1) _ hr' le_rfl
           have h1 : B - (m + 1) < B - m := by omega
           have h2 : (B - (m + 1)) * (J + 1) < (B - m) * (J + 1) :=
             Nat.mul_lt_mul_of_pos_right h1 (Nat.succ_pos J)
           omega
-    exact key _ 0 1 0 x₀ Alg2Reach.start le_rfl
+    exact key _ 0 1 0 x₀ Alg2Reachn.start le_rfl
   refine ⟨hcount, hexists, fun m s hs => ?_⟩
   obtain ⟨mi, d, hr, hd, hdec, hl, hμ⟩ := hs
   obtain ⟨hx, -⟩ := alg2_inv hP hV hβc hβcβ hβ hx₀ m _ hr
   simp only at hx
   rw [hV.2.2] at hd
   have hd' := isNewtonStepOn_top_iff.1 hd
-  obtain ⟨-, hPi, h1, h2⟩ := starting_pair P hP hx hμ₀ hd'
-  have hδ0 : 0 ≤ P.decrement μ₀ s.x d := Real.sqrt_nonneg _
+  obtain ⟨-, hPi, h1, h2⟩ := starting_pair_n P hP hx hμ₀ hd'
+  have hδ0 : 0 ≤ P.decrementn μ₀ s.x d := Real.sqrt_nonneg _
   obtain ⟨hsf, -⟩ := h1 (by linarith)
   have hdist := h2 (by linarith) xc hxc
-  have hmono : P.decrement μ₀ s.x d / (1 - 2 * P.decrement μ₀ s.x d) ≤ β / (1 - 2 * β) := by
+  have hmono : P.decrementn μ₀ s.x d / (1 - 2 * P.decrementn μ₀ s.x d) ≤ β / (1 - 2 * β) := by
     rw [div_le_div_iff₀ (by linarith) (by linarith)]
     nlinarith
   rw [hl]
@@ -1068,6 +1053,118 @@ theorem initial_phase_output (P : ConicProgram X) (hP : P.Standing) {V : ℕ →
       nlinarith
     rw [div_le_div_iff₀ (by linarith) (by positivity)]
     nlinarith
+
+/-! ### The statements in the units of the paper -/
+
+/-- **Theorem 3.1: the classical bound.**  With `β = 1/25` and `α = (θ_min / ϑ̄)^{1/2} / 25`,
+Algorithm 1 run with `A = {α}` from a pair in `N_2(θ_min^{1/2} β; μ₀)` never fails; its iterates
+satisfy `μ_j = (1 - α)^j μ₀` and `(x_j, λ_j) ∈ N_2(θ_min^{1/2} β; μ_j)`, and
+`cᵀx_j - c_opt ≤ cᵀx_j + ⟨a, λ_j⟩ = ⟨λ_j, u_j⟩ ≤ (1 + β) ϑ̄ μ₀ (1 - α)^j`; in particular it stops
+after at most `25 (ϑ̄ / θ_min)^{1/2} log((1 + β) ϑ̄ μ₀ / ε) + 1` iterations.  (For
+`ε ≥ (1 + β) ϑ̄ μ₀` the algorithm stops at once; the hypothesis `ε ≤ (1 + β) ϑ̄ μ₀` keeps the
+logarithm nonnegative.) -/
+theorem classical_bound (P : ConicProgram X) (hP : P.Standing) {μ₀ ε : ℝ} (hμ₀ : 0 < μ₀)
+    (hε : 0 < ε) (hεμ : ε ≤ (1 + 1 / 25) * P.ϑbar * μ₀) {s₀ : P.State} (hs₀μ : s₀.μ = μ₀)
+    (hs₀ : P.InNbhd2 (Real.sqrt P.θmin * (1 / 25)) μ₀ s₀.x s₀.l) :
+    (∀ j s, P.Reach (1 / 25) ε {1 / 25 * Real.sqrt (P.θmin / P.ϑbar)} s₀ j s →
+      (ε < P.gap s.x s.l → ∃ s', P.Step (1 / 25) {1 / 25 * Real.sqrt (P.θmin / P.ϑbar)} s s') ∧
+      s.μ = (1 - 1 / 25 * Real.sqrt (P.θmin / P.ϑbar)) ^ j * μ₀ ∧
+      P.InNbhd2 (Real.sqrt P.θmin * (1 / 25)) s.μ s.x s.l ∧
+      (∀ x', P.Feasible x' → P.c s.x - P.c x' ≤ P.c s.x + P.dualVal s.l) ∧
+      P.c s.x + P.dualVal s.l = P.gap s.x s.l ∧
+      P.gap s.x s.l ≤
+        (1 + 1 / 25) * P.ϑbar * μ₀ * (1 - 1 / 25 * Real.sqrt (P.θmin / P.ϑbar)) ^ j ∧
+      (j : ℝ) ≤ 25 * Real.sqrt (P.ϑbar / P.θmin) * Real.log ((1 + 1 / 25) * P.ϑbar * μ₀ / ε) + 1) ∧
+    ∃ j s, P.Reach (1 / 25) ε {1 / 25 * Real.sqrt (P.θmin / P.ϑbar)} s₀ j s ∧
+      P.gap s.x s.l ≤ ε := by
+  have hα : 1 / 25 * Real.sqrt (P.θmin / P.ϑbar) = 1 / (25 * Real.sqrt P.ϑhat) := by
+    have hs : 0 < Real.sqrt P.ϑhat := Real.sqrt_pos.2 (lt_of_lt_of_le one_pos hP.ϑhat_ge_one)
+    have e : Real.sqrt (P.θmin / P.ϑbar) = (Real.sqrt P.ϑhat)⁻¹ := by
+      unfold ϑhat
+      rw [← Real.sqrt_inv, inv_div]
+    rw [e]
+    field_simp
+  rw [hα]
+  obtain ⟨h1, h2⟩ := classical_bound_n P hP hμ₀ hε hεμ hs₀μ ((inNbhd2_iff hP).1 hs₀)
+  refine ⟨fun j s hr => ?_, h2⟩
+  obtain ⟨a1, a2, a3, a4, a5, a6, a7⟩ := h1 j s hr
+  exact ⟨a1, a2, (inNbhd2_iff hP).2 a3, a4, a5, a6, a7⟩
+
+/-- **Proposition 3.2: the starting pair.**  Let `x₀` be strictly feasible, `μ₀ > 0`, `d` the
+Newton step for `φ(·; μ₀)` at `x₀`, `δ` its Newton decrement, which is
+`‖∇φ(x₀; μ₀)‖_{M(u₀)⁻¹}`, and `λ₀ = -μ₀ Θ (∇F(u₀) + H(u₀) G d)`, which is
+`-μ₀ Θ ∇F(u₀) + μ₀ Θ H(u₀) G M(u₀)⁻¹ ∇φ(x₀; μ₀)`.  Then `Gᵀλ₀ = c` and `Π_2(x₀, λ₀; μ₀) = δ`;
+if `δ < θ_min^{1/2}`, the pair is strictly feasible and lies in `N_2(δ; μ₀)`; and if
+`δ < θ_min^{1/2} / 2`, `‖u₀ - u(μ₀)‖_{u(μ₀),2} ≤ δ / (1 - 2 θ_min^{-1/2} δ)` (18). -/
+theorem starting_pair (P : ConicProgram X) (hP : P.Standing) {x₀ d : X} {μ₀ : ℝ}
+    (hx₀ : P.Interior x₀) (hμ₀ : 0 < μ₀) (hd : P.IsNewtonStep μ₀ x₀ d) :
+    P.DualEq (P.newtonDual μ₀ x₀ d) ∧
+      P.proxTwo x₀ (P.newtonDual μ₀ x₀ d) μ₀ = P.decrement μ₀ x₀ d ∧
+      (P.decrement μ₀ x₀ d < Real.sqrt P.θmin →
+        P.StrictlyFeasible x₀ (P.newtonDual μ₀ x₀ d) ∧
+          P.InNbhd2 (P.decrement μ₀ x₀ d) μ₀ x₀ (P.newtonDual μ₀ x₀ d)) ∧
+      (P.decrement μ₀ x₀ d < Real.sqrt P.θmin / 2 → ∀ xc, P.IsCentral μ₀ xc →
+        P.norm2 (P.u xc) (P.u x₀ - P.u xc) ≤
+          P.decrement μ₀ x₀ d / (1 - 2 * P.decrement μ₀ x₀ d / Real.sqrt P.θmin)) := by
+  have hs := hP.sqrt_θmin_pos
+  obtain ⟨h1, h2, h3, h4⟩ := starting_pair_n P hP hx₀ hμ₀ hd
+  have hδ : P.decrement μ₀ x₀ d = Real.sqrt P.θmin * P.decrementn μ₀ x₀ d := decrement_eq hP _ _ _
+  refine ⟨h1, by rw [proxTwo_eq hP, h2, hδ], fun hlt => ?_, fun hlt xc hxc => ?_⟩
+  · have hn : P.decrementn μ₀ x₀ d < 1 := by
+      rw [hδ] at hlt
+      exact lt_of_mul_lt_mul_left (by rwa [mul_one]) hs.le
+    obtain ⟨hsf, hN⟩ := h3 hn
+    exact ⟨hsf, by rw [hδ]; exact (inNbhd2_iff hP).2 hN⟩
+  · have hn : P.decrementn μ₀ x₀ d < 1 / 2 := by
+      rw [hδ] at hlt
+      have : Real.sqrt P.θmin * P.decrementn μ₀ x₀ d < Real.sqrt P.θmin * (1 / 2) := by linarith
+      exact lt_of_mul_lt_mul_left this hs.le
+    have hb := h4 hn xc hxc
+    have e : 2 * P.decrement μ₀ x₀ d / Real.sqrt P.θmin = 2 * P.decrementn μ₀ x₀ d := by
+      rw [hδ]; field_simp
+    rw [norm2_eq hP, e, hδ, mul_div_assoc]
+    exact mul_le_mul_of_nonneg_left hb hs.le
+
+/-- **Proposition 3.3: the output of the initial phase.**  Algorithm 2, run from a strictly
+feasible `x₀` with radii `0 < β_c ≤ β ≤ 1/4`, any levels and any `μ₀ > 0` (given or computed),
+stops after at most `8(1 + β)/(θ_min β²) (φ(x₀; μ₀) - φ(x(μ₀); μ₀)) + (J - 1)(2 + log₂ log(1/β_c))`
+Newton steps in all, and its output `(x, λ)` is a strictly feasible pair with
+`Π_2(x, λ; μ₀) ≤ θ_min^{1/2} β` and `‖u - u(μ₀)‖_{u(μ₀),2} ≤ θ_min^{1/2} β / (1 - 2β)`.  In
+particular, if `β ≤ 1/(150 Λ̄²)` with `Λ̄ ≥ 1`, then `max_k π_k ≤ β` and
+`max_k ‖u_k - u_k(μ₀)‖_{u_k(μ₀)} ≤ β / (1 - 2β) ≤ 1/(20 Λ̄)`. -/
+theorem initial_phase_output (P : ConicProgram X) (hP : P.Standing) {V : ℕ → Submodule ℝ X}
+    {J : ℕ} (hV : IsHierarchy V J) {βc β μ₀ : ℝ} (hβc : 0 < βc) (hβcβ : βc ≤ β) (hβ : β ≤ 1 / 4)
+    (hμ₀ : 0 < μ₀) {x₀ xc : X} (hx₀ : P.Interior x₀) (hxc : P.IsCentral μ₀ xc) :
+    (∀ m t, P.Alg2Reach V J βc β μ₀ x₀ m t →
+      (m : ℝ) ≤ 8 * (1 + β) / (P.θmin * β ^ 2) * (P.φ μ₀ x₀ - P.φ μ₀ xc) +
+        ((J : ℝ) - 1) * (2 + Real.logb 2 (Real.log (1 / βc)))) ∧
+      (∃ m s, P.Alg2Out V J βc β μ₀ x₀ m s) ∧
+      ∀ m s, P.Alg2Out V J βc β μ₀ x₀ m s →
+        P.StrictlyFeasible s.x s.l ∧ P.proxTwo s.x s.l μ₀ ≤ Real.sqrt P.θmin * β ∧
+        P.norm2 (P.u xc) (P.u s.x - P.u xc) ≤ Real.sqrt P.θmin * β / (1 - 2 * β) ∧
+        ∀ Λbar : ℝ, 1 ≤ Λbar → β ≤ 1 / (150 * Λbar ^ 2) →
+          (∀ k, P.prox s.x s.l μ₀ k ≤ β) ∧
+          P.maxNorm (P.u xc) (P.u s.x - P.u xc) ≤ β / (1 - 2 * β) ∧
+          β / (1 - 2 * β) ≤ 1 / (20 * Λbar) := by
+  have hθ := hP.θmin_pos
+  have hs := hP.sqrt_θmin_pos
+  obtain ⟨h1, h2, h3⟩ := initial_phase_output_n P hP hV hβc hβcβ hβ hμ₀ hx₀ hxc
+  refine ⟨fun m t ht => ?_, ?_, fun m s hs' => ?_⟩
+  · have e : 8 * (1 + β) / (P.θmin * β ^ 2) * (P.φ μ₀ x₀ - P.φ μ₀ xc) =
+        8 * (1 + β) / β ^ 2 * (P.φn μ₀ x₀ - P.φn μ₀ xc) := by
+      rw [φ_eq hP, φ_eq hP]
+      field_simp
+    rw [e]
+    exact h1 m t ((alg2Reach_iff hP).1 ht)
+  · obtain ⟨m, s, hs'⟩ := h2
+    exact ⟨m, s, (alg2Out_iff hP).2 hs'⟩
+  · obtain ⟨a1, a2, a3, a4⟩ := h3 m s ((alg2Out_iff hP).1 hs')
+    refine ⟨a1, ?_, ?_, a4⟩
+    · rw [proxTwo_eq hP]
+      exact mul_le_mul_of_nonneg_left a2 hs.le
+    · rw [norm2_eq hP, mul_div_assoc]
+      exact mul_le_mul_of_nonneg_left a3 hs.le
+
 
 end ConicProgram
 

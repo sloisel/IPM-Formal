@@ -175,12 +175,10 @@ lemma interior_convex (hP : P.Standing) {x y : X} (hx : P.Interior x) (hy : P.In
   rw [e]
   exact segment_mem_interior (hP.cone k) (hx k) (hy k) t ht
 
-/-- The convexity inequality `θ_min φ(y) ≥ θ_min φ(x) + θ_min ∇φ(x)ᵀ(y - x)`. -/
+/-- The convexity inequality `φ(y) ≥ φ(x) + ∇φ(x)ᵀ(y - x)`. -/
 lemma φ_tangent (hP : P.Standing) (μ : ℝ) {x y : X} (hx : P.Interior x) (hy : P.Interior y) :
-    P.φ μ x * P.θmin + P.gradPhi μ x (y - x) ≤ P.φ μ y * P.θmin := by
-  have hθ := hP.θmin_pos
+    P.φ μ x + P.gradPhi μ x (y - x) ≤ P.φ μ y := by
   unfold φ gradPhi
-  rw [div_mul_cancel₀ _ hθ.ne', div_mul_cancel₀ _ hθ.ne']
   have hk : ∀ k, P.θ k * P.F k (P.u x k) +
       P.θ k * inner ℝ (gradient (P.F k) (P.u x k)) (P.G k (y - x)) ≤
       P.θ k * P.F k (P.u y k) := fun k => by
@@ -197,8 +195,7 @@ lemma isCentral_of_stationary (hP : P.Standing) {μ : ℝ} {x : X} (hx : P.Inter
     (h : ∀ d, P.gradPhi μ x d = 0) : P.IsCentral μ x := by
   refine ⟨hx, fun y hy => ?_⟩
   have := φ_tangent hP μ hx hy
-  rw [h, add_zero] at this
-  exact le_of_mul_le_mul_right this hP.θmin_pos
+  rwa [h, add_zero] at this
 
 /-- **Central points are unique.** -/
 lemma isCentral_unique (hP : P.Standing) {μ : ℝ} {x y : X} (hx : P.IsCentral μ x)
@@ -231,7 +228,6 @@ lemma isCentral_unique (hP : P.Standing) {μ : ℝ} {x y : X} (hx : P.IsCentral 
   have hyx := hy.2 x hx.1
   unfold gradPhi at hstat
   unfold φ at hxy' hyx
-  rw [div_le_div_iff_of_pos_right hθ] at hxy' hyx
   have hc : P.c (y - x) / μ = P.c y / μ - P.c x / μ := by rw [map_sub, sub_div]
   linarith
 
@@ -288,12 +284,11 @@ lemma node_lower (hP : P.Standing) {μ : ℝ} (hμ : 0 < μ) {lt : P.Y}
   have e3 : γ k * ‖u‖ / μ = 2 * (γ k * ‖u‖ / (2 * μ)) := by field_simp
   nlinarith
 
-/-- `θ_min φ(x; μ) = ∑_k (θ_k F_k(u_k) + ⟨λ̃_k, u_k⟩/μ) - ⟨a, λ̃⟩/μ` for `Gᵀλ̃ = c`. -/
+/-- `φ(x; μ) = ∑_k (θ_k F_k(u_k) + ⟨λ̃_k, u_k⟩/μ) - ⟨a, λ̃⟩/μ` for `Gᵀλ̃ = c`. -/
 lemma φ_decomp {μ : ℝ} (hθ : 0 < P.θmin) {lt : P.Y} (hl : P.DualEq lt) (x : X) :
-    P.φ μ x * P.θmin = ∑ k, (P.θ k * P.F k (P.u x k) + inner ℝ (lt k) (P.u x k) / μ) -
+    P.φ μ x = ∑ k, (P.θ k * P.F k (P.u x k) + inner ℝ (lt k) (P.u x k) / μ) -
       (∑ k, inner ℝ (lt k) (P.a k)) / μ := by
   unfold φ
-  rw [div_mul_cancel₀ _ hθ.ne']
   have h2 : ∑ k, inner ℝ (lt k) (P.u x k) / μ =
       P.c x / μ + (∑ k, inner ℝ (lt k) (P.a k)) / μ := by
     rw [← hl x, ← add_div, ← Finset.sum_add_distrib, Finset.sum_div]
@@ -316,7 +311,7 @@ lemma continuousAt_φ (hP : P.Standing) (μ : ℝ) {x : X} (hx : P.Interior x) :
         ContinuousAt.comp (f := fun x : X => P.u x k) hF (continuous_u k).continuousAt
       exact continuousAt_const.mul hc
     exact tendsto_finsetSum _ this
-  exact (h1.add h2).div_const _
+  exact h1.add h2
 
 /-- **The sublevel sets of `φ(·; μ)` are compact.** -/
 theorem sublevel_isCompact [FiniteDimensional ℝ X] (hP : P.Standing) {μ : ℝ} (hμ : 0 < μ)
@@ -334,23 +329,23 @@ theorem sublevel_isCompact [FiniteDimensional ℝ X] (hP : P.Standing) {μ : ℝ
     linarith
   have hsum : ∀ x ∈ T, ∀ k,
       (P.θ k * P.F k (P.u x k) + inner ℝ (lt k) (P.u x k) / μ) - B k ≤
-        M * P.θmin + A₀ / μ - ∑ j, B j := by
+        M + A₀ / μ - ∑ j, B j := by
     intro x hx k
     have h1 := Finset.single_le_sum (f := fun j =>
       (P.θ j * P.F j (P.u x j) + inner ℝ (lt j) (P.u x j) / μ) - B j)
       (fun j _ => hnn x hx.1 j) (Finset.mem_univ k)
     have h2 := φ_decomp hθ hlt (μ := μ) x
     rw [Finset.sum_sub_distrib] at h1
-    have h3 : P.φ μ x * P.θmin ≤ M * P.θmin := mul_le_mul_of_nonneg_right hx.2 hθ.le
+    have h3 : P.φ μ x ≤ M := hx.2
     linarith
   -- the cone points are bounded on `T`
   have hbound : ∀ x ∈ T, ∀ k, ‖P.u x k‖ ≤
-      2 * μ * (M * P.θmin + A₀ / μ - ∑ j, B j) / γ k := by
+      2 * μ * (M + A₀ / μ - ∑ j, B j) / γ k := by
     intro x hx k
     have h1 := hnode k _ (hx.1 k)
     have h2 := hsum x hx k
     rw [le_div_iff₀ (hγ k)]
-    have : γ k * ‖P.u x k‖ / (2 * μ) ≤ M * P.θmin + A₀ / μ - ∑ j, B j := by linarith
+    have : γ k * ‖P.u x k‖ / (2 * μ) ≤ M + A₀ / μ - ∑ j, B j := by linarith
     rw [div_le_iff₀ (by positivity)] at this
     linarith
   -- hence `T` is bounded
@@ -365,7 +360,7 @@ theorem sublevel_isCompact [FiniteDimensional ℝ X] (hP : P.Standing) {μ : ℝ
   obtain ⟨Kc, hKc, hanti⟩ :=
     (LinearMap.injective_iff_antilipschitz (ContinuousLinearMap.pi fun k => P.G k).toLinearMap).1
       hinj
-  set R := ∑ k, (|2 * μ * (M * P.θmin + A₀ / μ - ∑ j, B j) / γ k| + ‖P.a k‖) with hR
+  set R := ∑ k, (|2 * μ * (M + A₀ / μ - ∑ j, B j) / γ k| + ‖P.a k‖) with hR
   have hR0 : 0 ≤ R := Finset.sum_nonneg fun k _ => by positivity
   have hTb : Bornology.IsBounded T := by
     refine (Metric.isBounded_closedBall (x := (0 : X)) (r := Kc * R)).subset fun x hx => ?_
@@ -378,10 +373,10 @@ theorem sublevel_isCompact [FiniteDimensional ℝ X] (hP : P.Standing) {μ : ℝ
       have e : P.G k x = P.u x k - P.a k := by simp [u]
       rw [e]
       calc ‖P.u x k - P.a k‖ ≤ ‖P.u x k‖ + ‖P.a k‖ := norm_sub_le _ _
-        _ ≤ |2 * μ * (M * P.θmin + A₀ / μ - ∑ j, B j) / γ k| + ‖P.a k‖ :=
+        _ ≤ |2 * μ * (M + A₀ / μ - ∑ j, B j) / γ k| + ‖P.a k‖ :=
             add_le_add ((hbound x hx k).trans (le_abs_self _)) le_rfl
         _ ≤ R := Finset.single_le_sum (f := fun k =>
-              |2 * μ * (M * P.θmin + A₀ / μ - ∑ j, B j) / γ k| + ‖P.a k‖)
+              |2 * μ * (M + A₀ / μ - ∑ j, B j) / γ k| + ‖P.a k‖)
             (fun j _ => by positivity) (Finset.mem_univ k)
     calc ‖x‖ ≤ Kc * ‖(ContinuousLinearMap.pi fun k => P.G k) x‖ := h1
       _ ≤ Kc * R := mul_le_mul_of_nonneg_left h2 Kc.coe_nonneg
@@ -404,7 +399,7 @@ theorem sublevel_isCompact [FiniteDimensional ℝ X] (hP : P.Standing) {μ : ℝ
       have htop := ((hP.barrier k).2.2.1 _ hfr).comp hwithin
       -- but `θ_k F_k(u_k)` is bounded above on `T`
       have hub : ∀ m, P.F k (P.u (xs m) k) ≤
-          (M * P.θmin + A₀ / μ - ∑ j, B j + B k) / P.θ k := by
+          (M + A₀ / μ - ∑ j, B j + B k) / P.θ k := by
         intro m
         have h1 := hsum (xs m) (hxsT m) k
         have h2 : 0 ≤ inner ℝ (lt k) (P.u (xs m) k) / μ :=
@@ -412,7 +407,7 @@ theorem sublevel_isCompact [FiniteDimensional ℝ X] (hP : P.Standing) {μ : ℝ
         rw [le_div_iff₀ (hP.θ_pos k), mul_comm]
         linarith
       obtain ⟨m, hm⟩ := (htop.eventually_gt_atTop
-        ((M * P.θmin + A₀ / μ - ∑ j, B j + B k) / P.θ k)).exists
+        ((M + A₀ / μ - ∑ j, B j + B k) / P.θ k)).exists
       exact absurd (hub m) (not_le.2 hm)
     refine ⟨hint, le_of_tendsto (((continuousAt_φ hP μ hint).tendsto).comp hlim)
       (Eventually.of_forall fun m => (hxsT m).2)⟩
@@ -450,7 +445,7 @@ section Smooth
 
 variable [FiniteDimensional ℝ X]
 
-/-- `θ_min ∇φ(x; μ)` vanishes as soon as it vanishes on a basis. -/
+/-- `∇φ(x; μ)` vanishes as soon as it vanishes on a basis. -/
 lemma gradPhi_eq_zero_of_basis {ι : Type*} (b : Module.Basis ι ℝ X) {μ : ℝ} {x : X}
     (h : ∀ i, P.gradPhi μ x (b i) = 0) (d : X) : P.gradPhi μ x d = 0 := by
   have : P.negGradPhi μ x = 0 := b.ext fun i => by
@@ -475,7 +470,7 @@ lemma hasDerivAt_grad_path (hP : P.Standing) {γ : ℝ → X} {γ' : X} {t : ℝ
   · rw [inner_zero_right, zero_add]
 
 /-- **The central path is `C¹`**, by the inverse function theorem applied to
-`Φ(x, μ) = ((θ_min ∇φ(x; μ)ᵀ b_i)_i, μ)` in a basis `b` of `X`. -/
+`Φ(x, μ) = ((∇φ(x; μ)ᵀ b_i)_i, μ)` in a basis `b` of `X`. -/
 lemma central_contDiffAt (hP : P.Standing) (xc : ℝ → X)
     (hxc : ∀ μ, 0 < μ → P.IsCentral μ (xc μ)) {μ₀ : ℝ} (hμ₀ : 0 < μ₀) :
     ContDiffAt ℝ 1 xc μ₀ := by

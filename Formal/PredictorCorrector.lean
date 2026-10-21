@@ -280,7 +280,8 @@ theorem pc_sound (P : ConicProgram X) (hP : P.Standing) (tc : (k : Fin P.n) → 
     induction hs with
     | @start m μ₀ s hμ hout =>
       obtain ⟨mi, d, hr, -, -, -, -⟩ := hout
-      have hx := (alg2_inv hP hV (by norm_num) le_rfl (by norm_num) hx₀ _ _ hr).1
+      have hx := (alg2_inv hP hV (by norm_num) le_rfl (by norm_num) hx₀ _ _
+        ((alg2Reach_iff hP).1 hr)).1
       simp only at hx
       have hμ₀ : 0 < μ₀ := by
         obtain ⟨z, -, hμeq⟩ := hμ

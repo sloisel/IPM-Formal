@@ -72,7 +72,7 @@ def Nondeg.lamStar (D : P.Nondeg) : ℝ :=
   sInf {L | 0 ≤ L ∧ ∀ w z, D.Tangent w → D.IsProjB w z →
     D.bNorm (fun k => P.G k z) ≤ L * D.bNorm w}
 
-/-- The stability function `Λ₀` of Section 5, the limit of `Λ_∞(u(μ))` along the central path
+/-- The stability constant `Λ₀` of Section 5, the limit of `Λ_∞(u(μ))` along the central path
 (Theorem 5.3), as the paper's supremum over `(ζ, w)` with the normal components eliminated
 (`ζ_k² = θ_k - ‖w_k‖²_{B_k}`). -/
 def Nondeg.lamZero (D : P.Nondeg) : ℝ :=

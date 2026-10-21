@@ -84,18 +84,19 @@ def Armijo (μ : ℝ) (x d : X) (δ γ : ℝ) : Prop :=
   P.Interior (x + γ • d) ∧ P.φ μ (x + γ • d) ≤ P.φ μ x - γ * δ ^ 2 / 4
 
 /-- One damped Newton step of the loop on the level `V` of Algorithm 2 (lines 5 to 10), from `x`
-to `x'`: the Newton step `Δx` on the level (lines 5 to 7), whose decrement exceeds the radius
-`β_i` (line 8), and the largest step `γ` among `1, 1/2, 1/4, …` that satisfies the Armijo
-condition (line 9). -/
+to `x'`: the Newton step `Δx` on the level (lines 5 to 7), whose decrement exceeds
+`θ_min^{1/2} β_i` (line 8), and the largest step `γ` among `1, 1/2, 1/4, …` that satisfies the
+Armijo condition (line 9). -/
 def LevelStep (V : Submodule ℝ X) (μ βi : ℝ) (x x' : X) : Prop :=
-  ∃ d, P.IsNewtonStepOn V μ x d ∧ βi < P.decrement μ x d ∧
+  ∃ d, P.IsNewtonStepOn V μ x d ∧ Real.sqrt P.θmin * βi < P.decrement μ x d ∧
     ∃ m : ℕ, P.Armijo μ x d (P.decrement μ x d) ((1 / 2) ^ m) ∧
       (∀ m' < m, ¬ P.Armijo μ x d (P.decrement μ x d) ((1 / 2) ^ m')) ∧
       x' = x + ((1 : ℝ) / 2) ^ m • d
 
-/-- The loop on the level `V` stops at `x` (line 8): its Newton decrement is at most `β_i`. -/
+/-- The loop on the level `V` stops at `x` (line 8): its Newton decrement is at most
+`θ_min^{1/2} β_i`. -/
 def LevelDone (V : Submodule ℝ X) (μ βi : ℝ) (x : X) : Prop :=
-  ∃ d, P.IsNewtonStepOn V μ x d ∧ P.decrement μ x d ≤ βi
+  ∃ d, P.IsNewtonStepOn V μ x d ∧ P.decrement μ x d ≤ Real.sqrt P.θmin * βi
 
 /-- `LevelRun V μ βi xs m x`: the loop on the level `V` of Algorithm 2, with the radius `β_i`,
 started at `xs`, reaches `x` after `m` Newton steps. -/
@@ -128,12 +129,12 @@ inductive Alg2Reach (V : ℕ → Submodule ℝ X) (J : ℕ) (βc β μ₀ : ℝ)
       Alg2Reach V J βc β μ₀ x₀ m (i + 1, 0, x)
 
 /-- `Alg2Out m s`: Algorithm 2 returns the state `s = (x, λ, μ₀)` after `m` Newton steps in all:
-the loop on the finest level has stopped at `x`, and `λ = -μ₀ Θ (∇F(u) + H(u) Δu)` with the
-Newton step `Δu = GΔx` of that level (lines 13 and 14). -/
+the loop on the finest level has stopped at `x`, with the decrement at most `θ_min^{1/2} β`, and
+`λ = -μ₀ Θ (∇F(u) + H(u) Δu)` with the Newton step `Δu = GΔx` of that level (lines 13 and 14). -/
 def Alg2Out (V : ℕ → Submodule ℝ X) (J : ℕ) (βc β μ₀ : ℝ) (x₀ : X) (m : ℕ) (s : P.State) :
     Prop :=
   ∃ mi d, P.Alg2Reach V J βc β μ₀ x₀ m (J, mi, s.x) ∧ P.IsNewtonStepOn (V J) μ₀ s.x d ∧
-    P.decrement μ₀ s.x d ≤ β ∧ s.l = P.newtonDual μ₀ s.x d ∧ s.μ = μ₀
+    P.decrement μ₀ s.x d ≤ Real.sqrt P.θmin * β ∧ s.l = P.newtonDual μ₀ s.x d ∧ s.μ = μ₀
 
 /-! ### Algorithm 3: path following with radius refinement -/
 

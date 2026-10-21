@@ -45,9 +45,9 @@ lemma isOpen_interior_set : IsOpen {x : X | P.Interior x} := by
   rw [this]
   exact isOpen_iInter_of_finite fun k => isOpen_interior.preimage (continuous_u k)
 
-/-- The derivative of `φ(·; μ)` along a line, `∇φ(x; μ)ᵀ d = gradPhi μ x d / θ_min`. -/
+/-- The derivative of `φ(·; μ)` along a line, `∇φ(x; μ)ᵀ d = gradPhi μ x d`. -/
 lemma hasDerivAt_φ_line (hP : P.Standing) (μ : ℝ) {x : X} (hx : P.Interior x) (d : X) :
-    HasDerivAt (fun t : ℝ => P.φ μ (x + t • d)) (P.gradPhi μ x d / P.θmin) 0 := by
+    HasDerivAt (fun t : ℝ => P.φ μ (x + t • d)) (P.gradPhi μ x d) 0 := by
   unfold φ gradPhi
   have h1 : HasDerivAt (fun t : ℝ => P.c (x + t • d) / μ) (P.c d / μ) 0 := by
     have e : (fun t : ℝ => P.c (x + t • d) / μ) = fun t => P.c x / μ + t * (P.c d / μ) := by
@@ -74,7 +74,7 @@ lemma hasDerivAt_φ_line (hP : P.Standing) (μ : ℝ) {x : X} (hx : P.Interior x
     convert HasDerivAt.sum h2 using 1
     funext t
     simp [Finset.sum_apply]
-  exact (h1.add h3).div_const P.θmin
+  exact h1.add h3
 
 /-- **First-order condition.**  At a central point, `cᵀd / μ + ⟨Θ ∇F(u), G d⟩ = 0` for every
 `d`. -/
@@ -89,10 +89,7 @@ lemma IsCentral.gradPhi_eq_zero (hP : P.Standing) {μ : ℝ} {x : X} (h : P.IsCe
       simpa using h.1
     filter_upwards [hopen.mem_nhds h0] with t ht
     simpa using h.2 _ ht
-  have := hmin.hasDerivAt_eq_zero hd
-  rcases div_eq_zero_iff.1 this with h0 | h0
-  · exact h0
-  · exact absurd h0 hP.θmin_pos.ne'
+  exact hmin.hasDerivAt_eq_zero hd
 
 /-- The dual of a central point satisfies `Gᵀ λ(μ) = c`. -/
 lemma IsCentral.dualEq (hP : P.Standing) {μ : ℝ} (hμ : 0 < μ) {x : X} (h : P.IsCentral μ x) :

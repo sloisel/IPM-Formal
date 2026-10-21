@@ -91,9 +91,6 @@ def θmin : ℝ := ⨅ k, P.θ k
 /-- `ϑ̄ = ∑_k θ_k ϑ_k`, the averaged barrier parameter. -/
 def ϑbar : ℝ := ∑ k, P.θ k * P.ϑ k
 
-/-- `ϑ̂ = ϑ̄ / θ_min`, the parameter of the barrier `F_θ / θ_min`. -/
-def ϑhat : ℝ := P.ϑbar / P.θmin
-
 /-- `ϑ_max = max_k ϑ_k`. -/
 def ϑmax : ℝ := ⨆ k, P.ϑ k
 
@@ -140,8 +137,8 @@ structure Standing : Prop where
 /-- The duality gap `⟨λ, u⟩`. -/
 def gap (x : X) (l : P.Y) : ℝ := ∑ k, inner ℝ (l k) (P.u x k)
 
-/-- The barrier function `φ(x; μ) = θ_min⁻¹ (cᵀx / μ + F_θ(Gx + a))`. -/
-def φ (μ : ℝ) (x : X) : ℝ := (P.c x / μ + ∑ k, P.θ k * P.F k (P.u x k)) / P.θmin
+/-- The barrier function `φ(x; μ) = cᵀx / μ + F_θ(Gx + a)`. -/
+def φ (μ : ℝ) (x : X) : ℝ := P.c x / μ + ∑ k, P.θ k * P.F k (P.u x k)
 
 /-- `x` is the central point `x(μ)`: it minimizes `φ(·; μ)` over the strictly feasible set. -/
 def IsCentral (μ : ℝ) (x : X) : Prop :=
@@ -167,13 +164,14 @@ def maxNorm (y v : P.Y) : ℝ := P.wMax (P.H y) v
 /-- Its dual `‖w‖*_{y,∞} = max_k ‖w_k‖*_{y_k}`. -/
 def dualMaxNorm (y w : P.Y) : ℝ := P.wDualMax (P.H y) w
 
-/-- The weighted norm `‖v‖_{y,2} = (∑_k (θ_k / θ_min) ‖v_k‖²_{y_k})^{1/2}` (Section 2.2). -/
+/-- The weighted norm `‖v‖_{y,2} = (∑_k θ_k ‖v_k‖²_{y_k})^{1/2}`, the local norm of `F_θ`
+(Section 2.2). -/
 def norm2 (y v : P.Y) : ℝ :=
-  Real.sqrt (∑ k, P.θ k / P.θmin * localNorm (P.F k) (y k) (v k) ^ 2)
+  Real.sqrt (∑ k, P.θ k * localNorm (P.F k) (y k) (v k) ^ 2)
 
-/-- Its dual `‖w‖*_{y,2} = (∑_k (θ_k / θ_min) (‖w_k‖*_{y_k})²)^{1/2}`. -/
+/-- Its dual `‖w‖*_{y,2} = (∑_k θ_k (‖w_k‖*_{y_k})²)^{1/2}`. -/
 def dualNorm2 (y w : P.Y) : ℝ :=
-  Real.sqrt (∑ k, P.θ k / P.θmin * dualLocalNorm (P.F k) (y k) (w k) ^ 2)
+  Real.sqrt (∑ k, P.θ k * dualLocalNorm (P.F k) (y k) (w k) ^ 2)
 
 /-! ### Proximity and neighborhoods (Definitions 2.4 and 4.1) -/
 
@@ -185,7 +183,7 @@ def resid (x : X) (l : P.Y) (μ : ℝ) : P.Y :=
 def prox (x : X) (l : P.Y) (μ : ℝ) (k : Fin P.n) : ℝ :=
   dualLocalNorm (P.F k) (P.u x k) (P.resid x l μ k)
 
-/-- The proximity `Π_2 = (∑_k (θ_k / θ_min) π_k²)^{1/2}`. -/
+/-- The proximity `Π_2 = (∑_k θ_k π_k²)^{1/2}`. -/
 def proxTwo (x : X) (l : P.Y) (μ : ℝ) : ℝ := P.dualNorm2 (P.u x) (P.resid x l μ)
 
 /-- The per-node proximity `Π_∞ = max_k π_k`. -/
@@ -201,7 +199,7 @@ def InNbhd (β μ : ℝ) (x : X) (l : P.Y) : Prop :=
 
 /-! ### The Newton step (Section 2.3) -/
 
-/-- `θ_min ∇φ(x; μ)ᵀ d = cᵀd / μ + ⟨Θ∇F(u), Gd⟩`, the derivative of `θ_min φ(·; μ)` at `x` in the
+/-- `∇φ(x; μ)ᵀ d = cᵀd / μ + ⟨Θ∇F(u), Gd⟩`, the derivative of `φ(·; μ)` at `x` in the
 direction `d`. -/
 def gradPhi (μ : ℝ) (x d : X) : ℝ :=
   P.c d / μ + ∑ k, P.θ k * inner ℝ (gradient (P.F k) (P.u x k)) (P.G k d)
@@ -210,7 +208,7 @@ def gradPhi (μ : ℝ) (x d : X) : ℝ :=
 def mForm (y : P.Y) (z d : X) : ℝ :=
   ∑ k, P.θ k * inner ℝ (hessOp (P.F k) (y k) (P.G k z)) (P.G k d)
 
-/-- The quadratic model of `θ_min (φ(x + d; μ) - φ(x; μ))` at `x`. -/
+/-- The quadratic model of `φ(x + d; μ) - φ(x; μ)` at `x`. -/
 def newtonModel (μ : ℝ) (x d : X) : ℝ := P.gradPhi μ x d + P.mForm (P.u x) d d / 2
 
 /-- `d` is the Newton step for `φ(·; μ)` at `x` restricted to the subspace `V`: it minimizes the
@@ -221,8 +219,8 @@ def IsNewtonStepOn (V : Submodule ℝ X) (μ : ℝ) (x d : X) : Prop :=
 /-- `d` is the Newton step `-M(u)⁻¹ (c/μ + Gᵀ Θ ∇F(u))` for `φ(·; μ)` at `x`. -/
 def IsNewtonStep (μ : ℝ) (x d : X) : Prop := ∀ d', P.newtonModel μ x d ≤ P.newtonModel μ x d'
 
-/-- The Newton decrement `δ = (-gᵀd / θ_min)^{1/2}` of the step `d`, `g = θ_min ∇φ(x; μ)`. -/
-def decrement (μ : ℝ) (x d : X) : ℝ := Real.sqrt (-P.gradPhi μ x d / P.θmin)
+/-- The Newton decrement `δ = (-gᵀd)^{1/2}` of the step `d`, `g = ∇φ(x; μ)`. -/
+def decrement (μ : ℝ) (x d : X) : ℝ := Real.sqrt (-P.gradPhi μ x d)
 
 /-- The dual of the Newton step `d` towards `μ`: `λ + Δλ = -μ Θ (∇F(u) + H(u) G d)` (14). -/
 def newtonDual (μ : ℝ) (x d : X) : P.Y :=
@@ -267,10 +265,10 @@ def KappaBound (V : Submodule ℝ X) (y : P.Y) (κ : ℝ) : Prop :=
 /-- `κ_i(y)` for the level `V` (Section 4.4). -/
 def kappa (V : Submodule ℝ X) (y : P.Y) : ℝ := sInf {κ | 0 ≤ κ ∧ P.KappaBound V y κ}
 
-/-- The weighted Bregman distance `b̄(x) = θ_min⁻¹ ∑_k θ_k b_k(x)` of Lemma 4.13, from the central
+/-- The weighted Bregman distance `b̄(x) = ∑_k θ_k b_k(x)` of Lemma 4.13, from the central
 point `xc` to `x`. -/
 def bbar (xc x : X) : ℝ :=
-  (∑ k, P.θ k * bregman (P.F k) (P.u xc k) (P.u x k)) / P.θmin
+  ∑ k, P.θ k * bregman (P.F k) (P.u xc k) (P.u x k)
 
 /-- `x̂` minimizes `φ(·; μ₀)` over the strictly feasible points of the affine space `x₀ + V`, as
 the `x̂_i` of (15). -/

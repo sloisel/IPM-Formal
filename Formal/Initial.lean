@@ -67,15 +67,15 @@ lemma armijo_ineq_one {D : ℝ} (hD0 : 0 ≤ D) (hD : D ≤ 1 / 4) :
 `s = γκδ < 1`, then `φ(x + γd) ≤ φ(x) - γδ² + κ⁻²(s²/2 + s³/(3(1 - s)))`. -/
 lemma descent_k (hP : P.Standing) {V : Submodule ℝ X} {μ : ℝ} {x d : X} (hx : P.Interior x)
     (hd : P.IsNewtonStepOn V μ x d) {κ : ℝ} (hκ : 0 < κ)
-    (hr : ∀ k, localNorm (P.F k) (P.u x k) (P.G k d) ≤ κ * P.decrement μ x d)
-    {γ : ℝ} (hγ : 0 ≤ γ) (hs : γ * (κ * P.decrement μ x d) < 1) :
+    (hr : ∀ k, localNorm (P.F k) (P.u x k) (P.G k d) ≤ κ * P.decrementn μ x d)
+    {γ : ℝ} (hγ : 0 ≤ γ) (hs : γ * (κ * P.decrementn μ x d) < 1) :
     P.Interior (x + γ • d) ∧
-    P.φ μ (x + γ • d) ≤ P.φ μ x - γ * P.decrement μ x d ^ 2 +
-      ((γ * (κ * P.decrement μ x d)) ^ 2 / 2 + (γ * (κ * P.decrement μ x d)) ^ 3 /
-        (3 * (1 - γ * (κ * P.decrement μ x d)))) / κ ^ 2 := by
+    P.φn μ (x + γ • d) ≤ P.φn μ x - γ * P.decrementn μ x d ^ 2 +
+      ((γ * (κ * P.decrementn μ x d)) ^ 2 / 2 + (γ * (κ * P.decrementn μ x d)) ^ 3 /
+        (3 * (1 - γ * (κ * P.decrementn μ x d)))) / κ ^ 2 := by
   have hθ := hP.θmin_pos
   have hδn := decrement_eq_norm2_on hP hx hd
-  obtain ⟨δ, hδdef⟩ : ∃ δ, δ = P.decrement μ x d := ⟨_, rfl⟩
+  obtain ⟨δ, hδdef⟩ : ∃ δ, δ = P.decrementn μ x d := ⟨_, rfl⟩
   rw [← hδdef] at hs hr ⊢
   rw [← hδdef] at hδn
   have hδ0 : 0 ≤ δ := hδdef ▸ Real.sqrt_nonneg _
@@ -145,7 +145,7 @@ lemma descent_k (hP : P.Standing) {V : Submodule ℝ X} {μ : ℝ} {x d : X} (hx
         (sv ^ 2 / 2 + sv ^ 3 / (3 * (1 - sv))) / κ ^ 2 * P.θmin := by
     rw [hc, e2]
     linarith
-  unfold φ
+  unfold φn
   rw [div_le_iff₀ hθ]
   refine key.trans (le_of_eq ?_)
   field_simp
@@ -153,10 +153,10 @@ lemma descent_k (hP : P.Standing) {V : Submodule ℝ X} {μ : ℝ} {x d : X} (hx
 /-- Armijo with `κ` for every `0 ≤ γ ≤ 1/(1 + κδ)`. -/
 lemma armijo_of_le_k (hP : P.Standing) {V : Submodule ℝ X} {μ : ℝ} {x d : X}
     (hx : P.Interior x) (hd : P.IsNewtonStepOn V μ x d) {κ : ℝ} (hκ : 0 < κ)
-    (hr : ∀ k, localNorm (P.F k) (P.u x k) (P.G k d) ≤ κ * P.decrement μ x d)
-    {γ : ℝ} (hγ : 0 ≤ γ) (hγ1 : γ ≤ 1 / (1 + κ * P.decrement μ x d)) :
-    P.Armijo μ x d (P.decrement μ x d) γ := by
-  obtain ⟨δ, hδdef⟩ : ∃ δ, δ = P.decrement μ x d := ⟨_, rfl⟩
+    (hr : ∀ k, localNorm (P.F k) (P.u x k) (P.G k d) ≤ κ * P.decrementn μ x d)
+    {γ : ℝ} (hγ : 0 ≤ γ) (hγ1 : γ ≤ 1 / (1 + κ * P.decrementn μ x d)) :
+    P.Armijon μ x d (P.decrementn μ x d) γ := by
+  obtain ⟨δ, hδdef⟩ : ∃ δ, δ = P.decrementn μ x d := ⟨_, rfl⟩
   have hδ0 : 0 ≤ δ := hδdef ▸ Real.sqrt_nonneg _
   rw [← hδdef] at hγ1 hr ⊢
   have hD0 : 0 ≤ κ * δ := mul_nonneg hκ.le hδ0
@@ -183,10 +183,10 @@ lemma armijo_of_le_k (hP : P.Standing) {V : Submodule ℝ X} {μ : ℝ} {x d : X
 /-- The full step is accepted when `κδ ≤ 1/4`. -/
 lemma armijo_one_k (hP : P.Standing) {V : Submodule ℝ X} {μ : ℝ} {x d : X}
     (hx : P.Interior x) (hd : P.IsNewtonStepOn V μ x d) {κ : ℝ} (hκ : 0 < κ)
-    (hr : ∀ k, localNorm (P.F k) (P.u x k) (P.G k d) ≤ κ * P.decrement μ x d)
-    (hδ : κ * P.decrement μ x d ≤ 1 / 4) :
-    P.Armijo μ x d (P.decrement μ x d) 1 := by
-  obtain ⟨δ, hδdef⟩ : ∃ δ, δ = P.decrement μ x d := ⟨_, rfl⟩
+    (hr : ∀ k, localNorm (P.F k) (P.u x k) (P.G k d) ≤ κ * P.decrementn μ x d)
+    (hδ : κ * P.decrementn μ x d ≤ 1 / 4) :
+    P.Armijon μ x d (P.decrementn μ x d) 1 := by
+  obtain ⟨δ, hδdef⟩ : ∃ δ, δ = P.decrementn μ x d := ⟨_, rfl⟩
   have hδ0 : 0 ≤ δ := hδdef ▸ Real.sqrt_nonneg _
   rw [← hδdef] at hδ hr ⊢
   have hD0 : 0 ≤ κ * δ := mul_nonneg hκ.le hδ0
@@ -206,19 +206,19 @@ lemma armijo_one_k (hP : P.Standing) {V : Submodule ℝ X} {μ : ℝ} {x d : X}
 /-- Backtracking with `κ`: the step is at least `1/(2(1 + κδ))`. -/
 lemma backtrack_ge_k (hP : P.Standing) {V : Submodule ℝ X} {μ : ℝ} {x d : X}
     (hx : P.Interior x) (hd : P.IsNewtonStepOn V μ x d) {κ : ℝ} (hκ : 0 < κ)
-    (hr : ∀ k, localNorm (P.F k) (P.u x k) (P.G k d) ≤ κ * P.decrement μ x d) {m : ℕ}
-    (hmin : ∀ m' < m, ¬ P.Armijo μ x d (P.decrement μ x d) ((1 / 2) ^ m')) :
-    1 / (2 * (1 + κ * P.decrement μ x d)) ≤ (1 / 2 : ℝ) ^ m := by
-  have hδ0 : 0 ≤ κ * P.decrement μ x d := mul_nonneg hκ.le (Real.sqrt_nonneg _)
+    (hr : ∀ k, localNorm (P.F k) (P.u x k) (P.G k d) ≤ κ * P.decrementn μ x d) {m : ℕ}
+    (hmin : ∀ m' < m, ¬ P.Armijon μ x d (P.decrementn μ x d) ((1 / 2) ^ m')) :
+    1 / (2 * (1 + κ * P.decrementn μ x d)) ≤ (1 / 2 : ℝ) ^ m := by
+  have hδ0 : 0 ≤ κ * P.decrementn μ x d := mul_nonneg hκ.le (Real.sqrt_nonneg _)
   rcases Nat.eq_zero_or_pos m with rfl | hm
   · rw [pow_zero, div_le_one (by positivity)]; linarith
   · obtain ⟨m', rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
     have h := hmin m' (by omega)
-    have hlt : 1 / (1 + κ * P.decrement μ x d) < (1 / 2 : ℝ) ^ m' := by
+    have hlt : 1 / (1 + κ * P.decrementn μ x d) < (1 / 2 : ℝ) ^ m' := by
       by_contra hcon
       exact h (armijo_of_le_k hP hx hd hκ hr (by positivity) (le_of_not_gt hcon))
     rw [pow_succ]
-    have : 1 / (2 * (1 + κ * P.decrement μ x d)) = 1 / (1 + κ * P.decrement μ x d) * (1 / 2) := by
+    have : 1 / (2 * (1 + κ * P.decrementn μ x d)) = 1 / (1 + κ * P.decrementn μ x d) * (1 / 2) := by
       field_simp
     rw [this]
     nlinarith
@@ -226,17 +226,17 @@ lemma backtrack_ge_k (hP : P.Standing) {V : Submodule ℝ X} {μ : ℝ} {x d : X
 /-- **Quadratic convergence with `κ`:** after the full step, `δ⁺ ≤ κδ·δ/(1 - κδ)²`. -/
 lemma quadratic_on_k (hP : P.Standing) {V : Submodule ℝ X} {μ : ℝ} {x d d' : X}
     (hx : P.Interior x) (hd : P.IsNewtonStepOn V μ x d) {κ : ℝ} (hκ : 0 < κ)
-    (hr : ∀ k, localNorm (P.F k) (P.u x k) (P.G k d) ≤ κ * P.decrement μ x d)
-    (hδ : κ * P.decrement μ x d < 1) (hd' : P.IsNewtonStepOn V μ (x + d) d') :
-    P.decrement μ (x + d) d' ≤
-      κ * P.decrement μ x d * P.decrement μ x d / (1 - κ * P.decrement μ x d) ^ 2 := by
+    (hr : ∀ k, localNorm (P.F k) (P.u x k) (P.G k d) ≤ κ * P.decrementn μ x d)
+    (hδ : κ * P.decrementn μ x d < 1) (hd' : P.IsNewtonStepOn V μ (x + d) d') :
+    P.decrementn μ (x + d) d' ≤
+      κ * P.decrementn μ x d * P.decrementn μ x d / (1 - κ * P.decrementn μ x d) ^ 2 := by
   have hθ := hP.θmin_pos
   have hx' : P.Interior (x + d) := by
     have := (descent_k hP hx hd hκ hr zero_le_one (by rwa [one_mul])).1
     rwa [one_smul] at this
-  obtain ⟨δ, hδdef⟩ : ∃ δ, δ = P.decrement μ x d := ⟨_, rfl⟩
+  obtain ⟨δ, hδdef⟩ : ∃ δ, δ = P.decrementn μ x d := ⟨_, rfl⟩
   rw [← hδdef] at hδ hr ⊢
-  have hδn : δ = P.norm2 (P.u x) (P.Gv d) := hδdef.trans (decrement_eq_norm2_on hP hx hd)
+  have hδn : δ = P.norm2n (P.u x) (P.Gv d) := hδdef.trans (decrement_eq_norm2_on hP hx hd)
   have hδ0 : 0 ≤ δ := hδdef ▸ Real.sqrt_nonneg _
   have hD0 : 0 ≤ κ * δ := mul_nonneg hκ.le hδ0
   have h1δ : 0 < 1 - κ * δ := by linarith
@@ -245,9 +245,9 @@ lemma quadratic_on_k (hP : P.Standing) {V : Submodule ℝ X} {μ : ℝ} {x d d' 
     lt_of_le_of_lt (hrk k) hδ
   have hu : ∀ k, P.u (x + d) k = P.u x k + P.G k d := fun k => by
     simp only [u, map_add]; abel
-  obtain ⟨δ', hδ'def⟩ : ∃ δ', δ' = P.decrement μ (x + d) d' := ⟨_, rfl⟩
+  obtain ⟨δ', hδ'def⟩ : ∃ δ', δ' = P.decrementn μ (x + d) d' := ⟨_, rfl⟩
   rw [← hδ'def]
-  have hδ'n : δ' = P.norm2 (P.u (x + d)) (P.Gv d') :=
+  have hδ'n : δ' = P.norm2n (P.u (x + d)) (P.Gv d') :=
     hδ'def.trans (decrement_eq_norm2_on hP hx' hd')
   have hδ'0 : 0 ≤ δ' := hδ'def ▸ Real.sqrt_nonneg _
   obtain ⟨hdV, hneq⟩ := (isNewtonStepOn_iff hP hx).1 hd
@@ -357,27 +357,27 @@ steps (the integer count `a` is used in the proof of Theorem 4.14). -/
 theorem one_level_split (P : ConicProgram X) (hP : P.Standing) {V : Submodule ℝ X}
     {μ₀ βi κ : ℝ} (hμ₀ : 0 < μ₀) (hβi : 0 < βi) (hβi4 : βi ≤ 1 / 4) (hκ : 0 < κ) (hκ1 : κ ≤ 1)
     {xs : X} (hxs : P.Interior xs)
-    (hS : ∀ m x, P.LevelRun V μ₀ βi xs m x → P.KappaBound V (P.u x) κ) :
-    ∀ m x, P.LevelRun V μ₀ βi xs m x → ∃ a p : ℕ, m = a + p ∧
-      (a : ℝ) ≤ 160 * κ ^ 2 * (P.φ μ₀ xs - P.affMin μ₀ xs V) ∧
+    (hS : ∀ m x, P.LevelRunn V μ₀ βi xs m x → P.KappaBoundn V (P.u x) κ) :
+    ∀ m x, P.LevelRunn V μ₀ βi xs m x → ∃ a p : ℕ, m = a + p ∧
+      (a : ℝ) ≤ 160 * κ ^ 2 * (P.φn μ₀ xs - P.affMinn μ₀ xs V) ∧
       (p : ℝ) ≤ 2 + Real.logb 2 (Real.log (1 / (κ * βi))) := by
   have hκβ : 0 < κ * βi := mul_pos hκ hβi
   have hκβ4 : κ * βi ≤ 1 / 4 := by nlinarith
   have hK := two_le_K hκβ hκβ4
   -- the nodal steps are at most `κ δ`
-  have hrk : ∀ m x, P.LevelRun V μ₀ βi xs m x → P.Interior x → ∀ d,
+  have hrk : ∀ m x, P.LevelRunn V μ₀ βi xs m x → P.Interior x → ∀ d,
       P.IsNewtonStepOn V μ₀ x d →
-      ∀ k, localNorm (P.F k) (P.u x k) (P.G k d) ≤ κ * P.decrement μ₀ x d := by
+      ∀ k, localNorm (P.F k) (P.u x k) (P.G k d) ≤ κ * P.decrementn μ₀ x d := by
     intro m x hr hx d hd k
     have h1 := hS m x hr d hd.1
     rw [← decrement_eq_norm2_on hP hx hd] at h1
     exact (wNorm_le_wMax (P.H (P.u x)) (P.Gv d) k).trans h1
   -- the invariant
-  have inv : ∀ m x, P.LevelRun V μ₀ βi xs m x → P.Interior x ∧ x - xs ∈ V ∧
-      ∃ a p : ℕ, m = a + p ∧ (a : ℝ) / (160 * κ ^ 2) ≤ P.φ μ₀ xs - P.φ μ₀ x ∧
+  have inv : ∀ m x, P.LevelRunn V μ₀ βi xs m x → P.Interior x ∧ x - xs ∈ V ∧
+      ∃ a p : ℕ, m = a + p ∧ (a : ℝ) / (160 * κ ^ 2) ≤ P.φn μ₀ xs - P.φn μ₀ x ∧
         (p : ℝ) ≤ 2 + Real.logb 2 (Real.log (1 / (κ * βi))) ∧
-        (0 < p → ∀ d, P.IsNewtonStepOn V μ₀ x d → κ * P.decrement μ₀ x d ≤ 1 / 4 ∧
-          16 / 9 * (κ * P.decrement μ₀ x d) ≤ (4 / 9 : ℝ) ^ (2 ^ p)) := by
+        (0 < p → ∀ d, P.IsNewtonStepOn V μ₀ x d → κ * P.decrementn μ₀ x d ≤ 1 / 4 ∧
+          16 / 9 * (κ * P.decrementn μ₀ x d) ≤ (4 / 9 : ℝ) ^ (2 ^ p)) := by
     intro m x hr
     induction hr with
     | start =>
@@ -387,7 +387,7 @@ theorem one_level_split (P : ConicProgram X) (hP : P.Standing) {V : Submodule �
       obtain ⟨hx, hxV, a, p, hm, ha, hpK, hpdec⟩ := ih
       obtain ⟨d, hd, hrad, m', hArm, hmin, rfl⟩ := hstep
       have hr := hrk m x hr' hx d hd
-      set δ := P.decrement μ₀ x d with hδdef
+      set δ := P.decrementn μ₀ x d with hδdef
       have hδ0 : 0 ≤ δ := Real.sqrt_nonneg _
       have hD0 : 0 ≤ κ * δ := mul_nonneg hκ.le hδ0
       refine ⟨hArm.1, ?_, ?_⟩
@@ -424,7 +424,7 @@ theorem one_level_split (P : ConicProgram X) (hP : P.Standing) {V : Submodule �
           exact hmin 0 (Nat.pos_of_ne_zero hm') (by simpa using armijo_one_k hP hx hd hκ hr hD')
         subst hm0
         simp only [pow_zero, one_smul] at hArm ⊢
-        have hφ : P.φ μ₀ (x + d) ≤ P.φ μ₀ x := by
+        have hφ : P.φn μ₀ (x + d) ≤ P.φn μ₀ x := by
           have := hArm.2; simp only [one_mul, one_smul] at this; nlinarith [sq_nonneg δ]
         refine ⟨a, p + 1, by omega, by linarith, ?_, fun _ d' hd' => ?_⟩
         · rcases Nat.eq_zero_or_pos p with hp | hp
@@ -437,7 +437,7 @@ theorem one_level_split (P : ConicProgram X) (hP : P.Standing) {V : Submodule �
             push_cast
             exact (phase2_count hκβ hκβ4 h2).le
         · have hq := quadratic_on_k hP hx hd hκ hr (by linarith) hd'
-          set δ' := P.decrement μ₀ (x + d) d'
+          set δ' := P.decrementn μ₀ (x + d) d'
           have h1δ : 0 < 1 - κ * δ := by linarith
           have hq' : κ * δ' ≤ 16 / 9 * (κ * δ) ^ 2 := by
             have h3 : κ * δ' ≤ κ * δ * (κ * δ) / (1 - κ * δ) ^ 2 := by
@@ -462,28 +462,53 @@ theorem one_level_split (P : ConicProgram X) (hP : P.Standing) {V : Submodule �
   intro m x hr
   obtain ⟨hx, hxV, a, p, hm, ha, hpK, -⟩ := inv m x hr
   obtain ⟨xc, hxc⟩ := exists_central hP hμ₀
-  have hmin : P.affMin μ₀ xs V ≤ P.φ μ₀ x :=
-    csInf_le ⟨P.φ μ₀ xc, by rintro _ ⟨y, hy, rfl⟩; exact hxc.2 y hy.1⟩ ⟨x, ⟨hx, hxV⟩, rfl⟩
-  have ha' : (a : ℝ) ≤ 160 * κ ^ 2 * (P.φ μ₀ xs - P.affMin μ₀ xs V) := by
+  have hmin : P.affMinn μ₀ xs V ≤ P.φn μ₀ x :=
+    csInf_le ⟨P.φn μ₀ xc, by rintro _ ⟨y, hy, rfl⟩; exact hxc.φn_le hP hy.1⟩ ⟨x, ⟨hx, hxV⟩, rfl⟩
+  have ha' : (a : ℝ) ≤ 160 * κ ^ 2 * (P.φn μ₀ xs - P.affMinn μ₀ xs V) := by
     rw [div_le_iff₀ (by positivity)] at ha
     nlinarith [mul_pos hκ hκ]
   exact ⟨a, p, hm, ha', hpK⟩
 
-/-- **Lemma 4.12: one level.**  Let `0 < β_i ≤ 1/4` be the radius of the loop on the level `V`
-of Algorithm 2, started at `x^{(i)}`, and let `κ ≤ 1` bound `κ_i(Gx + a)` at every iterate `x` of
-the loop.  Then the loop takes at most `160 κ² Δ_i + 2 + log₂ log(1/(κ β_i))` Newton steps, where
-`Δ_i = φ(x^{(i)}; μ₀) - φ(x̂_i; μ₀)` and `x̂_i` minimizes `φ(·; μ₀)` over `x^{(i)} + V`. -/
-theorem one_level (P : ConicProgram X) (hP : P.Standing) {V : Submodule ℝ X} {μ₀ βi κ : ℝ}
+/-- Lemma 4.12 in the normalized units of `F_θ / θ_min`. -/
+theorem one_level_n (P : ConicProgram X) (hP : P.Standing) {V : Submodule ℝ X} {μ₀ βi κ : ℝ}
     (hμ₀ : 0 < μ₀) (hβi : 0 < βi) (hβi4 : βi ≤ 1 / 4) (hκ : 0 < κ) (hκ1 : κ ≤ 1) {xs : X}
-    (hxs : P.Interior xs) (hS : ∀ m x, P.LevelRun V μ₀ βi xs m x → P.KappaBound V (P.u x) κ) :
-    ∀ m x, P.LevelRun V μ₀ βi xs m x →
-      (m : ℝ) ≤ 160 * κ ^ 2 * (P.φ μ₀ xs - P.affMin μ₀ xs V) + 2 +
+    (hxs : P.Interior xs) (hS : ∀ m x, P.LevelRunn V μ₀ βi xs m x → P.KappaBoundn V (P.u x) κ) :
+    ∀ m x, P.LevelRunn V μ₀ βi xs m x →
+      (m : ℝ) ≤ 160 * κ ^ 2 * (P.φn μ₀ xs - P.affMinn μ₀ xs V) + 2 +
         Real.logb 2 (Real.log (1 / (κ * βi))) := by
   intro m x hr
   obtain ⟨a, p, hm, ha, hp⟩ := one_level_split P hP hμ₀ hβi hβi4 hκ hκ1 hxs hS m x hr
   rw [hm]
   push_cast
   linarith
+
+/-- **Lemma 4.12: one level.**  Let `0 < β_i ≤ 1/4` be the radius of the loop on the level `V`
+of Algorithm 2, started at `x^{(i)}`, and let `κ ≤ θ_min^{-1/2}` bound `κ_i(Gx + a)` at every
+iterate `x` of the loop.  Then the loop takes at most
+`160 κ² Δ_i + 2 + log₂ log(1/(θ_min^{1/2} κ β_i))` Newton steps, where
+`Δ_i = φ(x^{(i)}; μ₀) - φ(x̂_i; μ₀)` and `x̂_i` minimizes `φ(·; μ₀)` over `x^{(i)} + V`. -/
+theorem one_level (P : ConicProgram X) (hP : P.Standing) {V : Submodule ℝ X} {μ₀ βi κ : ℝ}
+    (hμ₀ : 0 < μ₀) (hβi : 0 < βi) (hβi4 : βi ≤ 1 / 4) (hκ : 0 < κ)
+    (hκ1 : κ ≤ 1 / Real.sqrt P.θmin) {xs : X} (hxs : P.Interior xs)
+    (hS : ∀ m x, P.LevelRun V μ₀ βi xs m x → P.KappaBound V (P.u x) κ) :
+    ∀ m x, P.LevelRun V μ₀ βi xs m x →
+      (m : ℝ) ≤ 160 * κ ^ 2 * (P.φ μ₀ xs - P.affMin μ₀ xs V) + 2 +
+        Real.logb 2 (Real.log (1 / (Real.sqrt P.θmin * κ * βi))) := by
+  have hs := hP.sqrt_θmin_pos
+  have hκn : 0 < Real.sqrt P.θmin * κ := mul_pos hs hκ
+  have hκn1 : Real.sqrt P.θmin * κ ≤ 1 := by
+    rw [le_div_iff₀ hs] at hκ1
+    linarith
+  intro m x hr
+  have h := one_level_n P hP hμ₀ hβi hβi4 hκn hκn1 hxs
+    (fun m x hr => (kappaBound_iff hP).1 (hS m x ((levelRun_iff hP).2 hr))) m x
+    ((levelRun_iff hP).1 hr)
+  have e : 160 * κ ^ 2 * (P.φ μ₀ xs - P.affMin μ₀ xs V) =
+      160 * (Real.sqrt P.θmin * κ) ^ 2 * (P.φn μ₀ xs - P.affMinn μ₀ xs V) := by
+    rw [φ_eq hP, affMin_eq hP, mul_pow, Real.sq_sqrt hP.θmin_pos.le]
+    ring
+  rw [e]
+  exact h
 
 /-! ### The functions `ϖ` and `ϖ_*` -/
 
@@ -586,7 +611,7 @@ variable {P : ConicProgram X}
 
 /-- Cauchy–Schwarz for the Newton form: `aᵀM(u)b ≤ θ_min ‖Ga‖_{u,2} ‖Gb‖_{u,2}`. -/
 lemma mForm_le_norm2 (hP : P.Standing) {x : X} (hx : P.Interior x) (a b : X) :
-    P.mForm (P.u x) a b ≤ P.θmin * (P.norm2 (P.u x) (P.Gv a) * P.norm2 (P.u x) (P.Gv b)) := by
+    P.mForm (P.u x) a b ≤ P.θmin * (P.norm2n (P.u x) (P.Gv a) * P.norm2n (P.u x) (P.Gv b)) := by
   have hθ := hP.θmin_pos
   have hw : ∀ k, 0 ≤ P.θ k := fun k => (hP.θ_pos k).le
   have h1 : P.mForm (P.u x) a b ≤ ∑ k, P.θ k *
@@ -599,27 +624,27 @@ lemma mForm_le_norm2 (hP : P.Standing) {x : X} (hx : P.Interior x) (a b : X) :
     (fun k => localNorm (P.F k) (P.u x k) (P.G k a))
     (fun k => localNorm (P.F k) (P.u x k) (P.G k b)) hw
   have hA : ∀ c : X, ∑ k, P.θ k * localNorm (P.F k) (P.u x k) (P.G k c) ^ 2 =
-      P.θmin * P.norm2 (P.u x) (P.Gv c) ^ 2 := fun c => by
+      P.θmin * P.norm2n (P.u x) (P.Gv c) ^ 2 := fun c => by
     rw [norm2_sq hP, Finset.mul_sum]
     refine Finset.sum_congr rfl fun k _ => ?_
     field_simp
     rfl
   rw [hA, hA, Real.sqrt_mul hθ.le, Real.sqrt_mul hθ.le,
-    Real.sqrt_sq (show 0 ≤ P.norm2 (P.u x) (P.Gv a) from Real.sqrt_nonneg _),
-    Real.sqrt_sq (show 0 ≤ P.norm2 (P.u x) (P.Gv b) from Real.sqrt_nonneg _)] at hcs
-  have hs : Real.sqrt P.θmin * P.norm2 (P.u x) (P.Gv a) *
-      (Real.sqrt P.θmin * P.norm2 (P.u x) (P.Gv b)) =
-      P.θmin * (P.norm2 (P.u x) (P.Gv a) * P.norm2 (P.u x) (P.Gv b)) := by
+    Real.sqrt_sq (show 0 ≤ P.norm2n (P.u x) (P.Gv a) from Real.sqrt_nonneg _),
+    Real.sqrt_sq (show 0 ≤ P.norm2n (P.u x) (P.Gv b) from Real.sqrt_nonneg _)] at hcs
+  have hs : Real.sqrt P.θmin * P.norm2n (P.u x) (P.Gv a) *
+      (Real.sqrt P.θmin * P.norm2n (P.u x) (P.Gv b)) =
+      P.θmin * (P.norm2n (P.u x) (P.Gv a) * P.norm2n (P.u x) (P.Gv b)) := by
     calc _ = (Real.sqrt P.θmin * Real.sqrt P.θmin) *
-          (P.norm2 (P.u x) (P.Gv a) * P.norm2 (P.u x) (P.Gv b)) := by ring
+          (P.norm2n (P.u x) (P.Gv a) * P.norm2n (P.u x) (P.Gv b)) := by ring
       _ = _ := by rw [Real.mul_self_sqrt hθ.le]
   linarith
 
 /-- The lower bound of Theorem 2.1 (e) summed over the nodes:
-`θ_min(φ(y) - φ(x)) ≥ θ_min ∇φ(x)ᵀ(y - x) + ∑_k θ_k ϖ(‖G_k(y - x)‖_{u_k})`. -/
+`θ_min (φn(y) - φn(x)) = φ(y) - φ(x) ≥ ∇φ(x)ᵀ(y - x) + ∑_k θ_k ϖ(‖G_k(y - x)‖_{u_k})`. -/
 lemma level_lower (hP : P.Standing) (μ : ℝ) {x y : X} (hx : P.Interior x) (hy : P.Interior y) :
     P.gradPhi μ x (y - x) + ∑ k, P.θ k * varpi (localNorm (P.F k) (P.u x k) (P.G k (y - x))) ≤
-      (P.φ μ y - P.φ μ x) * P.θmin := by
+      (P.φn μ y - P.φn μ x) * P.θmin := by
   have hθ := hP.θmin_pos
   have hnode : ∀ k, P.θ k * P.F k (P.u x k) +
       P.θ k * inner ℝ (gradient (P.F k) (P.u x k)) (P.G k (y - x)) +
@@ -632,15 +657,16 @@ lemma level_lower (hP : P.Standing) (μ : ℝ) {x y : X} (hx : P.Interior x) (hy
     linarith
   have hs := Finset.sum_le_sum fun k (_ : k ∈ Finset.univ) => hnode k
   simp only [Finset.sum_add_distrib] at hs
-  unfold gradPhi φ
+  unfold gradPhi φn
   rw [sub_mul, div_mul_cancel₀ _ hθ.ne', div_mul_cancel₀ _ hθ.ne', map_sub, sub_div]
   linarith
 
 /-- The first-order condition at a minimizer on a level. -/
-lemma IsLevelMin.gradPhi_eq_zero (hP : P.Standing) {μ₀ : ℝ} {x₀ xh : X} {V : Submodule ℝ X}
-    (h : P.IsLevelMin μ₀ x₀ V xh) {d : X} (hd : d ∈ V) : P.gradPhi μ₀ xh d = 0 := by
-  have hder := hasDerivAt_φ_line hP μ₀ h.1 d
-  have hmin : IsLocalMin (fun t : ℝ => P.φ μ₀ (xh + t • d)) 0 := by
+lemma IsLevelMinn.gradPhi_eq_zero (hP : P.Standing) {μ₀ : ℝ} {x₀ xh : X} {V : Submodule ℝ X}
+    (h : P.IsLevelMinn μ₀ x₀ V xh) {d : X} (hd : d ∈ V) : P.gradPhi μ₀ xh d = 0 := by
+  have hder : HasDerivAt (fun t : ℝ => P.φn μ₀ (xh + t • d)) (P.gradPhi μ₀ xh d / P.θmin) 0 :=
+    (hasDerivAt_φ_line hP μ₀ h.1 d).div_const P.θmin
+  have hmin : IsLocalMin (fun t : ℝ => P.φn μ₀ (xh + t • d)) 0 := by
     have hcont : Continuous fun t : ℝ => xh + t • d :=
       continuous_const.add (continuous_id.smul continuous_const)
     have hopen := (isOpen_interior_set (P := P)).preimage hcont
@@ -656,16 +682,16 @@ lemma IsLevelMin.gradPhi_eq_zero (hP : P.Standing) {μ₀ : ℝ} {x₀ xh : X} {
 
 /-- `κ(y)` is itself a bound for the level. -/
 lemma kappaBound_kappa (hP : P.Standing) (V : Submodule ℝ X) (y : P.Y) :
-    P.KappaBound V y (P.kappa V y) := by
-  have hne : {κ | 0 ≤ κ ∧ P.KappaBound V y κ}.Nonempty :=
+    P.KappaBoundn V y (P.kappan V y) := by
+  have hne : {κ | 0 ≤ κ ∧ P.KappaBoundn V y κ}.Nonempty :=
     ⟨1, zero_le_one, fun d _ => by rw [one_mul]; exact wMax_le_wTwo hP _ _⟩
   intro d hd
-  have hb : 0 ≤ P.norm2 y (P.Gv d) := Real.sqrt_nonneg _
+  have hb : 0 ≤ P.norm2n y (P.Gv d) := Real.sqrt_nonneg _
   rcases hb.lt_or_eq with hpos | hzero
-  · have : P.maxNorm y (P.Gv d) / P.norm2 y (P.Gv d) ≤ P.kappa V y :=
+  · have : P.maxNorm y (P.Gv d) / P.norm2n y (P.Gv d) ≤ P.kappan V y :=
       le_csInf hne fun κ hκ => by rw [div_le_iff₀ hpos]; exact hκ.2 d hd
     rwa [div_le_iff₀ hpos] at this
-  · have h1 : P.maxNorm y (P.Gv d) ≤ P.norm2 y (P.Gv d) := wMax_le_wTwo hP _ _
+  · have h1 : P.maxNorm y (P.Gv d) ≤ P.norm2n y (P.Gv d) := wMax_le_wTwo hP _ _
     rw [← hzero] at h1 ⊢
     rw [mul_zero]
     exact h1
@@ -673,18 +699,18 @@ lemma kappaBound_kappa (hP : P.Standing) (V : Submodule ℝ X) (y : P.Y) :
 /-- **Lower bound after a Newton step on a level:** if the decrement of the Newton step on `V`
 at `x` is `δ < 1`, then `φ(y) ≥ φ(x) - δ²(1/2 + δ/(3(1 - δ)))` on `x + V`. -/
 lemma newton_lower (hP : P.Standing) {V : Submodule ℝ X} {μ : ℝ} {x d y : X}
-    (hx : P.Interior x) (hd : P.IsNewtonStepOn V μ x d) (hδ : P.decrement μ x d < 1)
+    (hx : P.Interior x) (hd : P.IsNewtonStepOn V μ x d) (hδ : P.decrementn μ x d < 1)
     (hy : P.Interior y) (hyx : y - x ∈ V) :
-    P.φ μ x - P.decrement μ x d ^ 2 * (1 / 2 + P.decrement μ x d / (3 * (1 - P.decrement μ x d)))
-      ≤ P.φ μ y := by
+    P.φn μ x - P.decrementn μ x d ^ 2 * (1 / 2 + P.decrementn μ x d / (3 * (1 - P.decrementn μ x d)))
+      ≤ P.φn μ y := by
   have hθ := hP.θmin_pos
-  obtain ⟨δ, hδdef⟩ : ∃ δ, δ = P.decrement μ x d := ⟨_, rfl⟩
+  obtain ⟨δ, hδdef⟩ : ∃ δ, δ = P.decrementn μ x d := ⟨_, rfl⟩
   rw [← hδdef] at hδ ⊢
   have hδ0 : 0 ≤ δ := hδdef ▸ Real.sqrt_nonneg _
-  have hδn : δ = P.norm2 (P.u x) (P.Gv d) := hδdef.trans (decrement_eq_norm2_on hP hx hd)
+  have hδn : δ = P.norm2n (P.u x) (P.Gv d) := hδdef.trans (decrement_eq_norm2_on hP hx hd)
   have h1δ : 0 < 1 - δ := by linarith
   have hQ : 0 ≤ 1 / 2 + δ / (3 * (1 - δ)) := by positivity
-  obtain ⟨sn, hsn⟩ : ∃ sn, sn = P.norm2 (P.u x) (P.Gv (y - x)) := ⟨_, rfl⟩
+  obtain ⟨sn, hsn⟩ : ∃ sn, sn = P.norm2n (P.u x) (P.Gv (y - x)) := ⟨_, rfl⟩
   have hsn0 : 0 ≤ sn := hsn ▸ Real.sqrt_nonneg _
   have hrk : ∀ k, localNorm (P.F k) (P.u x k) (P.G k (y - x)) ≤ sn := fun k => by
     rw [hsn]; exact localNorm_le_norm2 hP (P.u x) (P.Gv (y - x)) k
@@ -701,12 +727,12 @@ lemma newton_lower (hP : P.Standing) {V : Submodule ℝ X} {μ : ℝ} {x d y : X
     field_simp
     rfl
   suffices key : -(P.θmin * (δ ^ 2 * (1 / 2 + δ / (3 * (1 - δ))))) ≤
-      (P.φ μ y - P.φ μ x) * P.θmin by
-    have : -(δ ^ 2 * (1 / 2 + δ / (3 * (1 - δ)))) ≤ P.φ μ y - P.φ μ x := by
+      (P.φn μ y - P.φn μ x) * P.θmin by
+    have : -(δ ^ 2 * (1 / 2 + δ / (3 * (1 - δ)))) ≤ P.φn μ y - P.φn μ x := by
       have := key
       rw [neg_le, ← neg_mul, ← le_div_iff₀ hθ] at this
       rw [neg_le]
-      calc -(P.φ μ y - P.φ μ x) = -((P.φ μ y - P.φ μ x) * P.θmin) / P.θmin := by
+      calc -(P.φn μ y - P.φn μ x) = -((P.φn μ y - P.φn μ x) * P.θmin) / P.θmin := by
             field_simp
         _ ≤ δ ^ 2 * (1 / 2 + δ / (3 * (1 - δ))) := by
             rw [div_le_iff₀ hθ]; linarith
@@ -784,7 +810,7 @@ section Runs
 variable {P : ConicProgram X}
 
 lemma alg2_mem {V : ℕ → Submodule ℝ X} {J : ℕ} (hV : IsHierarchy V J) {βc β μ₀ : ℝ}
-    {x₀ : X} : ∀ m t, P.Alg2Reach V J βc β μ₀ x₀ m t → 1 ≤ t.1 ∧ t.2.2 - x₀ ∈ V t.1 := by
+    {x₀ : X} : ∀ m t, P.Alg2Reachn V J βc β μ₀ x₀ m t → 1 ≤ t.1 ∧ t.2.2 - x₀ ∈ V t.1 := by
   intro m t ht
   induction ht with
   | start => exact ⟨le_rfl, by simp⟩
@@ -798,9 +824,9 @@ lemma alg2_mem {V : ℕ → Submodule ℝ X} {J : ℕ} (hV : IsHierarchy V J) {�
 
 lemma alg2_level_start {V : ℕ → Submodule ℝ X} {J : ℕ} (hV : IsHierarchy V J) {βc β μ₀ : ℝ}
     {x₀ : X} :
-    ∀ m t, P.Alg2Reach V J βc β μ₀ x₀ m t → t.2.1 = 0 → 2 ≤ t.1 →
+    ∀ m t, P.Alg2Reachn V J βc β μ₀ x₀ m t → t.2.1 = 0 → 2 ≤ t.1 →
       t.2.2 - x₀ ∈ V (t.1 - 1) ∧
-      ∃ d, P.IsNewtonStepOn (V (t.1 - 1)) μ₀ t.2.2 d ∧ P.decrement μ₀ t.2.2 d ≤ βc := by
+      ∃ d, P.IsNewtonStepOn (V (t.1 - 1)) μ₀ t.2.2 d ∧ P.decrementn μ₀ t.2.2 d ≤ βc := by
   intro m t ht
   induction ht with
   | start => intro _ h; simp at h
@@ -813,35 +839,27 @@ lemma alg2_level_start {V : ℕ → Submodule ℝ X} {J : ℕ} (hV : IsHierarchy
 
 end Runs
 
-/-- **Lemma 4.13: the starting points of the levels.**  Let `u° = u(μ₀)` and
-`b̄(x) = θ_min⁻¹ ∑_k θ_k b_k(x)`, with `b_k` the Bregman distance of `F_k` from `u°_k`.
-(a) `φ(x; μ₀) - φ(x(μ₀); μ₀) = b̄(x)` for every strictly feasible `x`.
-(b) In a run of Algorithm 2 with `0 < β_c ≤ 1/4`, the point `x^{(i)}` at which the level `i ≥ 2`
-starts satisfies `φ(x^{(i)}; μ₀) ≤ φ(x̂_{i-1}; μ₀) + β_c²`; hence `Δ_1 ≤ b̄(x₀)`, and
-`Δ_i ≤ b̄(w) + β_c²` for every strictly feasible `w ∈ x₀ + V (i - 1)`.
-(c) If `x̂` minimizes `φ(·; μ₀)` on `x₀ + V`, `û = Gx̂ + a`, then every strictly feasible
-`x ∈ x₀ + V` with `φ(x; μ₀) ≤ φ(x̂; μ₀) + Δ` satisfies `‖G(x - x̂)‖_{û,∞} ≤ ϖ⁻¹(κ(û)² Δ)`, that is,
-`ϖ(‖G(x - x̂)‖_{û,∞}) ≤ κ(û)² Δ`, `ϖ` being increasing. -/
-theorem level_starts (P : ConicProgram X) (hP : P.Standing) {μ₀ : ℝ} (hμ₀ : 0 < μ₀) {xc : X}
+/-- Lemma 4.13 in the normalized units of `F_θ / θ_min`. -/
+theorem level_starts_n (P : ConicProgram X) (hP : P.Standing) {μ₀ : ℝ} (hμ₀ : 0 < μ₀) {xc : X}
     (hxc : P.IsCentral μ₀ xc) :
-    (∀ x, P.Interior x → P.φ μ₀ x - P.φ μ₀ xc = P.bbar xc x) ∧
+    (∀ x, P.Interior x → P.φn μ₀ x - P.φn μ₀ xc = P.bbarn xc x) ∧
     (∀ (V : ℕ → Submodule ℝ X) (J : ℕ) (βc β : ℝ) (x₀ : X), IsHierarchy V J → 0 < βc →
       βc ≤ β → β ≤ 1 / 4 → P.Interior x₀ →
-      (∀ xh, P.IsLevelMin μ₀ x₀ (V 1) xh → P.φ μ₀ x₀ - P.φ μ₀ xh ≤ P.bbar xc x₀) ∧
-      ∀ m i x, P.Alg2Reach V J βc β μ₀ x₀ m (i, 0, x) → 2 ≤ i →
-        (∀ xh, P.IsLevelMin μ₀ x₀ (V (i - 1)) xh → P.φ μ₀ x ≤ P.φ μ₀ xh + βc ^ 2) ∧
-        ∀ xh, P.IsLevelMin μ₀ x₀ (V i) xh → ∀ w, P.Interior w → w - x₀ ∈ V (i - 1) →
-          P.φ μ₀ x - P.φ μ₀ xh ≤ P.bbar xc w + βc ^ 2) ∧
-    ∀ (V : Submodule ℝ X) (x₀ xh : X), P.IsLevelMin μ₀ x₀ V xh →
-      ∀ (x : X) (Δ : ℝ), P.Interior x → x - x₀ ∈ V → P.φ μ₀ x ≤ P.φ μ₀ xh + Δ →
-        varpi (P.maxNorm (P.u xh) (P.Gv (x - xh))) ≤ P.kappa V (P.u xh) ^ 2 * Δ := by
+      (∀ xh, P.IsLevelMinn μ₀ x₀ (V 1) xh → P.φn μ₀ x₀ - P.φn μ₀ xh ≤ P.bbarn xc x₀) ∧
+      ∀ m i x, P.Alg2Reachn V J βc β μ₀ x₀ m (i, 0, x) → 2 ≤ i →
+        (∀ xh, P.IsLevelMinn μ₀ x₀ (V (i - 1)) xh → P.φn μ₀ x ≤ P.φn μ₀ xh + βc ^ 2) ∧
+        ∀ xh, P.IsLevelMinn μ₀ x₀ (V i) xh → ∀ w, P.Interior w → w - x₀ ∈ V (i - 1) →
+          P.φn μ₀ x - P.φn μ₀ xh ≤ P.bbarn xc w + βc ^ 2) ∧
+    ∀ (V : Submodule ℝ X) (x₀ xh : X), P.IsLevelMinn μ₀ x₀ V xh →
+      ∀ (x : X) (Δ : ℝ), P.Interior x → x - x₀ ∈ V → P.φn μ₀ x ≤ P.φn μ₀ xh + Δ →
+        varpi (P.maxNorm (P.u xh) (P.Gv (x - xh))) ≤ P.kappan V (P.u xh) ^ 2 * Δ := by
   have hθ := hP.θmin_pos
   -- (a) the Bregman identity
-  have ha : ∀ x, P.Interior x → P.φ μ₀ x - P.φ μ₀ xc = P.bbar xc x := by
+  have ha : ∀ x, P.Interior x → P.φn μ₀ x - P.φn μ₀ xc = P.bbarn xc x := by
     intro x hx
     have hfoc := hxc.gradPhi_eq_zero hP (x - xc)
     unfold gradPhi at hfoc
-    unfold φ bbar bregman
+    unfold φn bbarn bregman
     rw [eq_div_iff hθ.ne', sub_mul, div_mul_cancel₀ _ hθ.ne', div_mul_cancel₀ _ hθ.ne']
     have hu : ∀ k, P.u x k - P.u xc k = P.G k (x - xc) := fun k => u_sub_u x xc k
     simp only [hu, mul_sub, Finset.sum_sub_distrib]
@@ -849,7 +867,7 @@ theorem level_starts (P : ConicProgram X) (hP : P.Standing) {μ₀ : ℝ} (hμ�
     linarith
   refine ⟨ha, fun V J βc β x₀ hV hβc hβcβ hβ hx₀ => ⟨fun xh hxh => ?_, fun m i x hr hi => ?_⟩, ?_⟩
   · -- (b) on the first level
-    have h1 := hxc.2 xh hxh.1
+    have h1 := hxc.φn_le hP hxh.1
     have h2 := ha x₀ hx₀
     linarith
   · -- (b) at the start of the level `i ≥ 2`
@@ -857,15 +875,15 @@ theorem level_starts (P : ConicProgram X) (hP : P.Standing) {μ₀ : ℝ} (hμ�
     simp only at hxmem hd hdec
     have hx : P.Interior x :=
       (alg2_inv hP hV hβc hβcβ hβ hx₀ m _ hr).1
-    have hδ0 : 0 ≤ P.decrement μ₀ x d := Real.sqrt_nonneg _
-    have hδ4 : P.decrement μ₀ x d ≤ 1 / 4 := hdec.trans (hβcβ.trans hβ)
-    have key : ∀ y, P.Interior y → y - x₀ ∈ V (i - 1) → P.φ μ₀ x ≤ P.φ μ₀ y + βc ^ 2 := by
+    have hδ0 : 0 ≤ P.decrementn μ₀ x d := Real.sqrt_nonneg _
+    have hδ4 : P.decrementn μ₀ x d ≤ 1 / 4 := hdec.trans (hβcβ.trans hβ)
+    have key : ∀ y, P.Interior y → y - x₀ ∈ V (i - 1) → P.φn μ₀ x ≤ P.φn μ₀ y + βc ^ 2 := by
       intro y hy hyV
       have hyx : y - x ∈ V (i - 1) := by
         rw [show y - x = (y - x₀) - (x - x₀) by abel]
         exact (V (i - 1)).sub_mem hyV hxmem
       have hl := newton_lower hP hx hd (by linarith) hy hyx
-      set δ := P.decrement μ₀ x d
+      set δ := P.decrementn μ₀ x d
       have h1δ : 0 < 1 - δ := by linarith
       have hq : δ ^ 2 * (1 / 2 + δ / (3 * (1 - δ))) ≤ βc ^ 2 := by
         have h3 : δ / (3 * (1 - δ)) ≤ 1 / 2 := by
@@ -876,7 +894,7 @@ theorem level_starts (P : ConicProgram X) (hP : P.Standing) {μ₀ : ℝ} (hμ�
       linarith
     refine ⟨fun xh hxh => key xh hxh.1 hxh.2.1, fun xh hxh w hw hwV => ?_⟩
     have h1 := key w hw hwV
-    have h2 := hxc.2 xh hxh.1
+    have h2 := hxc.φn_le hP hxh.1
     have h3 := ha w hw
     linarith
   · -- (c) the distance to the minimizer on a level
@@ -885,7 +903,7 @@ theorem level_starts (P : ConicProgram X) (hP : P.Standing) {μ₀ : ℝ} (hμ�
       rw [show x - xh = (x - x₀) - (xh - x₀) by abel]
       exact V.sub_mem hxV hxh.2.1
     have hκb := kappaBound_kappa hP V (P.u xh)
-    have hκ0 : 0 ≤ P.kappa V (P.u xh) :=
+    have hκ0 : 0 ≤ P.kappan V (P.u xh) :=
       le_csInf ⟨1, zero_le_one, fun d _ => by rw [one_mul]; exact wMax_le_wTwo hP _ _⟩
         fun _ h => h.1
     have hlow := level_lower hP μ₀ hxh.1 hx
@@ -895,9 +913,9 @@ theorem level_starts (P : ConicProgram X) (hP : P.Standing) {μ₀ : ℝ} (hμ�
     rw [← hMdef]
     have hM0 : 0 ≤ M := hMdef ▸ wMax_nonneg _ _
     rcases hM0.lt_or_eq with hMpos | hMzero
-    · obtain ⟨sn, hsn⟩ : ∃ sn, sn = P.norm2 (P.u xh) (P.Gv (x - xh)) := ⟨_, rfl⟩
-      have hMs : M ≤ P.kappa V (P.u xh) * sn := by rw [hMdef, hsn]; exact hκb _ hhV
-      set κ := P.kappa V (P.u xh)
+    · obtain ⟨sn, hsn⟩ : ∃ sn, sn = P.norm2n (P.u xh) (P.Gv (x - xh)) := ⟨_, rfl⟩
+      have hMs : M ≤ P.kappan V (P.u xh) * sn := by rw [hMdef, hsn]; exact hκb _ hhV
+      set κ := P.kappan V (P.u xh)
       set R := κ * sn with hR
       have hRpos : 0 < R := lt_of_lt_of_le hMpos hMs
       have hκpos : 0 < κ := by
@@ -949,6 +967,60 @@ theorem level_starts (P : ConicProgram X) (hP : P.Standing) {μ₀ : ℝ} (hμ�
 
 /-! ### Tools for Theorem 4.14 -/
 
+/-- **Lemma 4.13: the starting points of the levels.**  Let `u° = u(μ₀)` and
+`b̄(x) = ∑_k θ_k b_k(x)`, with `b_k` the Bregman distance of `F_k` from `u°_k`.
+(a) `φ(x; μ₀) - φ(x(μ₀); μ₀) = b̄(x)` for every strictly feasible `x`.
+(b) In a run of Algorithm 2 with `0 < β_c ≤ 1/4`, the point `x^{(i)}` at which the level `i ≥ 2`
+starts satisfies `φ(x^{(i)}; μ₀) ≤ φ(x̂_{i-1}; μ₀) + θ_min β_c²`; hence `Δ_1 ≤ b̄(x₀)`, and
+`Δ_i ≤ b̄(w) + θ_min β_c²` for every strictly feasible `w ∈ x₀ + V (i - 1)`.
+(c) If `x̂` minimizes `φ(·; μ₀)` on `x₀ + V`, `û = Gx̂ + a`, then every strictly feasible
+`x ∈ x₀ + V` with `φ(x; μ₀) ≤ φ(x̂; μ₀) + Δ` satisfies `‖G(x - x̂)‖_{û,∞} ≤ ϖ⁻¹(κ(û)² Δ)`, that is,
+`ϖ(‖G(x - x̂)‖_{û,∞}) ≤ κ(û)² Δ`, `ϖ` being increasing. -/
+theorem level_starts (P : ConicProgram X) (hP : P.Standing) {μ₀ : ℝ} (hμ₀ : 0 < μ₀) {xc : X}
+    (hxc : P.IsCentral μ₀ xc) :
+    (∀ x, P.Interior x → P.φ μ₀ x - P.φ μ₀ xc = P.bbar xc x) ∧
+    (∀ (V : ℕ → Submodule ℝ X) (J : ℕ) (βc β : ℝ) (x₀ : X), IsHierarchy V J → 0 < βc →
+      βc ≤ β → β ≤ 1 / 4 → P.Interior x₀ →
+      (∀ xh, P.IsLevelMin μ₀ x₀ (V 1) xh → P.φ μ₀ x₀ - P.φ μ₀ xh ≤ P.bbar xc x₀) ∧
+      ∀ m i x, P.Alg2Reach V J βc β μ₀ x₀ m (i, 0, x) → 2 ≤ i →
+        (∀ xh, P.IsLevelMin μ₀ x₀ (V (i - 1)) xh →
+          P.φ μ₀ x ≤ P.φ μ₀ xh + P.θmin * βc ^ 2) ∧
+        ∀ xh, P.IsLevelMin μ₀ x₀ (V i) xh → ∀ w, P.Interior w → w - x₀ ∈ V (i - 1) →
+          P.φ μ₀ x - P.φ μ₀ xh ≤ P.bbar xc w + P.θmin * βc ^ 2) ∧
+    ∀ (V : Submodule ℝ X) (x₀ xh : X), P.IsLevelMin μ₀ x₀ V xh →
+      ∀ (x : X) (Δ : ℝ), P.Interior x → x - x₀ ∈ V → P.φ μ₀ x ≤ P.φ μ₀ xh + Δ →
+        varpi (P.maxNorm (P.u xh) (P.Gv (x - xh))) ≤ P.kappa V (P.u xh) ^ 2 * Δ := by
+  have hθ := hP.θmin_pos
+  obtain ⟨ha, hb, hc⟩ := level_starts_n P hP hμ₀ hxc
+  refine ⟨fun x hx => ?_, fun V J βc β x₀ hV hβc hβcβ hβ hx₀ => ?_, ?_⟩
+  · rw [φ_eq hP, φ_eq hP, bbar_eq hP, ← ha x hx]
+    ring
+  · obtain ⟨hb1, hb2⟩ := hb V J βc β x₀ hV hβc hβcβ hβ hx₀
+    refine ⟨fun xh hxh => ?_, fun m i x hr hi => ?_⟩
+    · have := hb1 xh ((isLevelMin_iff hP).1 hxh)
+      rw [φ_eq hP, φ_eq hP, bbar_eq hP]
+      nlinarith
+    · obtain ⟨h1, h2⟩ := hb2 m i x ((alg2Reach_iff hP).1 hr) hi
+      refine ⟨fun xh hxh => ?_, fun xh hxh w hw hwV => ?_⟩
+      · have := h1 xh ((isLevelMin_iff hP).1 hxh)
+        rw [φ_eq hP, φ_eq hP]
+        nlinarith
+      · have := h2 xh ((isLevelMin_iff hP).1 hxh) w hw hwV
+        rw [φ_eq hP, φ_eq hP, bbar_eq hP]
+        nlinarith
+  · intro V x₀ xh hxh x Δ hx hxV hφ
+    have hφn : P.φn μ₀ x ≤ P.φn μ₀ xh + Δ / P.θmin := by
+      rw [φ_eq hP, φ_eq hP] at hφ
+      have : P.θmin * P.φn μ₀ x ≤ P.θmin * (P.φn μ₀ xh + Δ / P.θmin) := by
+        rw [mul_add, mul_div_cancel₀ _ hθ.ne']
+        exact hφ
+      exact le_of_mul_le_mul_left this hθ
+    have h := hc V x₀ xh ((isLevelMin_iff hP).1 hxh) x (Δ / P.θmin) hx hxV hφn
+    rw [kappa_eq hP, mul_pow, inv_pow, Real.sq_sqrt hθ.le]
+    calc varpi (P.maxNorm (P.u xh) (P.Gv (x - xh)))
+        ≤ P.kappan V (P.u xh) ^ 2 * (Δ / P.θmin) := h
+      _ = P.θmin⁻¹ * P.kappan V (P.u xh) ^ 2 * Δ := by ring
+
 section InitialTools
 
 variable {P : ConicProgram X}
@@ -956,7 +1028,7 @@ variable {P : ConicProgram X}
 /-- The iterates of the loop on a level stay strictly feasible and in `xs + V`, and `φ`
 decreases along them. -/
 lemma levelRun_basic {V : Submodule ℝ X} {μ βi : ℝ} {xs : X} (hxs : P.Interior xs) :
-    ∀ m x, P.LevelRun V μ βi xs m x → P.Interior x ∧ x - xs ∈ V ∧ P.φ μ x ≤ P.φ μ xs := by
+    ∀ m x, P.LevelRunn V μ βi xs m x → P.Interior x ∧ x - xs ∈ V ∧ P.φn μ x ≤ P.φn μ xs := by
   intro m x hr
   induction hr with
   | start => exact ⟨hxs, by simp, le_rfl⟩
@@ -967,12 +1039,12 @@ lemma levelRun_basic {V : Submodule ℝ X} {μ βi : ℝ} {xs : X} (hxs : P.Inte
     · rw [show x + (1 / 2 : ℝ) ^ m' • d - xs = (x - xs) + (1 / 2 : ℝ) ^ m' • d by abel]
       exact V.add_mem hxV (V.smul_mem _ hd.1)
     · have h2 := hArm.2
-      have : 0 ≤ (1 / 2 : ℝ) ^ m' * P.decrement μ x d ^ 2 / 4 := by positivity
+      have : 0 ≤ (1 / 2 : ℝ) ^ m' * P.decrementn μ x d ^ 2 / 4 := by positivity
       linarith
 
 /-- On the zero level the loop takes no step. -/
 lemma levelRun_bot {V : Submodule ℝ X} (hV : V = ⊥) {μ βi : ℝ} (hβi : 0 ≤ βi) {xs : X} :
-    ∀ m x, P.LevelRun V μ βi xs m x → m = 0 := by
+    ∀ m x, P.LevelRunn V μ βi xs m x → m = 0 := by
   intro m x hr
   cases hr with
   | start => rfl
@@ -981,38 +1053,38 @@ lemma levelRun_bot {V : Submodule ℝ X} (hV : V = ⊥) {μ βi : ℝ} (hβi : 0
     obtain ⟨d, hd, hrad, -⟩ := hstep
     have hd0 : d = 0 := by rw [hV] at hd; exact (Submodule.mem_bot ℝ).1 hd.1
     subst hd0
-    have h0 : P.decrement μ y 0 = 0 := by simp [decrement, gradPhi]
+    have h0 : P.decrementn μ y 0 = 0 := by simp [decrementn, gradPhi]
     linarith
 
 /-- Every state of a run of Algorithm 2 is reached by the loop on its level, run from the point
 at which the level starts. -/
 lemma alg2_levelRun {V : ℕ → Submodule ℝ X} {J : ℕ} {βc β μ₀ : ℝ} {x₀ : X} :
-    ∀ m t, P.Alg2Reach V J βc β μ₀ x₀ m t → ∃ m' xs,
-      P.Alg2Reach V J βc β μ₀ x₀ m' (t.1, 0, xs) ∧
-      P.LevelRun (V t.1) μ₀ (levelRad J βc β t.1) xs t.2.1 t.2.2 ∧ m = m' + t.2.1 := by
+    ∀ m t, P.Alg2Reachn V J βc β μ₀ x₀ m t → ∃ m' xs,
+      P.Alg2Reachn V J βc β μ₀ x₀ m' (t.1, 0, xs) ∧
+      P.LevelRunn (V t.1) μ₀ (levelRad J βc β t.1) xs t.2.1 t.2.2 ∧ m = m' + t.2.1 := by
   intro m t ht
   induction ht with
-  | start => exact ⟨0, x₀, Alg2Reach.start, LevelRun.start, rfl⟩
+  | start => exact ⟨0, x₀, Alg2Reachn.start, LevelRunn.start, rfl⟩
   | @step m i mi x x' _ hstep ih =>
     obtain ⟨m', xs, h1, h2, h3⟩ := ih
     dsimp only at h1 h2 h3 ⊢
-    exact ⟨m', xs, h1, LevelRun.step h2 hstep, by omega⟩
+    exact ⟨m', xs, h1, LevelRunn.step h2 hstep, by omega⟩
   | @next m i mi x hr hdone hiJ ih =>
-    exact ⟨m, x, Alg2Reach.next hr hdone hiJ, LevelRun.start, rfl⟩
+    exact ⟨m, x, Alg2Reachn.next hr hdone hiJ, LevelRunn.start, rfl⟩
 
 /-- Conversely, a run of the loop on the level from a reached state is reached. -/
 lemma alg2_of_levelRun {V : ℕ → Submodule ℝ X} {J : ℕ} {βc β μ₀ : ℝ} {x₀ : X} {m' i mi' : ℕ}
-    {xs : X} (h : P.Alg2Reach V J βc β μ₀ x₀ m' (i, mi', xs)) :
-    ∀ p x, P.LevelRun (V i) μ₀ (levelRad J βc β i) xs p x →
-      P.Alg2Reach V J βc β μ₀ x₀ (m' + p) (i, mi' + p, x) := by
+    {xs : X} (h : P.Alg2Reachn V J βc β μ₀ x₀ m' (i, mi', xs)) :
+    ∀ p x, P.LevelRunn (V i) μ₀ (levelRad J βc β i) xs p x →
+      P.Alg2Reachn V J βc β μ₀ x₀ (m' + p) (i, mi' + p, x) := by
   intro p x hr
   induction hr with
   | start => simpa using h
-  | @step p x x' _ hstep ih => exact Alg2Reach.step ih hstep
+  | @step p x x' _ hstep ih => exact Alg2Reachn.step ih hstep
 
 /-- The first level starts at `x₀`. -/
 lemma alg2_first {V : ℕ → Submodule ℝ X} {J : ℕ} (hV : IsHierarchy V J) {βc β μ₀ : ℝ} {x₀ : X} :
-    ∀ m t, P.Alg2Reach V J βc β μ₀ x₀ m t → t.1 = 1 → t.2.1 = 0 → t.2.2 = x₀ := by
+    ∀ m t, P.Alg2Reachn V J βc β μ₀ x₀ m t → t.1 = 1 → t.2.1 = 0 → t.2.2 = x₀ := by
   intro m t ht
   induction ht with
   | start => intro _ _; rfl
@@ -1024,11 +1096,11 @@ lemma alg2_first {V : ℕ → Submodule ℝ X} {J : ℕ} (hV : IsHierarchy V J) 
     omega
 
 /-- The infimum of `φ` over a level is the value at a minimizer. -/
-lemma IsLevelMin.affMin_eq {μ₀ : ℝ} {x₀ xh xs : X} {V : Submodule ℝ X}
-    (h : P.IsLevelMin μ₀ x₀ V xh) (hxs : xs - x₀ ∈ V) : P.affMin μ₀ xs V = P.φ μ₀ xh := by
+lemma IsLevelMinn.affMin_eq {μ₀ : ℝ} {x₀ xh xs : X} {V : Submodule ℝ X}
+    (h : P.IsLevelMinn μ₀ x₀ V xh) (hxs : xs - x₀ ∈ V) : P.affMinn μ₀ xs V = P.φn μ₀ xh := by
   have hmem : xh ∈ {x | P.Interior x ∧ x - xs ∈ V} := ⟨h.1, by
     rw [show xh - xs = (xh - x₀) - (xs - x₀) by abel]; exact V.sub_mem h.2.1 hxs⟩
-  have hleast : IsLeast (P.φ μ₀ '' {x | P.Interior x ∧ x - xs ∈ V}) (P.φ μ₀ xh) := by
+  have hleast : IsLeast (P.φn μ₀ '' {x | P.Interior x ∧ x - xs ∈ V}) (P.φn μ₀ xh) := by
     refine ⟨⟨xh, hmem, rfl⟩, ?_⟩
     rintro _ ⟨y, ⟨hy, hyV⟩, rfl⟩
     refine h.2.2 y hy ?_
@@ -1036,21 +1108,21 @@ lemma IsLevelMin.affMin_eq {μ₀ : ℝ} {x₀ xh xs : X} {V : Submodule ℝ X}
     exact V.add_mem hyV hxs
   exact hleast.csInf_eq
 
-lemma kappaBound_one (hP : P.Standing) (V : Submodule ℝ X) (y : P.Y) : P.KappaBound V y 1 :=
+lemma kappaBound_one (hP : P.Standing) (V : Submodule ℝ X) (y : P.Y) : P.KappaBoundn V y 1 :=
   fun _ _ => by rw [one_mul]; exact wMax_le_wTwo hP _ _
 
-lemma KappaBound.min {V : Submodule ℝ X} {y : P.Y} {κ₁ κ₂ : ℝ} (h₁ : P.KappaBound V y κ₁)
-    (h₂ : P.KappaBound V y κ₂) : P.KappaBound V y (min κ₁ κ₂) := by
+lemma KappaBoundn.min {V : Submodule ℝ X} {y : P.Y} {κ₁ κ₂ : ℝ} (h₁ : P.KappaBoundn V y κ₁)
+    (h₂ : P.KappaBoundn V y κ₂) : P.KappaBoundn V y (min κ₁ κ₂) := by
   intro d hd
-  have hn : 0 ≤ P.norm2 y (P.Gv d) := Real.sqrt_nonneg _
+  have hn : 0 ≤ P.norm2n y (P.Gv d) := Real.sqrt_nonneg _
   rw [min_mul_of_nonneg _ _ hn]
   exact le_min (h₁ d hd) (h₂ d hd)
 
-lemma kappa_le {V : Submodule ℝ X} {y : P.Y} {κ : ℝ} (h : P.KappaBound V y κ) (hκ : 0 ≤ κ) :
-    P.kappa V y ≤ κ :=
+lemma kappa_le {V : Submodule ℝ X} {y : P.Y} {κ : ℝ} (h : P.KappaBoundn V y κ) (hκ : 0 ≤ κ) :
+    P.kappan V y ≤ κ :=
   csInf_le ⟨0, fun _ h => h.1⟩ ⟨hκ, h⟩
 
-lemma kappa_nonneg (hP : P.Standing) (V : Submodule ℝ X) (y : P.Y) : 0 ≤ P.kappa V y :=
+lemma kappa_nonneg (hP : P.Standing) (V : Submodule ℝ X) (y : P.Y) : 0 ≤ P.kappan V y :=
   le_csInf ⟨1, zero_le_one, kappaBound_one hP V y⟩ fun _ h => h.1
 
 /-- A nonzero level carries a field with a nonzero nodal value. -/
@@ -1063,17 +1135,17 @@ lemma exists_node_ne (hP : P.Standing) {V : Submodule ℝ X} (hV : V ≠ ⊥) :
   exact hd0 (hP.injective d (funext h))
 
 /-- On a nonzero level every bound for `κ_i` is at least `θ_min^{1/2}`. -/
-lemma KappaBound.sqrt_θmin_le (hP : P.Standing) {V : Submodule ℝ X} (hV : V ≠ ⊥) {y : P.Y}
-    (hy : ∀ k, y k ∈ interior (P.K k)) {κ : ℝ} (h : P.KappaBound V y κ) :
+lemma KappaBoundn.sqrt_θmin_le (hP : P.Standing) {V : Submodule ℝ X} (hV : V ≠ ⊥) {y : P.Y}
+    (hy : ∀ k, y k ∈ interior (P.K k)) {κ : ℝ} (h : P.KappaBoundn V y κ) :
     Real.sqrt P.θmin ≤ κ := by
   obtain ⟨d, hd, k, hk⟩ := exists_node_ne hP hV
   have hpos : 0 < P.maxNorm y (P.Gv d) :=
     lt_of_lt_of_le (localNorm_pos (hP.barrier k) (hy k) hk) (wNorm_le_wMax (P.H y) (P.Gv d) k)
-  have h2 : P.norm2 y (P.Gv d) ≤ 1 / Real.sqrt P.θmin * P.maxNorm y (P.Gv d) :=
+  have h2 : P.norm2n y (P.Gv d) ≤ 1 / Real.sqrt P.θmin * P.maxNorm y (P.Gv d) :=
     wTwo_le_wMax hP (P.H y) (P.Gv d)
   have h1 := h d hd
   have hs : 0 < Real.sqrt P.θmin := Real.sqrt_pos.2 hP.θmin_pos
-  have hn : 0 ≤ P.norm2 y (P.Gv d) := Real.sqrt_nonneg _
+  have hn : 0 ≤ P.norm2n y (P.Gv d) := Real.sqrt_nonneg _
   have hκ : 0 ≤ κ := by
     by_contra hneg
     push_neg at hneg
@@ -1094,12 +1166,12 @@ lemma kappaBound_of_equiv (hP : P.Standing) {V : Submodule ℝ X} {y : P.Y} {c C
     (hc : 0 < c) (hm : 0 ≤ m)
     (hy : ∀ k w, c * ‖w‖ ≤ localNorm (P.F k) (y k) w ∧ localNorm (P.F k) (y k) w ≤ C * ‖w‖)
     (hI : ∀ d ∈ V, ∀ k, ‖P.G k d‖ ≤ CI * Real.sqrt m * Real.sqrt (∑ j, P.θ j * ‖P.G j d‖ ^ 2)) :
-    P.KappaBound V y (C / c * CI * Real.sqrt (m * P.θmin)) := by
+    P.KappaBoundn V y (C / c * CI * Real.sqrt (m * P.θmin)) := by
   intro d hd
   have hθ := hP.θmin_pos
   obtain ⟨s, hs⟩ : ∃ s, s = Real.sqrt (∑ j, P.θ j * ‖P.G j d‖ ^ 2) := ⟨_, rfl⟩
   have hs0 : 0 ≤ s := hs ▸ Real.sqrt_nonneg _
-  have hn0 : 0 ≤ P.norm2 y (P.Gv d) := Real.sqrt_nonneg _
+  have hn0 : 0 ≤ P.norm2n y (P.Gv d) := Real.sqrt_nonneg _
   by_cases hz : ∀ k, P.G k d = 0
   · -- the zero field
     have hGd : P.Gv d = 0 := funext hz
@@ -1108,10 +1180,10 @@ lemma kappaBound_of_equiv (hP : P.Standing) {V : Submodule ℝ X} {y : P.Y} {c C
       rw [hGd]
       exact (localNorm_zero_right (P.F k) (y k)).le
     rw [hm0]
-    have : 0 ≤ C / c * CI * Real.sqrt (m * P.θmin) * P.norm2 y (P.Gv d) := by
+    have : 0 ≤ C / c * CI * Real.sqrt (m * P.θmin) * P.norm2n y (P.Gv d) := by
       rw [hGd]
-      have : P.norm2 y 0 = 0 := by
-        unfold norm2
+      have : P.norm2n y 0 = 0 := by
+        unfold norm2n
         simp only [Pi.zero_apply]
         simp [localNorm_zero_right]
       rw [this, mul_zero]
@@ -1134,8 +1206,8 @@ lemma kappaBound_of_equiv (hP : P.Standing) {V : Submodule ℝ X} {y : P.Y} {c C
       show localNorm (P.F k) (y k) (P.G k d) ≤ C * (CI * Real.sqrt m * s)
       exact (hy k _).2.trans (mul_le_mul_of_nonneg_left (hs ▸ hI d hd k) hC)
     -- the weighted `ℓ²` norm
-    have hl2 : c * s ≤ Real.sqrt P.θmin * P.norm2 y (P.Gv d) := by
-      have hb : 0 ≤ Real.sqrt P.θmin * P.norm2 y (P.Gv d) := mul_nonneg (Real.sqrt_nonneg _) hn0
+    have hl2 : c * s ≤ Real.sqrt P.θmin * P.norm2n y (P.Gv d) := by
+      have hb : 0 ≤ Real.sqrt P.θmin * P.norm2n y (P.Gv d) := mul_nonneg (Real.sqrt_nonneg _) hn0
       apply le_of_sq_le_sq_of_nonneg hb
       rw [mul_pow, mul_pow, Real.sq_sqrt hθ.le, norm2_sq hP, hs,
         Real.sq_sqrt (Finset.sum_nonneg fun j _ => mul_nonneg (hP.θ_pos j).le (sq_nonneg _)),
@@ -1151,15 +1223,15 @@ lemma kappaBound_of_equiv (hP : P.Standing) {V : Submodule ℝ X} {y : P.Y} {c C
     rw [Real.sqrt_mul hm]
     calc P.maxNorm y (P.Gv d) ≤ C * (CI * Real.sqrt m * s) := hmax
       _ = C / c * (CI * Real.sqrt m) * (c * s) := by field_simp
-      _ ≤ C / c * (CI * Real.sqrt m) * (Real.sqrt P.θmin * P.norm2 y (P.Gv d)) :=
+      _ ≤ C / c * (CI * Real.sqrt m) * (Real.sqrt P.θmin * P.norm2n y (P.Gv d)) :=
           mul_le_mul_of_nonneg_left hl2 (mul_nonneg (div_nonneg hC hc.le) hCIm)
-      _ = C / c * CI * (Real.sqrt m * Real.sqrt P.θmin) * P.norm2 y (P.Gv d) := by ring
+      _ = C / c * CI * (Real.sqrt m * Real.sqrt P.θmin) * P.norm2n y (P.Gv d) := by ring
 
 /-- **Moving the point within `1/4` in the per-node local norm costs at most the factor `16/9`
 in `κ_i`** (Theorem 2.1(a) at each node). -/
-lemma KappaBound.near (hP : P.Standing) {V : Submodule ℝ X} {y y' : P.Y}
-    (hy : ∀ k, y k ∈ interior (P.K k)) {κ : ℝ} (hκ : 0 ≤ κ) (h : P.KappaBound V y κ)
-    (hρ : P.maxNorm y (y' - y) < 1 / 4) : P.KappaBound V y' (16 / 9 * κ) := by
+lemma KappaBoundn.near (hP : P.Standing) {V : Submodule ℝ X} {y y' : P.Y}
+    (hy : ∀ k, y k ∈ interior (P.K k)) {κ : ℝ} (hκ : 0 ≤ κ) (h : P.KappaBoundn V y κ)
+    (hρ : P.maxNorm y (y' - y) < 1 / 4) : P.KappaBoundn V y' (16 / 9 * κ) := by
   intro d hd
   obtain ⟨ρ, hρdef⟩ : ∃ ρ, ρ = P.maxNorm y (y' - y) := ⟨_, rfl⟩
   have hρ0 : 0 ≤ ρ := hρdef ▸ wMax_nonneg _ _
@@ -1192,8 +1264,8 @@ lemma KappaBound.near (hP : P.Standing) {V : Submodule ℝ X} {y y' : P.Y}
     wMax_le' (mul_nonneg (by norm_num) (wMax_nonneg _ _)) fun k =>
       (hloc k _).1.trans (mul_le_mul_of_nonneg_left (wNorm_le_wMax (P.H y) (P.Gv d) k)
         (by norm_num))
-  have hn2 : P.norm2 y (P.Gv d) ≤ 4 / 3 * P.norm2 y' (P.Gv d) := by
-    have hb : 0 ≤ 4 / 3 * P.norm2 y' (P.Gv d) := mul_nonneg (by norm_num) (Real.sqrt_nonneg _)
+  have hn2 : P.norm2n y (P.Gv d) ≤ 4 / 3 * P.norm2n y' (P.Gv d) := by
+    have hb : 0 ≤ 4 / 3 * P.norm2n y' (P.Gv d) := mul_nonneg (by norm_num) (Real.sqrt_nonneg _)
     apply le_of_sq_le_sq_of_nonneg hb
     rw [norm2_sq hP, mul_pow, norm2_sq hP, Finset.mul_sum]
     refine Finset.sum_le_sum fun k _ => ?_
@@ -1203,12 +1275,12 @@ lemma KappaBound.near (hP : P.Standing) {V : Submodule ℝ X} {y y' : P.Y}
       rw [← mul_pow]; exact pow_le_pow_left₀ h0 (hloc k _).2 2
     have hw : 0 ≤ P.θ k / P.θmin := div_nonneg (hP.θ_pos k).le hP.θmin_pos.le
     nlinarith [mul_le_mul_of_nonneg_left hsq hw]
-  have hn0 : 0 ≤ P.norm2 y (P.Gv d) := Real.sqrt_nonneg _
+  have hn0 : 0 ≤ P.norm2n y (P.Gv d) := Real.sqrt_nonneg _
   calc P.maxNorm y' (P.Gv d) ≤ 4 / 3 * P.maxNorm y (P.Gv d) := hmax
-    _ ≤ 4 / 3 * (κ * P.norm2 y (P.Gv d)) := mul_le_mul_of_nonneg_left (h d hd) (by norm_num)
-    _ ≤ 4 / 3 * (κ * (4 / 3 * P.norm2 y' (P.Gv d))) :=
+    _ ≤ 4 / 3 * (κ * P.norm2n y (P.Gv d)) := mul_le_mul_of_nonneg_left (h d hd) (by norm_num)
+    _ ≤ 4 / 3 * (κ * (4 / 3 * P.norm2n y' (P.Gv d))) :=
         mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hn2 hκ) (by norm_num)
-    _ = 16 / 9 * κ * P.norm2 y' (P.Gv d) := by ring
+    _ = 16 / 9 * κ * P.norm2n y' (P.Gv d) := by ring
 
 end InitialTools
 
@@ -1337,23 +1409,8 @@ theorem exists_bregman_bound (hF : IsLHSCBarrier K F ϑ) {S₀ S₁ : Set E} (hS
 end BarrierTools
 
 set_option maxHeartbeats 400000 in
-/-- **Theorem 4.14: the multigrid initial phase.**  Consider the conic programs with the same cone
-`K₀ ⊆ ℝ^N` and barrier `F₀` at every node, with levels `V 1 ⊆ ⋯ ⊆ V J = X` of dimensions `m i`
-that increase with `i`, depend only on `i` and satisfy `m (i + 1) ≤ ρ m i`, and suppose, with
-constants independent of the problem:
-(H1) the nodal values of `u° = u(μ₀)` and of every `û_i = Gx̂_i + a` lie in a compact set
-`𝒦 ⊆ int K₀`, on which `c_𝒦 |w| ≤ ‖w‖_u ≤ C_𝒦 |w|`;
-(H2) `|v_k| ≤ C_I m_i^{1/2} (∑_j θ_j |v_j|²)^{1/2}` for every node `k`, level `i` and `v ∈ G V i`;
-(H3) every level `i` contains a `w ∈ x₀ + V i` with `|(Gw + a - u°)_k| ≤ C_A / m_i` at every node;
-(H4) on the levels `i ≤ i₀`, where `C̄ ρ / m_{i₀} ≤ 1/100` and `C_𝒦 C_A / m_{i₀} ≤ 1/2` with
-`C̄ = (C_𝒦² C_I C_A / c_𝒦)²`, the nodal values of every iterate of Algorithm 2 lie in a compact
-set `𝒦' ⊆ int K₀`.
-Let `0 < β_c ≤ β ≤ 1/4` and `β_c ≤ 1/10`.  Then the loop on each level `i > i₀` takes at most
-`12 + log₂ log(θ_min^{-1/2} / β_c)` Newton steps, the loop on each level `i ≤ i₀` at most
-`C + log₂ log(θ_min^{-1/2} / β_c)`, with `C` independent of the problem, and Algorithm 2 stops
-after at most `i₀ C + J (12 + log₂ log(θ_min^{-1/2} / β_c))` Newton steps.  (The paper takes for
-`i₀` the first such level; any such level `i₀ ≥ 1` will do, the levels being numbered from `1`.) -/
-theorem multigrid_initial_phase {N₀ : ℕ} (K0 : Set (EuclideanSpace ℝ (Fin N₀)))
+/-- Theorem 4.14 in the normalized units of `F_θ / θ_min`. -/
+theorem multigrid_initial_phase_n {N₀ : ℕ} (K0 : Set (EuclideanSpace ℝ (Fin N₀)))
     (F0 : EuclideanSpace ℝ (Fin N₀) → ℝ) (ϑ0 : ℝ) (Kc Kc' : Set (EuclideanSpace ℝ (Fin N₀)))
     (hKc : IsCompact Kc) (hKc' : IsCompact Kc') (hKcK : Kc ⊆ interior K0)
     (hKc'K : Kc' ⊆ interior K0) {cK CK CI CA ρ : ℝ} (hcK : 0 < cK)
@@ -1372,19 +1429,19 @@ theorem multigrid_initial_phase {N₀ : ℕ} (K0 : Set (EuclideanSpace ℝ (Fin 
       P.IsCentral μ₀ xc → 0 < βc → βc ≤ β → β ≤ 1 / 4 → βc ≤ 1 / 10 →
       -- (H1)
       (∀ k, P.u xc k ∈ Kc) →
-      (∀ i, 1 ≤ i → i ≤ J → ∀ xh, P.IsLevelMin μ₀ x₀ (V i) xh → ∀ k, P.u xh k ∈ Kc) →
+      (∀ i, 1 ≤ i → i ≤ J → ∀ xh, P.IsLevelMinn μ₀ x₀ (V i) xh → ∀ k, P.u xh k ∈ Kc) →
       -- (H2)
       (∀ i, 1 ≤ i → i ≤ J → ∀ d ∈ V i, ∀ k,
         ‖P.G k d‖ ≤ CI * Real.sqrt (mdim i) * Real.sqrt (∑ j, θ j * ‖P.G j d‖ ^ 2)) →
       -- (H3)
       (∀ i, 1 ≤ i → i ≤ J → ∃ w, w - x₀ ∈ V i ∧ ∀ k, ‖P.u w k - P.u xc k‖ ≤ CA / mdim i) →
       -- (H4)
-      (∀ m i mi x, P.Alg2Reach V J βc β μ₀ x₀ m (i, mi, x) → i ≤ i₀ → ∀ k, P.u x k ∈ Kc') →
-      (∀ m i mi x, P.Alg2Reach V J βc β μ₀ x₀ m (i, mi, x) → i₀ < i →
+      (∀ m i mi x, P.Alg2Reachn V J βc β μ₀ x₀ m (i, mi, x) → i ≤ i₀ → ∀ k, P.u x k ∈ Kc') →
+      (∀ m i mi x, P.Alg2Reachn V J βc β μ₀ x₀ m (i, mi, x) → i₀ < i →
         (mi : ℝ) ≤ 12 + Real.logb 2 (Real.log (1 / Real.sqrt P.θmin / βc))) ∧
-      (∀ m i mi x, P.Alg2Reach V J βc β μ₀ x₀ m (i, mi, x) → i ≤ i₀ →
+      (∀ m i mi x, P.Alg2Reachn V J βc β μ₀ x₀ m (i, mi, x) → i ≤ i₀ →
         (mi : ℝ) ≤ C + Real.logb 2 (Real.log (1 / Real.sqrt P.θmin / βc))) ∧
-      ∀ m t, P.Alg2Reach V J βc β μ₀ x₀ m t →
+      ∀ m t, P.Alg2Reachn V J βc β μ₀ x₀ m t →
         (m : ℝ) ≤ i₀ * C + J * (12 + Real.logb 2 (Real.log (1 / Real.sqrt P.θmin / βc))) := by
   open ConicProgram in
   by_cases hbar : IsRegularCone K0 ∧ IsLHSCBarrier K0 F0 ϑ0
@@ -1447,10 +1504,10 @@ theorem multigrid_initial_phase {N₀ : ℕ} (K0 : Set (EuclideanSpace ℝ (Fin 
     have h2 : ρ * mdim i₀ < 0 := mul_neg_of_neg_of_pos h (hmpos i₀ hi₀1)
     have h3 : (0 : ℝ) ≤ mdim (i₀ + 1) := Nat.cast_nonneg _
     linarith
-  obtain ⟨-, hlb, hlc⟩ := level_starts P hP hμ₀ hxc
+  obtain ⟨-, hlb, hlc⟩ := level_starts_n P hP hμ₀ hxc
   obtain ⟨hlb1, hlb2⟩ := hlb V J βc β x₀ hV hβc hβcβ hβ hx₀
   /- The levels `i ≤ i₀`. -/
-  have hlow : ∀ m i mi x, P.Alg2Reach V J βc β μ₀ x₀ m (i, mi, x) → i ≤ i₀ →
+  have hlow : ∀ m i mi x, P.Alg2Reachn V J βc β μ₀ x₀ m (i, mi, x) → i ≤ i₀ →
       (mi : ℝ) ≤ Cs + L := by
     intro m i mi x hr hii₀
     obtain ⟨m', xs, hstart, hrun, -⟩ := alg2_levelRun m _ hr
@@ -1465,31 +1522,32 @@ theorem multigrid_initial_phase {N₀ : ℕ} (K0 : Set (EuclideanSpace ℝ (Fin 
       rw [Nat.cast_zero]
       linarith
     -- the iterates of the level have their nodal values in `𝒦'`
-    have hiter : ∀ p y, P.LevelRun (V i) μ₀ (levelRad J βc β i) xs p y → ∀ k, P.u y k ∈ Kc' :=
+    have hiter : ∀ p y, P.LevelRunn (V i) μ₀ (levelRad J βc β i) xs p y → ∀ k, P.u y k ∈ Kc' :=
       fun p y hp k => hH4 _ _ _ _ (alg2_of_levelRun hstart p y hp) hii₀ k
     obtain ⟨κ₂, hκ₂⟩ : ∃ κ₂ : ℝ, κ₂ = C' / c' * CI * Real.sqrt (mdim i * P.θmin) := ⟨_, rfl⟩
-    have hS : ∀ p y, P.LevelRun (V i) μ₀ (levelRad J βc β i) xs p y →
-        P.KappaBound (V i) (P.u y) (min 1 κ₂) := by
+    have hS : ∀ p y, P.LevelRunn (V i) μ₀ (levelRad J βc β i) xs p y →
+        P.KappaBoundn (V i) (P.u y) (min 1 κ₂) := by
       intro p y hp
       refine (kappaBound_one hP _ _).min ?_
       rw [hκ₂]
       exact kappaBound_of_equiv hP hc' (Nat.cast_nonneg _)
         (fun k w => hequiv' _ (hiter p y hp k) w) (hH2 i hi1 hiJ)
     have hκge : Real.sqrt P.θmin ≤ min 1 κ₂ :=
-      (hS 0 xs LevelRun.start).sqrt_θmin_le hP hVi hxs
+      (hS 0 xs LevelRunn.start).sqrt_θmin_le hP hVi hxs
     have hκpos : 0 < min 1 κ₂ := lt_of_lt_of_le hsθ hκge
     obtain ⟨xh, hxh⟩ := exists_levelMin hP hμ₀ hx₀ (V i)
+    replace hxh := (isLevelMin_iff hP).1 hxh
     obtain ⟨a', p', hmi, ha', hp'⟩ := one_level_split P hP hμ₀ (lt_of_lt_of_le hβc hβi.1)
       hβi.2 hκpos (min_le_left _ _) hxs hS mi x hrun
     rw [hxh.affMin_eq hxsV] at ha'
     -- the gap `Δ_i ≤ B/θ_min + β_c²`, with `w = x₀` in Lemma 4.13(b)
-    have hΔ : P.φ μ₀ xs - P.φ μ₀ xh ≤ max B 0 / P.θmin + βc ^ 2 := by
-      have hb : P.bbar xc x₀ ≤ max B 0 / P.θmin := by
-        unfold bbar
+    have hΔ : P.φn μ₀ xs - P.φn μ₀ xh ≤ max B 0 / P.θmin + βc ^ 2 := by
+      have hb : P.bbarn xc x₀ ≤ max B 0 / P.θmin := by
+        unfold bbarn
         apply div_le_div_of_nonneg_right _ hθ.le
         calc ∑ k, P.θ k * bregman (P.F k) (P.u xc k) (P.u x₀ k) ≤ ∑ k, P.θ k * max B 0 :=
               Finset.sum_le_sum fun k _ => mul_le_mul_of_nonneg_left
-                ((hB _ (hH1a k) _ (hH4 0 1 0 x₀ Alg2Reach.start hi₀1 k)).trans
+                ((hB _ (hH1a k) _ (hH4 0 1 0 x₀ Alg2Reachn.start hi₀1 k)).trans
                   (le_max_left _ _)) (hP.θ_pos k).le
           _ = max B 0 := by rw [← Finset.sum_mul, hP.θ_sum, one_mul]
       rcases (show i = 1 ∨ 2 ≤ i by omega) with h1 | h2
@@ -1500,18 +1558,18 @@ theorem multigrid_initial_phase {N₀ : ℕ} (K0 : Set (EuclideanSpace ℝ (Fin 
         nlinarith [sq_nonneg βc]
       · have := (hlb2 m' i xs hstart h2).2 xh hxh x₀ hx₀ (by simp)
         linarith
-    have hΔ0 : 0 ≤ P.φ μ₀ xs - P.φ μ₀ xh := sub_nonneg.2 (hxh.2.2 xs hxs hxsV)
+    have hΔ0 : 0 ≤ P.φn μ₀ xs - P.φn μ₀ xh := sub_nonneg.2 (hxh.2.2 xs hxs hxsV)
     have hκ₂sq : κ₂ ^ 2 = (C' / c') ^ 2 * CI ^ 2 * (mdim i * P.θmin) := by
       rw [hκ₂, mul_pow, mul_pow, Real.sq_sqrt (by positivity)]
     have hmi_le : (mdim i : ℝ) ≤ mdim i₀ := Nat.cast_le.2 (hm.monotone hii₀)
-    have key : (min 1 κ₂) ^ 2 * (P.φ μ₀ xs - P.φ μ₀ xh) ≤
+    have key : (min 1 κ₂) ^ 2 * (P.φn μ₀ xs - P.φn μ₀ xh) ≤
         (C' / c') ^ 2 * CI ^ 2 * mdim i₀ * max B 0 + 1 / 100 := by
       obtain ⟨κ, hκdef⟩ : ∃ κ, κ = min 1 κ₂ := ⟨_, rfl⟩
       rw [← hκdef]
       have hκ0 : 0 ≤ κ := hκdef ▸ hκpos.le
       have hk2 : κ ^ 2 ≤ κ₂ ^ 2 := pow_le_pow_left₀ hκ0 (hκdef ▸ min_le_right _ _) 2
       have hk1 : κ ^ 2 ≤ 1 := pow_le_one₀ hκ0 (hκdef ▸ min_le_left _ _)
-      have e1 : κ ^ 2 * (P.φ μ₀ xs - P.φ μ₀ xh) ≤ κ ^ 2 * (max B 0 / P.θmin + βc ^ 2) :=
+      have e1 : κ ^ 2 * (P.φn μ₀ xs - P.φn μ₀ xh) ≤ κ ^ 2 * (max B 0 / P.θmin + βc ^ 2) :=
         mul_le_mul_of_nonneg_left hΔ (sq_nonneg κ)
       have e2 : κ ^ 2 * (max B 0 / P.θmin) ≤ κ₂ ^ 2 * (max B 0 / P.θmin) :=
         mul_le_mul_of_nonneg_right hk2 (div_nonneg hB0 hθ.le)
@@ -1530,7 +1588,7 @@ theorem multigrid_initial_phase {N₀ : ℕ} (K0 : Set (EuclideanSpace ℝ (Fin 
     rw [hCs]
     linarith
   /- The levels `i > i₀`. -/
-  have hhigh : ∀ m i mi x, P.Alg2Reach V J βc β μ₀ x₀ m (i, mi, x) → i₀ < i →
+  have hhigh : ∀ m i mi x, P.Alg2Reachn V J βc β μ₀ x₀ m (i, mi, x) → i₀ < i →
       (mi : ℝ) ≤ 12 + L := by
     intro m i mi x hr hii₀
     obtain ⟨m', xs, hstart, hrun, -⟩ := alg2_levelRun m _ hr
@@ -1546,6 +1604,7 @@ theorem multigrid_initial_phase {N₀ : ℕ} (K0 : Set (EuclideanSpace ℝ (Fin 
       linarith
     have hi2 : 2 ≤ i := by omega
     obtain ⟨xh, hxh⟩ := exists_levelMin hP hμ₀ hx₀ (V i)
+    replace hxh := (isLevelMin_iff hP).1 hxh
     have hû : ∀ k, P.u xh k ∈ Kc := hH1b i hi1 hiJ xh hxh
     -- `C_𝒦 > 0`
     obtain ⟨d₀, hd₀, k₀, hk₀⟩ := exists_node_ne hP hVi
@@ -1555,7 +1614,7 @@ theorem multigrid_initial_phase {N₀ : ℕ} (K0 : Set (EuclideanSpace ℝ (Fin 
     have hCKpos : 0 < CK := lt_of_lt_of_le hcK hCK
     -- the bound `κ̂_i ≤ (C_𝒦/c_𝒦) C_I (m_i θ_min)^{1/2}` at the minimizer
     obtain ⟨κ₁, hκ₁⟩ : ∃ κ₁ : ℝ, κ₁ = CK / cK * CI * Real.sqrt (mdim i * P.θmin) := ⟨_, rfl⟩
-    have hKb : P.KappaBound (V i) (P.u xh) (min 1 κ₁) := by
+    have hKb : P.KappaBoundn (V i) (P.u xh) (min 1 κ₁) := by
       refine (kappaBound_one hP _ _).min ?_
       rw [hκ₁]
       exact kappaBound_of_equiv hP hcK (Nat.cast_nonneg _) (fun k w => hnorm _ (hû k) w)
@@ -1566,7 +1625,7 @@ theorem multigrid_initial_phase {N₀ : ℕ} (K0 : Set (EuclideanSpace ℝ (Fin 
     have hκh0 : 0 < κh := lt_of_lt_of_le hsθ hκhge
     have hκh1 : κh ≤ 1 := hκhdef ▸ min_le_left _ _
     have hκhκ₁ : κh ≤ κ₁ := hκhdef ▸ min_le_right _ _
-    have hkappa : P.kappa (V i) (P.u xh) ≤ κh := kappa_le hKb hκh0.le
+    have hkappa : P.kappan (V i) (P.u xh) ≤ κh := kappa_le hKb hκh0.le
     -- the point `w` of (H3) on the level `i - 1`
     obtain ⟨w, hwV, hw⟩ := hH3 (i - 1) (by omega) (by omega)
     have hmi1 : (mdim i₀ : ℝ) ≤ mdim (i - 1) := Nat.cast_le.2 (hm.monotone (by omega))
@@ -1592,19 +1651,19 @@ theorem multigrid_initial_phase {N₀ : ℕ} (K0 : Set (EuclideanSpace ℝ (Fin 
       obtain ⟨h1, h2⟩ := bregman_le_sq hK0 hF0 (hxc.1 k) ((hrk k).trans hR2)
       exact ⟨h1, h2.trans (pow_le_pow_left₀ (wNorm_nonneg _ _) (hrk k) 2)⟩
     have hwint : P.Interior w := fun k => (hwk k).1
-    have hbw : P.bbar xc w ≤ R ^ 2 / P.θmin := by
-      unfold bbar
+    have hbw : P.bbarn xc w ≤ R ^ 2 / P.θmin := by
+      unfold bbarn
       apply div_le_div_of_nonneg_right _ hθ.le
       calc ∑ k, P.θ k * bregman (P.F k) (P.u xc k) (P.u w k) ≤ ∑ k, P.θ k * R ^ 2 :=
             Finset.sum_le_sum fun k _ => mul_le_mul_of_nonneg_left (hwk k).2 (hP.θ_pos k).le
         _ = R ^ 2 := by rw [← Finset.sum_mul, hP.θ_sum, one_mul]
-    have hbw0 : 0 ≤ P.bbar xc w := by
-      unfold bbar
+    have hbw0 : 0 ≤ P.bbarn xc w := by
+      unfold bbarn
       exact div_nonneg (Finset.sum_nonneg fun k _ => mul_nonneg (hP.θ_pos k).le
         (bregman_nonneg hK0 hF0 (hxc.1 k) (hwk k).1)) hθ.le
-    have hΔ : P.φ μ₀ xs - P.φ μ₀ xh ≤ P.bbar xc w + βc ^ 2 :=
+    have hΔ : P.φn μ₀ xs - P.φn μ₀ xh ≤ P.bbarn xc w + βc ^ 2 :=
       (hlb2 m' i xs hstart hi2).2 xh hxh w hwint (by simpa using hwV)
-    have hΔ0 : 0 ≤ P.φ μ₀ xs - P.φ μ₀ xh := sub_nonneg.2 (hxh.2.2 xs hxs hxsV)
+    have hΔ0 : 0 ≤ P.φn μ₀ xs - P.φn μ₀ xh := sub_nonneg.2 (hxh.2.2 xs hxs hxsV)
     -- `κ̂_i² Δ_i ≤ C̄ρ/m_{i-1} + β_c² ≤ 1/50`
     have hκ₁sq : κ₁ ^ 2 = (CK / cK) ^ 2 * CI ^ 2 * (mdim i * P.θmin) := by
       rw [hκ₁, mul_pow, mul_pow, Real.sq_sqrt (by positivity)]
@@ -1624,12 +1683,12 @@ theorem multigrid_initial_phase {N₀ : ℕ} (K0 : Set (EuclideanSpace ℝ (Fin 
         _ ≤ (CK ^ 2 * CI * CA / cK) ^ 2 * ρ / mdim i₀ :=
             div_le_div_of_nonneg_left (mul_nonneg hC0 hρ0) hmi₀pos hmi1
         _ ≤ 1 / 100 := hi₀.1
-    have hfinal : κh ^ 2 * (P.φ μ₀ xs - P.φ μ₀ xh) ≤ 1 / 50 := by
+    have hfinal : κh ^ 2 * (P.φn μ₀ xs - P.φn μ₀ xh) ≤ 1 / 50 := by
       have hk2 : κh ^ 2 ≤ κ₁ ^ 2 := pow_le_pow_left₀ hκh0.le hκhκ₁ 2
       have hk1 : κh ^ 2 ≤ 1 := pow_le_one₀ hκh0.le hκh1
-      have e1 : κh ^ 2 * (P.φ μ₀ xs - P.φ μ₀ xh) ≤ κh ^ 2 * (P.bbar xc w + βc ^ 2) :=
+      have e1 : κh ^ 2 * (P.φn μ₀ xs - P.φn μ₀ xh) ≤ κh ^ 2 * (P.bbarn xc w + βc ^ 2) :=
         mul_le_mul_of_nonneg_left hΔ (sq_nonneg _)
-      have e2 : κh ^ 2 * P.bbar xc w ≤ κ₁ ^ 2 * (R ^ 2 / P.θmin) :=
+      have e2 : κh ^ 2 * P.bbarn xc w ≤ κ₁ ^ 2 * (R ^ 2 / P.θmin) :=
         mul_le_mul hk2 hbw hbw0 (sq_nonneg _)
       have e3 : κh ^ 2 * βc ^ 2 ≤ 1 / 100 := by
         have := mul_le_mul_of_nonneg_right hk1 (sq_nonneg βc)
@@ -1637,28 +1696,28 @@ theorem multigrid_initial_phase {N₀ : ℕ} (K0 : Set (EuclideanSpace ℝ (Fin 
       rw [hκ₁sq] at e2
       linarith
     -- every iterate of the level is within per-node distance `1/4` of `x̂_i`
-    have hnear : ∀ p y, P.LevelRun (V i) μ₀ (levelRad J βc β i) xs p y →
+    have hnear : ∀ p y, P.LevelRunn (V i) μ₀ (levelRad J βc β i) xs p y →
         P.maxNorm (P.u xh) (P.u y - P.u xh) < 1 / 4 := by
       intro p y hp
       obtain ⟨hy, hyV, hyφ⟩ := levelRun_basic hxs p y hp
       have hyV0 : y - x₀ ∈ V i := by
         rw [show y - x₀ = (y - xs) + (xs - x₀) by abel]
         exact (V i).add_mem hyV hxsV
-      have hv := hlc (V i) x₀ xh hxh y (P.φ μ₀ xs - P.φ μ₀ xh) hy hyV0 (by linarith)
+      have hv := hlc (V i) x₀ xh hxh y (P.φn μ₀ xs - P.φn μ₀ xh) hy hyV0 (by linarith)
       have e : P.u y - P.u xh = P.Gv (y - xh) := funext fun k => u_sub_u y xh k
       rw [e]
       by_contra hcon
       push_neg at hcon
       have h1 := varpi_mono (by norm_num) hcon
-      have h2 : P.kappa (V i) (P.u xh) ^ 2 * (P.φ μ₀ xs - P.φ μ₀ xh) ≤
-          κh ^ 2 * (P.φ μ₀ xs - P.φ μ₀ xh) :=
+      have h2 : P.kappan (V i) (P.u xh) ^ 2 * (P.φn μ₀ xs - P.φn μ₀ xh) ≤
+          κh ^ 2 * (P.φn μ₀ xs - P.φn μ₀ xh) :=
         mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (kappa_nonneg hP _ _) hkappa 2) hΔ0
       linarith [varpi_quarter]
-    have hS : ∀ p y, P.LevelRun (V i) μ₀ (levelRad J βc β i) xs p y →
-        P.KappaBound (V i) (P.u y) (min 1 (16 / 9 * κh)) := fun p y hp =>
+    have hS : ∀ p y, P.LevelRunn (V i) μ₀ (levelRad J βc β i) xs p y →
+        P.KappaBoundn (V i) (P.u y) (min 1 (16 / 9 * κh)) := fun p y hp =>
       (kappaBound_one hP _ _).min (hKb.near hP hxh.1 hκh0.le (hnear p y hp))
     have hκge : Real.sqrt P.θmin ≤ min 1 (16 / 9 * κh) :=
-      (hS 0 xs LevelRun.start).sqrt_θmin_le hP hVi hxs
+      (hS 0 xs LevelRunn.start).sqrt_θmin_le hP hVi hxs
     have hκpos : 0 < min 1 (16 / 9 * κh) := lt_of_lt_of_le hsθ hκge
     obtain ⟨a', p', hmi, ha', hp'⟩ := one_level_split P hP hμ₀ (lt_of_lt_of_le hβc hβi.1)
       hβi.2 hκpos (min_le_left _ _) hxs hS mi x hrun
@@ -1666,11 +1725,11 @@ theorem multigrid_initial_phase {N₀ : ℕ} (K0 : Set (EuclideanSpace ℝ (Fin 
     have ha10 : (a' : ℝ) < 11 := by
       have hk : (min 1 (16 / 9 * κh)) ^ 2 ≤ (16 / 9) ^ 2 * κh ^ 2 := by
         rw [← mul_pow]; exact pow_le_pow_left₀ hκpos.le (min_le_right _ _) 2
-      have : (min 1 (16 / 9 * κh)) ^ 2 * (P.φ μ₀ xs - P.φ μ₀ xh) ≤ (16 / 9) ^ 2 * (1 / 50) := by
-        calc (min 1 (16 / 9 * κh)) ^ 2 * (P.φ μ₀ xs - P.φ μ₀ xh)
-            ≤ (16 / 9) ^ 2 * κh ^ 2 * (P.φ μ₀ xs - P.φ μ₀ xh) :=
+      have : (min 1 (16 / 9 * κh)) ^ 2 * (P.φn μ₀ xs - P.φn μ₀ xh) ≤ (16 / 9) ^ 2 * (1 / 50) := by
+        calc (min 1 (16 / 9 * κh)) ^ 2 * (P.φn μ₀ xs - P.φn μ₀ xh)
+            ≤ (16 / 9) ^ 2 * κh ^ 2 * (P.φn μ₀ xs - P.φn μ₀ xh) :=
               mul_le_mul_of_nonneg_right hk hΔ0
-          _ = (16 / 9) ^ 2 * (κh ^ 2 * (P.φ μ₀ xs - P.φ μ₀ xh)) := by ring
+          _ = (16 / 9) ^ 2 * (κh ^ 2 * (P.φn μ₀ xs - P.φn μ₀ xh)) := by ring
           _ ≤ (16 / 9) ^ 2 * (1 / 50) := mul_le_mul_of_nonneg_left hfinal (by norm_num)
       linarith
     have ha10' : a' ≤ 10 := by
@@ -1682,13 +1741,13 @@ theorem multigrid_initial_phase {N₀ : ℕ} (K0 : Set (EuclideanSpace ℝ (Fin 
     push_cast
     linarith
   /- The total count. -/
-  have hlev : ∀ m i mi x, P.Alg2Reach V J βc β μ₀ x₀ m (i, mi, x) →
+  have hlev : ∀ m i mi x, P.Alg2Reachn V J βc β μ₀ x₀ m (i, mi, x) →
       (mi : ℝ) ≤ (if i ≤ i₀ then Cs else 0) + (12 + L) := by
     intro m i mi x hr
     split_ifs with h
     · linarith [hlow m i mi x hr h]
     · linarith [hhigh m i mi x hr (by omega)]
-  have hinv : ∀ m t, P.Alg2Reach V J βc β μ₀ x₀ m t → ∃ j : ℕ, t.1 = j + 1 ∧
+  have hinv : ∀ m t, P.Alg2Reachn V J βc β μ₀ x₀ m t → ∃ j : ℕ, t.1 = j + 1 ∧
       (m : ℝ) ≤ ((min j i₀ : ℕ) : ℝ) * Cs + (j : ℝ) * (12 + L) + t.2.1 := by
     intro m t ht
     induction ht with
@@ -1734,5 +1793,65 @@ theorem multigrid_initial_phase {N₀ : ℕ} (K0 : Set (EuclideanSpace ℝ (Fin 
     rw [min_eq_right (by omega : i₀ ≤ j)] at hmj
     push_cast at hmj
     linarith
+
+/-- **Theorem 4.14: the multigrid initial phase.**  Consider the conic programs with the same cone
+`K₀ ⊆ ℝ^N` and barrier `F₀` at every node, with levels `V 1 ⊆ ⋯ ⊆ V J = X` of dimensions `m i`
+that increase with `i`, depend only on `i` and satisfy `m (i + 1) ≤ ρ m i`, and suppose, with
+constants independent of the problem:
+(H1) the nodal values of `u° = u(μ₀)` and of every `û_i = Gx̂_i + a` lie in a compact set
+`𝒦 ⊆ int K₀`, on which `c_𝒦 |w| ≤ ‖w‖_u ≤ C_𝒦 |w|`;
+(H2) `|v_k| ≤ C_I m_i^{1/2} (∑_j θ_j |v_j|²)^{1/2}` for every node `k`, level `i` and `v ∈ G V i`;
+(H3) every level `i` contains a `w ∈ x₀ + V i` with `|(Gw + a - u°)_k| ≤ C_A / m_i` at every node;
+(H4) on the levels `i ≤ i₀`, where `C̄ ρ / m_{i₀} ≤ 1/100` and `C_𝒦 C_A / m_{i₀} ≤ 1/2` with
+`C̄ = (C_𝒦² C_I C_A / c_𝒦)²`, the nodal values of every iterate of Algorithm 2 lie in a compact
+set `𝒦' ⊆ int K₀`.
+Let `0 < β_c ≤ β ≤ 1/4` and `β_c ≤ 1/10`.  Then the loop on each level `i > i₀` takes at most
+`12 + log₂ log(θ_min^{-1/2} / β_c)` Newton steps, the loop on each level `i ≤ i₀` at most
+`C + log₂ log(θ_min^{-1/2} / β_c)`, with `C` independent of the problem, and Algorithm 2 stops
+after at most `i₀ C + J (12 + log₂ log(θ_min^{-1/2} / β_c))` Newton steps.  (The paper takes for
+`i₀` the first such level; any such level `i₀ ≥ 1` will do, the levels being numbered from `1`.) -/
+theorem multigrid_initial_phase {N₀ : ℕ} (K0 : Set (EuclideanSpace ℝ (Fin N₀)))
+    (F0 : EuclideanSpace ℝ (Fin N₀) → ℝ) (ϑ0 : ℝ) (Kc Kc' : Set (EuclideanSpace ℝ (Fin N₀)))
+    (hKc : IsCompact Kc) (hKc' : IsCompact Kc') (hKcK : Kc ⊆ interior K0)
+    (hKc'K : Kc' ⊆ interior K0) {cK CK CI CA ρ : ℝ} (hcK : 0 < cK)
+    (hnorm : ∀ y ∈ Kc, ∀ w, cK * ‖w‖ ≤ localNorm F0 y w ∧ localNorm F0 y w ≤ CK * ‖w‖)
+    (mdim : ℕ → ℕ) (hm : StrictMono mdim) (hρ : ∀ i, (mdim (i + 1) : ℝ) ≤ ρ * mdim i) (i₀ : ℕ)
+    (hi₀1 : 1 ≤ i₀)
+    (hi₀ : (CK ^ 2 * CI * CA / cK) ^ 2 * ρ / mdim i₀ ≤ 1 / 100 ∧ CK * CA / mdim i₀ ≤ 1 / 2) :
+    ∃ C : ℝ, ∀ (dX n : ℕ) (θ : Fin n → ℝ)
+      (G : Fin n → EuclideanSpace ℝ (Fin dX) →L[ℝ] EuclideanSpace ℝ (Fin N₀))
+      (a : Fin n → EuclideanSpace ℝ (Fin N₀)) (c : EuclideanSpace ℝ (Fin dX) →L[ℝ] ℝ),
+      let P := ConicProgram.uniform (EuclideanSpace ℝ (Fin dX)) n N₀ K0 F0 ϑ0 θ G a c
+      P.Standing →
+      ∀ (V : ℕ → Submodule ℝ (EuclideanSpace ℝ (Fin dX))) (J : ℕ), IsHierarchy V J →
+      (∀ i, 1 ≤ i → i ≤ J → Module.finrank ℝ (V i) = mdim i) →
+      ∀ (x₀ xc : EuclideanSpace ℝ (Fin dX)) (μ₀ βc β : ℝ), 0 < μ₀ → P.Interior x₀ →
+      P.IsCentral μ₀ xc → 0 < βc → βc ≤ β → β ≤ 1 / 4 → βc ≤ 1 / 10 →
+      -- (H1)
+      (∀ k, P.u xc k ∈ Kc) →
+      (∀ i, 1 ≤ i → i ≤ J → ∀ xh, P.IsLevelMin μ₀ x₀ (V i) xh → ∀ k, P.u xh k ∈ Kc) →
+      -- (H2)
+      (∀ i, 1 ≤ i → i ≤ J → ∀ d ∈ V i, ∀ k,
+        ‖P.G k d‖ ≤ CI * Real.sqrt (mdim i) * Real.sqrt (∑ j, θ j * ‖P.G j d‖ ^ 2)) →
+      -- (H3)
+      (∀ i, 1 ≤ i → i ≤ J → ∃ w, w - x₀ ∈ V i ∧ ∀ k, ‖P.u w k - P.u xc k‖ ≤ CA / mdim i) →
+      -- (H4)
+      (∀ m i mi x, P.Alg2Reach V J βc β μ₀ x₀ m (i, mi, x) → i ≤ i₀ → ∀ k, P.u x k ∈ Kc') →
+      (∀ m i mi x, P.Alg2Reach V J βc β μ₀ x₀ m (i, mi, x) → i₀ < i →
+        (mi : ℝ) ≤ 12 + Real.logb 2 (Real.log (1 / Real.sqrt P.θmin / βc))) ∧
+      (∀ m i mi x, P.Alg2Reach V J βc β μ₀ x₀ m (i, mi, x) → i ≤ i₀ →
+        (mi : ℝ) ≤ C + Real.logb 2 (Real.log (1 / Real.sqrt P.θmin / βc))) ∧
+      ∀ m t, P.Alg2Reach V J βc β μ₀ x₀ m t →
+        (m : ℝ) ≤ i₀ * C + J * (12 + Real.logb 2 (Real.log (1 / Real.sqrt P.θmin / βc))) := by
+  obtain ⟨C, hC⟩ := multigrid_initial_phase_n K0 F0 ϑ0 Kc Kc' hKc hKc' hKcK hKc'K hcK hnorm mdim
+    hm hρ i₀ hi₀1 hi₀
+  refine ⟨C, fun dX n θ G a c => ?_⟩
+  intro P hP V J hV hdim x₀ xc μ₀ βc β hμ₀ hx₀ hxc hβc hβcβ hβ hβc10 hH1a hH1b hH2 hH3 hH4
+  obtain ⟨r1, r2, r3⟩ := hC dX n θ G a c hP V J hV hdim x₀ xc μ₀ βc β hμ₀ hx₀ hxc hβc hβcβ hβ
+    hβc10 hH1a (fun i h1 h2 xh hxh => hH1b i h1 h2 xh ((ConicProgram.isLevelMin_iff hP).2 hxh))
+    hH2 hH3 (fun m i mi x hr hi => hH4 m i mi x ((ConicProgram.alg2Reach_iff hP).2 hr) hi)
+  exact ⟨fun m i mi x hr hi => r1 m i mi x ((ConicProgram.alg2Reach_iff hP).1 hr) hi,
+    fun m i mi x hr hi => r2 m i mi x ((ConicProgram.alg2Reach_iff hP).1 hr) hi,
+    fun m t hr => r3 m t ((ConicProgram.alg2Reach_iff hP).1 hr)⟩
 
 end IPM

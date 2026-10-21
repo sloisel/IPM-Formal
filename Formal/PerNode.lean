@@ -467,7 +467,8 @@ theorem per_node_bound_b (P : ConicProgram X) (hP : P.Standing) {x₀ : X} (hx�
       obtain ⟨mi, d, -, -, -, -, hμs⟩ := id hs₀
       obtain ⟨xc0, hxc0⟩ := ((central_path P hP).1 μ₀ hμ₀).exists
       obtain ⟨hsf, hπ2, -, -⟩ :=
-        (initial_phase_output P hP hV hβc hβcβ hβ4 hμ₀ hx₀ hxc0).2.2 m s₀ hs₀
+        (initial_phase_output_n P hP hV hβc hβcβ hβ4 hμ₀ hx₀ hxc0).2.2 m s₀
+          ((alg2Out_iff hP).1 hs₀)
       refine ⟨by rw [hμs]; exact hμ₀, by rw [hμs, pow_zero, one_mul], ⟨hsf, fun k => ?_⟩, ?_⟩
       · rw [hμs]; exact (prox_le_proxTwo hP _ _ _ k).trans hπ2
       · simp only [Nat.cast_zero]
@@ -552,7 +553,8 @@ lemma reach_inNbhd (hP : P.Standing) {x₀ : X} (hx₀ : P.Interior x₀) {μ₀
     obtain ⟨mi, d, -, -, -, -, hμs⟩ := id hs₀
     obtain ⟨xc0, hxc0⟩ := ((central_path P hP).1 μ₀ hμ₀).exists
     obtain ⟨hsf, hπ2, -, -⟩ :=
-      (initial_phase_output P hP hV hβc hβcβ hβ4 hμ₀ hx₀ hxc0).2.2 m s₀ hs₀
+      (initial_phase_output_n P hP hV hβc hβcβ hβ4 hμ₀ hx₀ hxc0).2.2 m s₀
+          ((alg2Out_iff hP).1 hs₀)
     refine ⟨by rw [hμs]; exact hμ₀, hsf, fun k => ?_⟩
     rw [hμs]; exact (prox_le_proxTwo hP _ _ _ k).trans hπ2
   | step _ _ hstep ih =>
@@ -603,12 +605,13 @@ lemma alg2_single {W : Submodule ℝ X} {βc β μ₀ : ℝ} {x₀ : X} :
     omega
 
 /-- **The re-centering of line 7 of Algorithm 3.**  From a point whose Newton decrement for
-`φ(·; μ)` is at most `β ≤ 1/4`, the loop on the level `X` with the radius `β/4` takes at most two
+`φ(·; μ)` is at most `β ≤ 1/4` in the normalized units, the loop on the level `X` with the radius
+`β/4` takes at most two
 Newton steps, and at most one if `β ≤ 9/64`: the full steps are accepted, and the decrement after
 a full step from the decrement `δ` is at most `(δ/(1 - δ))² ≤ (16/9) δ²`. -/
 lemma recenter_count (hP : P.Standing) {μ β : ℝ} (hβ : 0 < β) (hβ4 : β ≤ 1 / 4) {xs ds : X}
-    (hxs : P.Interior xs) (hds : P.IsNewtonStepOn ⊤ μ xs ds) (hδs : P.decrement μ xs ds ≤ β) :
-    ∀ m x, P.LevelRun ⊤ μ (β / 4) xs m x → m ≤ 2 ∧ (β ≤ 9 / 64 → m ≤ 1) := by
+    (hxs : P.Interior xs) (hds : P.IsNewtonStepOn ⊤ μ xs ds) (hδs : P.decrementn μ xs ds ≤ β) :
+    ∀ m x, P.LevelRunn ⊤ μ (β / 4) xs m x → m ≤ 2 ∧ (β ≤ 9 / 64 → m ≤ 1) := by
   have hb1 : 16 / 9 * β ^ 2 ≤ β := by nlinarith
   have hb2 : 16 / 9 * (16 / 9 * β ^ 2) ^ 2 ≤ β / 4 := by
     have h3 : β ^ 3 ≤ 1 / 64 := by
@@ -618,10 +621,10 @@ lemma recenter_count (hP : P.Standing) {μ β : ℝ} (hβ : 0 < β) (hβ4 : β �
     have e : 16 / 9 * (16 / 9 * β ^ 2) ^ 2 = 4096 / 729 * (β ^ 3 * β) := by ring
     rw [e]
     linarith
-  have inv : ∀ m x, P.LevelRun ⊤ μ (β / 4) xs m x → P.Interior x ∧
-      (∀ d, P.IsNewtonStepOn ⊤ μ x d → P.decrement μ x d ≤ β ∧
-        (1 ≤ m → P.decrement μ x d ≤ 16 / 9 * β ^ 2) ∧
-        (2 ≤ m → P.decrement μ x d ≤ 16 / 9 * (16 / 9 * β ^ 2) ^ 2)) ∧
+  have inv : ∀ m x, P.LevelRunn ⊤ μ (β / 4) xs m x → P.Interior x ∧
+      (∀ d, P.IsNewtonStepOn ⊤ μ x d → P.decrementn μ x d ≤ β ∧
+        (1 ≤ m → P.decrementn μ x d ≤ 16 / 9 * β ^ 2) ∧
+        (2 ≤ m → P.decrementn μ x d ≤ 16 / 9 * (16 / 9 * β ^ 2) ^ 2)) ∧
       m ≤ 2 ∧ (β ≤ 9 / 64 → m ≤ 1) := by
     intro m x hr
     induction hr with
@@ -635,7 +638,7 @@ lemma recenter_count (hP : P.Standing) {μ β : ℝ} (hβ : 0 < β) (hβ4 : β �
       obtain ⟨hx, hdec, hm2, hm1⟩ := ih
       obtain ⟨d, hd, hrad, m', hArm, hmin, rfl⟩ := hstep
       obtain ⟨hδβ, hδ1, hδ2⟩ := hdec d hd
-      set δ := P.decrement μ x d with hδdef
+      set δ := P.decrementn μ x d with hδdef
       have hδ0 : 0 ≤ δ := Real.sqrt_nonneg _
       have hδ4 : δ ≤ 1 / 4 := hδβ.trans hβ4
       have hm0 : m' = 0 := by
@@ -646,7 +649,7 @@ lemma recenter_count (hP : P.Standing) {μ β : ℝ} (hβ : 0 < β) (hβ4 : β �
       refine ⟨by have h := hArm.1; simpa only [one_smul] using h, fun d' hd' => ?_, ?_,
         fun h => ?_⟩
       · have hq := quadratic_on hP hx hd (by linarith) hd'
-        set δ' := P.decrement μ (x + d) d'
+        set δ' := P.decrementn μ (x + d) d'
         have h1δ : 0 < 1 - δ := by linarith
         have hq' : δ' ≤ 16 / 9 * δ ^ 2 := by
           refine hq.trans ?_
@@ -744,7 +747,9 @@ lemma alg3_inv (hP : P.Standing) {x₀ : X} (hx₀ : P.Interior x₀) {μ₀ Λb
     obtain ⟨-, hmi, hlr⟩ := alg2_single _ _ hreach
     dsimp only at hmi hlr
     rw [hμstart] at hlr hout
-    have hrc := recenter_count hP hβpos hβ4 hsf.1 hd' hδ' mi _ hlr
+    have hrc := recenter_count hP hβpos hβ4 hsf.1 hd'
+      ((sqrt_θmin_mul_le_iff hP).1 (by rw [← decrement_eq hP]; exact hδ')) mi _
+      ((levelRun_iff hP).1 hlr)
     refine ⟨by omega, ?_, ⟨t.start.x, fun _ => ⊤, 1, t.β / 4, m, hsf.1, isHierarchy_top,
       by positivity, le_rfl, hout⟩, ⟨0, Reach.start, ?_⟩, fun _ => by linarith, ?_,
       fun h => by omega⟩

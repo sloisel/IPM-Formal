@@ -70,8 +70,8 @@ theorem discrete_gradients_1d (K0 : Set (EuclideanSpace ℝ (Fin (1 + 2))))
 
 /-- **Theorem 7.3: one dimension.**  In the setting of Lemma 7.2, let `h₀ > 0` be such that the
 discrete gradients lie in `R` when `max_e |e| ≤ h₀`, and `κ_θ = max_k (ω_k / θ_k) / |Ω|`.
-(a) `Λ* ≤ √2 (1 + κ_θ^{1/2} max_R ℰ'' / min_R ℰ'')`, so that the stability function `Λ₀ ≤ 1 + Λ*`
-is bounded independently of the mesh (the Lean states the bound on `Λ*`).
+(a) `Λ* ≤ √2 (1 + κ_θ^{1/2} max_R ℰ'' / min_R ℰ'')`, so that `Λ₀ ≤ 1 + Λ*` is bounded independently
+of the mesh (the Lean states the bound on `Λ*`).
 (b) The threshold of Theorem 6.5 satisfies
 `μ₁ = c₀ ω_θ / (Λ*(1 + Λ*)) ≥ c₀ ω_θ / (4 (1 + κ_θ^{1/2} max_R ℰ'' / min_R ℰ'')²)`.
 (c) If `r_θ ≤ r₀` and `μ₀ ≤ μ₊ ω_θ`, then (26) holds with a constant `Λ̄` that depends only on
@@ -128,8 +128,8 @@ theorem green_stability {d : ℕ} (ED : ElemDisc d) (hED : ED.IsVertexRule) (hθ
 
 /-- **Theorem 7.5: higher dimensions.**  Let `d ≥ 2`, let every `q*_k` lie in a compact set `R`
 of regular gradients with the constants of Theorem 6.5, let `r_θ ≤ r`, and let (33) hold with
-`C_G` for `D*_τ = ∇²ℰ(∇y*_h|_τ)`.  Then the tangential constant, the stability function and the
-threshold of Theorem 6.5 satisfy `Λ* ≤ r_θ^{1/2} C_G log n`, `Λ₀ ≤ √2 r_θ^{1/2} C_G log n` and
+`C_G` for `D*_τ = ∇²ℰ(∇y*_h|_τ)`.  Then the constants `Λ*` and `Λ₀` and the threshold `μ₁` of
+Theorem 6.5 satisfy `Λ* ≤ r_θ^{1/2} C_G log n`, `Λ₀ ≤ √2 r_θ^{1/2} C_G log n` and
 `μ₁ ≥ c₀ ω_θ / (2 r_θ C_G² log² n)` (the Lean states the first and the third; the second follows
 from Lemma 6.2 and `Λ* ≥ 1`).  Algorithm 3, started with the
 radius `1/4` from a strictly feasible point with a prescribed value `μ₀ ≤ μ₁` and a tolerance
@@ -177,8 +177,7 @@ whose other `K = m - 1` elements have the length `(1 - ℓ)/K`.  Let `μ₀ > 0`
 `δ = μ₀/(19 + 12 μ₀)` and `L = log(15 μ₀/(4ε))`.
 (a) Assumption 2.2 holds, (P) has a solution, `Λ* = 1 - ℓ + (Kℓ(1 - ℓ))^{1/2}`, and
 `(8/15) Λ* ≤ Λ_∞(u(μ)) ≤ 1 + (15/8) Λ*` for every `μ > 0`.  For `ℓ = Φ²/K`, `Φ ≥ 0`,
-`Φ/√2 ≤ Λ* ≤ 1 + Φ`, so that `Λ*`, and with it the stability function `Λ₀ ∈ [Λ*, 1 + Λ*]`, is of
-the order of `Φ`.
+`Φ/√2 ≤ Λ* ≤ 1 + Φ`, so that `Λ*`, and with it `Λ₀ ∈ [Λ*, 1 + Λ*]`, is of the order of `Φ`.
 (b) Let `η = δ(Λ* - 1)/√μ₀ - 1 ≥ 0`.  Algorithm 1, run from the output of Algorithm 2 at `μ₀`
 with the radius `β = 1/(150 Λ̄²)` of Theorem 4.10, where `Λ̄ = 1 + (15/8) Λ*`, and a finite set
 `A ⊆ (0, 1)` with an element at most `β/√3`, as in Theorem 4.10 (a), makes at least

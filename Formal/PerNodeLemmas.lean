@@ -140,14 +140,14 @@ lemma newton_node (hP : P.Standing) {x d : X} (hx : P.Interior x) {μ : ℝ} (h�
     _ = r ^ 2 / (1 - r) ^ 2 := by rw [div_div, sq (1 - r)]
 
 lemma norm2_sq (hP : P.Standing) (y v : P.Y) :
-    P.norm2 y v ^ 2 = ∑ k, P.θ k / P.θmin * localNorm (P.F k) (y k) (v k) ^ 2 :=
+    P.norm2n y v ^ 2 = ∑ k, P.θ k / P.θmin * localNorm (P.F k) (y k) (v k) ^ 2 :=
   Real.sq_sqrt (Finset.sum_nonneg fun k _ =>
     mul_nonneg (div_nonneg (hP.θ_pos k).le hP.θmin_pos.le) (sq_nonneg _))
 
 lemma localNorm_le_norm2 (hP : P.Standing) (y v : P.Y) (k : Fin P.n) :
-    localNorm (P.F k) (y k) (v k) ≤ P.norm2 y v := by
+    localNorm (P.F k) (y k) (v k) ≤ P.norm2n y v := by
   apply le_of_sq_le_sq_of_nonneg (Real.sqrt_nonneg _)
-  show localNorm (P.F k) (y k) (v k) ^ 2 ≤ P.norm2 y v ^ 2
+  show localNorm (P.F k) (y k) (v k) ^ 2 ≤ P.norm2n y v ^ 2
   rw [norm2_sq hP]
   have hw : ∀ j, 0 ≤ P.θ j / P.θmin * localNorm (P.F j) (y j) (v j) ^ 2 := fun j =>
     mul_nonneg (div_nonneg (hP.θ_pos j).le hP.θmin_pos.le) (sq_nonneg _)
@@ -158,7 +158,7 @@ lemma localNorm_le_norm2 (hP : P.Standing) (y v : P.Y) (k : Fin P.n) :
         Finset.single_le_sum (fun j _ => hw j) (Finset.mem_univ k)
 
 lemma proxTwo_sq (hP : P.Standing) (x : X) (l : P.Y) (μ : ℝ) :
-    P.proxTwo x l μ ^ 2 = ∑ k, P.θ k / P.θmin * P.prox x l μ k ^ 2 :=
+    P.proxTwon x l μ ^ 2 = ∑ k, P.θ k / P.θmin * P.prox x l μ k ^ 2 :=
   Real.sq_sqrt (Finset.sum_nonneg fun k _ =>
     mul_nonneg (div_nonneg (hP.θ_pos k).le hP.θmin_pos.le) (sq_nonneg _))
 
@@ -186,10 +186,10 @@ lemma newton_nodes (hP : P.Standing) {x d : X} (hx : P.Interior x) {μ : ℝ} (h
 
 /-- The `ℓ²` form of the one-step estimate. -/
 lemma newton_proxTwo (hP : P.Standing) {x d : X} (hx : P.Interior x) {μ : ℝ} (hμ : 0 < μ)
-    (hr : P.norm2 (P.u x) (P.Gv d) < 1 / 2) :
-    P.proxTwo (x + d) (P.newtonDual μ x d) μ ≤
-      P.norm2 (P.u x) (P.Gv d) ^ 2 / (1 - P.norm2 (P.u x) (P.Gv d)) ^ 2 := by
-  obtain ⟨r₂, hr₂def⟩ : ∃ r₂, r₂ = P.norm2 (P.u x) (P.Gv d) := ⟨_, rfl⟩
+    (hr : P.norm2n (P.u x) (P.Gv d) < 1 / 2) :
+    P.proxTwon (x + d) (P.newtonDual μ x d) μ ≤
+      P.norm2n (P.u x) (P.Gv d) ^ 2 / (1 - P.norm2n (P.u x) (P.Gv d)) ^ 2 := by
+  obtain ⟨r₂, hr₂def⟩ : ∃ r₂, r₂ = P.norm2n (P.u x) (P.Gv d) := ⟨_, rfl⟩
   rw [← hr₂def] at hr ⊢
   have hr₂ : 0 ≤ r₂ := by rw [hr₂def]; exact Real.sqrt_nonneg _
   have h1r : 0 < 1 - r₂ := by linarith
@@ -240,11 +240,11 @@ lemma newton_proxTwo (hP : P.Standing) {x d : X} (hx : P.Interior x) {μ : ℝ} 
 /-- The `ℓ²` size of the Newton step is at most the proximity at the target. -/
 lemma newton_norm2_le (hP : P.Standing) {x d : X} {l : P.Y} (h : P.StrictlyFeasible x l)
     {μ : ℝ} (hμ : 0 < μ) (hd : P.IsNewtonStep μ x d) :
-    P.norm2 (P.u x) (P.Gv d) ≤ P.proxTwo x l μ := by
+    P.norm2n (P.u x) (P.Gv d) ≤ P.proxTwon x l μ := by
   have hx := h.1
   have hw : ∀ k, 0 ≤ P.θ k := fun k => (hP.θ_pos k).le
-  obtain ⟨r₂, hr₂def⟩ : ∃ r₂, r₂ = P.norm2 (P.u x) (P.Gv d) := ⟨_, rfl⟩
-  obtain ⟨Pt, hPtdef⟩ : ∃ Pt, Pt = P.proxTwo x l μ := ⟨_, rfl⟩
+  obtain ⟨r₂, hr₂def⟩ : ∃ r₂, r₂ = P.norm2n (P.u x) (P.Gv d) := ⟨_, rfl⟩
+  obtain ⟨Pt, hPtdef⟩ : ∃ Pt, Pt = P.proxTwon x l μ := ⟨_, rfl⟩
   rw [← hr₂def, ← hPtdef]
   have hr₂ : 0 ≤ r₂ := by rw [hr₂def]; exact Real.sqrt_nonneg _
   have hPt0 : 0 ≤ Pt := by rw [hPtdef]; exact Real.sqrt_nonneg _
@@ -325,13 +325,11 @@ theorem duality_gap (P : ConicProgram X) (hP : P.Standing) {β μ : ℝ} (hβ : 
   · have := weak_duality hdual hlK hx'
     linarith
 
-/-- **Lemma 4.3: reducing the target.**  For a strictly feasible pair, `μ > 0` and `0 ≤ α < 1`,
-`Π_∞(x, λ; (1 - α) μ) ≤ (Π_∞(x, λ; μ) + α √ϑ_max) / (1 - α)` and
-`Π_2(x, λ; (1 - α) μ) ≤ (Π_2(x, λ; μ) + α √ϑ̂) / (1 - α)`. -/
-theorem reducing_target (P : ConicProgram X) (hP : P.Standing) {x : X} {l : P.Y} {μ α : ℝ}
+/-- Lemma 4.3 in the normalized units of `F_θ / θ_min`. -/
+theorem reducing_target_n (P : ConicProgram X) (hP : P.Standing) {x : X} {l : P.Y} {μ α : ℝ}
     (h : P.StrictlyFeasible x l) (hμ : 0 < μ) (hα : 0 ≤ α) (hα1 : α < 1) :
     P.proxInf x l ((1 - α) * μ) ≤ (P.proxInf x l μ + α * Real.sqrt P.ϑmax) / (1 - α) ∧
-      P.proxTwo x l ((1 - α) * μ) ≤ (P.proxTwo x l μ + α * Real.sqrt P.ϑhat) / (1 - α) := by
+      P.proxTwon x l ((1 - α) * μ) ≤ (P.proxTwon x l μ + α * Real.sqrt P.ϑhat) / (1 - α) := by
   have hx := h.1
   have h1α : 0 < 1 - α := by linarith
   -- the bound at each node
@@ -363,7 +361,7 @@ theorem reducing_target (P : ConicProgram X) (hP : P.Standing) {x : X} {l : P.Y}
     have hsq : ∀ k, P.prox x l ((1 - α) * μ) k ^ 2 ≤
         ((P.prox x l μ k + α * Real.sqrt (P.ϑ k)) / (1 - α)) ^ 2 := fun k =>
       pow_le_pow_left₀ (prox_nonneg hP hx l _ k) (hnode k) 2
-    unfold proxTwo dualNorm2
+    unfold proxTwon dualNorm2n
     calc Real.sqrt (∑ k, P.θ k / P.θmin * dualLocalNorm (P.F k) (P.u x k)
           (P.resid x l ((1 - α) * μ) k) ^ 2)
         ≤ Real.sqrt (∑ k, P.θ k / P.θmin *
@@ -394,23 +392,34 @@ theorem reducing_target (P : ConicProgram X) (hP : P.Standing) {x : X} {l : P.Y}
             ring
           rw [e, Real.sqrt_mul (sq_nonneg α), Real.sqrt_sq hα]
 
-/-- **Lemma 4.4: one Newton step**, with the classical `ℓ²` estimates of the remark after
-Theorem 3.1.  Let `(x, λ)` be strictly feasible, `μ⁺ > 0`, `d` the Newton step (14) towards
-`μ⁺`, `r_∞ = ‖G d‖_{u,∞}` and `r_2 = ‖G d‖_{u,2}`.  If `r_∞ < 1/2`, the Newton pair
-`(x + d, λ + Δλ)` is strictly feasible with `Π_∞ ≤ r_∞² / (1 - r_∞)²` at `μ⁺` (Lemma 4.4).
-The `ℓ²` estimates: `r_2 ≤ Π_2(x, λ; μ⁺)`, and if `r_2 < 1/2`, the Newton pair is strictly
-feasible with `Π_2 ≤ r_2² / (1 - r_2)²` at `μ⁺`. -/
-theorem one_newton_step (P : ConicProgram X) (hP : P.Standing) {x d : X} {l : P.Y} {μp : ℝ}
+/-- **Lemma 4.3: reducing the target.**  For a strictly feasible pair, `μ > 0` and `0 ≤ α < 1`,
+`Π_∞(x, λ; (1 - α) μ) ≤ (Π_∞(x, λ; μ) + α √ϑ_max) / (1 - α)` and
+`Π_2(x, λ; (1 - α) μ) ≤ (Π_2(x, λ; μ) + α √ϑ̄) / (1 - α)`. -/
+theorem reducing_target (P : ConicProgram X) (hP : P.Standing) {x : X} {l : P.Y} {μ α : ℝ}
+    (h : P.StrictlyFeasible x l) (hμ : 0 < μ) (hα : 0 ≤ α) (hα1 : α < 1) :
+    P.proxInf x l ((1 - α) * μ) ≤ (P.proxInf x l μ + α * Real.sqrt P.ϑmax) / (1 - α) ∧
+      P.proxTwo x l ((1 - α) * μ) ≤ (P.proxTwo x l μ + α * Real.sqrt P.ϑbar) / (1 - α) := by
+  obtain ⟨h1, h2⟩ := reducing_target_n P hP h hμ hα hα1
+  refine ⟨h1, ?_⟩
+  rw [proxTwo_eq hP, proxTwo_eq hP, ← ϑhat_eq hP]
+  calc Real.sqrt P.θmin * P.proxTwon x l ((1 - α) * μ)
+      ≤ Real.sqrt P.θmin * ((P.proxTwon x l μ + α * Real.sqrt P.ϑhat) / (1 - α)) :=
+        mul_le_mul_of_nonneg_left h2 hP.sqrt_θmin_pos.le
+    _ = (Real.sqrt P.θmin * P.proxTwon x l μ + α * (Real.sqrt P.θmin * Real.sqrt P.ϑhat)) /
+          (1 - α) := by ring
+
+/-- Lemma 4.4 with the classical `ℓ²` estimates, in the normalized units of `F_θ / θ_min`. -/
+theorem one_newton_step_n (P : ConicProgram X) (hP : P.Standing) {x d : X} {l : P.Y} {μp : ℝ}
     (h : P.StrictlyFeasible x l) (hμ : 0 < μp) (hd : P.IsNewtonStep μp x d) :
     (P.maxNorm (P.u x) (P.Gv d) < 1 / 2 →
       P.StrictlyFeasible (x + d) (P.newtonDual μp x d) ∧
         P.proxInf (x + d) (P.newtonDual μp x d) μp ≤
           P.maxNorm (P.u x) (P.Gv d) ^ 2 / (1 - P.maxNorm (P.u x) (P.Gv d)) ^ 2) ∧
-      (P.norm2 (P.u x) (P.Gv d) < 1 / 2 →
+      (P.norm2n (P.u x) (P.Gv d) < 1 / 2 →
         P.StrictlyFeasible (x + d) (P.newtonDual μp x d) ∧
-          P.proxTwo (x + d) (P.newtonDual μp x d) μp ≤
-            P.norm2 (P.u x) (P.Gv d) ^ 2 / (1 - P.norm2 (P.u x) (P.Gv d)) ^ 2) ∧
-      P.norm2 (P.u x) (P.Gv d) ≤ P.proxTwo x l μp := by
+          P.proxTwon (x + d) (P.newtonDual μp x d) μp ≤
+            P.norm2n (P.u x) (P.Gv d) ^ 2 / (1 - P.norm2n (P.u x) (P.Gv d)) ^ 2) ∧
+      P.norm2n (P.u x) (P.Gv d) ≤ P.proxTwon x l μp := by
   have hx := h.1
   have hmax : ∀ k, localNorm (P.F k) (P.u x k) (P.G k d) ≤ P.maxNorm (P.u x) (P.Gv d) := fun k =>
     le_ciSup (f := fun k => wNorm (P.H (P.u x) k) (P.Gv d k)) (Set.finite_range _).bddAbove k
@@ -420,14 +429,28 @@ theorem one_newton_step (P : ConicProgram X) (hP : P.Standing) {x d : X} {l : P.
   · exact ⟨(newton_nodes hP hx hμ hd hr fun k => localNorm_le_norm2 hP (P.u x) (P.Gv d) k).1,
       newton_proxTwo hP hx hμ hr⟩
 
-/-- **Lemma 4.6: elementary properties.**  At `y ∈ int K`: (a) if `X ≠ 0`, `1 ≤ Λ_∞(y)`, and
-`Λ_∞(y) ≤ θ_min^{-1/2}` (for every `X`); (b) `σ_∞(y) ≤ √ϑ_max Λ_∞(y)`, while
-`‖Q_y y‖_{y,2} ≤ √ϑ̂`.  (For `X = 0`, `Q_y = 0` and `Λ_∞(y) = 0`.) -/
-theorem stability_elementary (P : ConicProgram X) (hP : P.Standing) {y : P.Y}
+/-- **Lemma 4.4: one Newton step.**  Let `(x, λ)` be strictly feasible, `μ⁺ > 0`, `d` the Newton
+step (14) towards `μ⁺` and `r_∞ = ‖G d‖_{u,∞}`.  If `r_∞ < 1/2`, the Newton pair
+`(x + d, λ + Δλ)` is strictly feasible with `Π_∞ ≤ r_∞² / (1 - r_∞)²` at `μ⁺`.  Moreover
+`‖G d‖_{u,2} ≤ Π_2(x, λ; μ⁺)`, the bound of the passage that follows the lemma in the paper. -/
+theorem one_newton_step (P : ConicProgram X) (hP : P.Standing) {x d : X} {l : P.Y} {μp : ℝ}
+    (h : P.StrictlyFeasible x l) (hμ : 0 < μp) (hd : P.IsNewtonStep μp x d) :
+    (P.maxNorm (P.u x) (P.Gv d) < 1 / 2 →
+      P.StrictlyFeasible (x + d) (P.newtonDual μp x d) ∧
+        P.proxInf (x + d) (P.newtonDual μp x d) μp ≤
+          P.maxNorm (P.u x) (P.Gv d) ^ 2 / (1 - P.maxNorm (P.u x) (P.Gv d)) ^ 2) ∧
+      P.norm2 (P.u x) (P.Gv d) ≤ P.proxTwo x l μp := by
+  obtain ⟨h1, -, h3⟩ := one_newton_step_n P hP h hμ hd
+  refine ⟨h1, ?_⟩
+  rw [norm2_eq hP, proxTwo_eq hP]
+  exact mul_le_mul_of_nonneg_left h3 hP.sqrt_θmin_pos.le
+
+/-- Lemma 4.6 (a) and (b) with the `ℓ²` speed in the normalized units of `F_θ / θ_min`. -/
+theorem stability_elementary_n (P : ConicProgram X) (hP : P.Standing) {y : P.Y}
     (hy : ∀ k, y k ∈ interior (P.K k)) :
     (Nontrivial X → ∀ L, P.StabBound y L → 1 ≤ L) ∧ P.StabBound y (1 / Real.sqrt P.θmin) ∧
       (∀ L, P.StabBound y L → P.SpeedBound y (Real.sqrt P.ϑmax * L)) ∧
-      ∀ z, P.IsProj y y z → P.norm2 y (P.Gv z) ≤ Real.sqrt P.ϑhat := by
+      ∀ z, P.IsProj y y z → P.norm2n y (P.Gv z) ≤ Real.sqrt P.ϑhat := by
   have hW := hP.posDef hy
   have h1 : Nontrivial X → ∀ L, P.StabBound y L → 1 ≤ L := by
     intro hX L hL
@@ -453,6 +476,19 @@ theorem stability_elementary (P : ConicProgram X) (hP : P.Standing) {y : P.Y}
       _ = Real.sqrt P.ϑhat := by
           rw [← wTwo_H_self_sq hP hy,
             Real.sqrt_sq (show 0 ≤ P.wTwo (P.H y) y from Real.sqrt_nonneg _)]
+
+/-- **Lemma 4.6: elementary properties.**  At `y ∈ int K`: (a) if `X ≠ 0`, `1 ≤ Λ_∞(y)`, and
+`Λ_∞(y) ≤ θ_min^{-1/2}` (for every `X`); (b) `σ_∞(y) ≤ √ϑ_max Λ_∞(y)`, while
+`‖Q_y y‖_{y,2} ≤ √ϑ̄`.  (For `X = 0`, `Q_y = 0` and `Λ_∞(y) = 0`.) -/
+theorem stability_elementary (P : ConicProgram X) (hP : P.Standing) {y : P.Y}
+    (hy : ∀ k, y k ∈ interior (P.K k)) :
+    (Nontrivial X → ∀ L, P.StabBound y L → 1 ≤ L) ∧ P.StabBound y (1 / Real.sqrt P.θmin) ∧
+      (∀ L, P.StabBound y L → P.SpeedBound y (Real.sqrt P.ϑmax * L)) ∧
+      ∀ z, P.IsProj y y z → P.norm2 y (P.Gv z) ≤ Real.sqrt P.ϑbar := by
+  obtain ⟨h1, h2, h3, h4⟩ := stability_elementary_n P hP hy
+  refine ⟨h1, h2, h3, fun z hz => ?_⟩
+  rw [norm2_eq hP, ← ϑhat_eq hP]
+  exact mul_le_mul_of_nonneg_left (h4 z hz) hP.sqrt_θmin_pos.le
 
 /-- **Lemma 4.6 (c).**  On the central path, `σ_∞(u(μ)) = ‖μ u̇(μ)‖_{u(μ),∞}`. -/
 theorem speed_on_path (P : ConicProgram X) (hP : P.Standing) (xc : ℝ → X)
@@ -818,8 +854,8 @@ variable {P : ConicProgram X}
 
 /-- `π_k ≤ Π_2`. -/
 lemma prox_le_proxTwo (hP : P.Standing) (x : X) (l : P.Y) (μ : ℝ) (k : Fin P.n) :
-    P.prox x l μ k ≤ P.proxTwo x l μ := by
-  have hb : 0 ≤ P.proxTwo x l μ := Real.sqrt_nonneg _
+    P.prox x l μ k ≤ P.proxTwon x l μ := by
+  have hb : 0 ≤ P.proxTwon x l μ := Real.sqrt_nonneg _
   apply le_of_sq_le_sq_of_nonneg hb
   rw [proxTwo_sq hP]
   have hw : ∀ j, 0 ≤ P.θ j / P.θmin * P.prox x l μ j ^ 2 := fun j =>

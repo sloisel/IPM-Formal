@@ -139,7 +139,7 @@ lemma wBilin_pos (hθ : ∀ k, 0 < P.θ k) (hinj : ∀ x, P.Gv x = 0 → x = 0) 
 
 variable (P)
 
-/-- The linear functional `d ↦ -θ_min ∇φ(x; μ)ᵀ d`. -/
+/-- The linear functional `d ↦ -∇φ(x; μ)ᵀ d`. -/
 def negGradPhi (μ : ℝ) (x : X) : X →ₗ[ℝ] ℝ :=
   -(((μ⁻¹ • P.c + ∑ k, P.θ k • (innerSL ℝ (gradient (P.F k) (P.u x k))).comp (P.G k) :
     X →L[ℝ] ℝ)) : X →ₗ[ℝ] ℝ)
@@ -285,7 +285,7 @@ lemma newtonDual_dualEq (hP : P.Standing) {μ : ℝ} (hμ : μ ≠ 0) {x d : X} 
   field_simp
   ring
 
-/-- `θ_min ∇φ(x; μ)ᵀ d = ∑_k θ_k ⟨ψ_k, G_k d⟩` when `Gᵀλ = c`. -/
+/-- `∇φ(x; μ)ᵀ d = ∑_k θ_k ⟨ψ_k, G_k d⟩` when `Gᵀλ = c`. -/
 lemma gradPhi_eq_resid (hP : P.Standing) {l : P.Y} (hl : P.DualEq l) {μ : ℝ} (hμ : μ ≠ 0)
     (x d : X) : P.gradPhi μ x d = ∑ k, P.θ k * inner ℝ (P.resid x l μ k) (P.G k d) := by
   simp only [gradPhi, resid, inner_add_left, real_inner_smul_left]

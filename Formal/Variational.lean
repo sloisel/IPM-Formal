@@ -128,7 +128,7 @@ a compact set `R` of regular gradients with these constants (`EndConstants`), an
 `μ ≤ μ₁ = c₀ ω_θ / (Λ*(1 + Λ*))`, `max_k |q_k(μ) - q*_k| ≤ 3 Λ* L₁ μ / (2 λ₋ ω_θ)` and
 `Λ_∞(u(μ)) ≤ 1 + (3/2) Λ*`.  In particular, for every `μ₀ ≤ μ₁` the supremum of `Λ_∞(u(μ))` over
 `0 < μ ≤ μ₀` lies between `Λ₀` and `1 + (3/2) Λ*`, and (26) holds with `Λ̄ = 1 + (3/2) Λ*`; in
-terms of the stability function alone, `μ₁ ≥ c₀ ω_θ / (2 Λ₀²)` and the supremum is at most
+terms of `Λ₀` alone, `μ₁ ≥ c₀ ω_θ / (2 Λ₀²)` and the supremum is at most
 `(5/2) Λ₀`.  The Lean states the lower bound as `max(1, Λ*)`, which is at most `Λ₀` (Lemma 6.2),
 and leaves the two consequences in `Λ₀` to the reader. -/
 theorem end_of_path (δ μbar L1 L2 lam L3 : ℝ) :

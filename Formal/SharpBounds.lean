@@ -280,7 +280,8 @@ lemma start_grd {x₀ : (sDisc T).Var} (hx₀ : (sProg T).Interior x₀) {μ₀ 
     (grd T s₀.x 0 - grd T xc 0) ^ 2 ≤ μE T μ₀ 0 / 4 := by
   have hP := standing T
   obtain ⟨-, -, h2, -⟩ :=
-    (ConicProgram.initial_phase_output (sProg T) hP hV hβc hβcβ hβ4 hμ₀ hx₀ hxc).2.2 m s₀ hs₀
+    (ConicProgram.initial_phase_output_n (sProg T) hP hV hβc hβcβ hβ4 hμ₀ hx₀ hxc).2.2 m s₀
+      ((ConicProgram.alg2Out_iff hP).1 hs₀)
   have hβ0 : 0 < β := lt_of_lt_of_le hβc hβcβ
   have hhalf : β / (1 - 2 * β) ≤ 1 / 2 := by rw [div_le_iff₀ (by linarith)]; linarith
   have hloc := (ConicProgram.localNorm_le_norm2 hP ((sProg T).u xc)

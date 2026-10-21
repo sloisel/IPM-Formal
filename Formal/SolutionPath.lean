@@ -325,7 +325,6 @@ lemma central_c_mono [FiniteDimensional ℝ X] (hP : P.Standing) {μ₁ μ₂ : 
     have a := hx₁.2 x₂ hx₂.1
     have b := hx₂.2 x₁ hx₁.1
     unfold φ at a b
-    rw [div_le_div_iff_of_pos_right hθ] at a b
     by_contra hc
     push_neg at hc
     have hD : 0 < P.c x₁ - P.c x₂ := by linarith

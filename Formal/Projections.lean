@@ -1,6 +1,6 @@
 module
 
-public import Formal.ConicBasics
+public import Formal.Normalized
 
 /-!
 # Weighted projections and stability bounds
@@ -96,11 +96,12 @@ lemma wMax_sub_le {W : P.Weight} (hW : ∀ k, IsPosDef (W k)) (v w : P.Y) :
 lemma wMax_zero (W : P.Weight) : P.wMax W 0 = 0 :=
   le_antisymm (wMax_le' le_rfl fun k => by simp [wNorm_zero]) (wMax_nonneg W 0)
 
-/-- The weighted `ℓ²` norm of `W`, `(∑_k (θ_k / θ_min) ⟨W_k v_k, v_k⟩)^{1/2}`. -/
+/-- The weighted `ℓ²` norm of `W` in the normalized units,
+`(∑_k (θ_k / θ_min) ⟨W_k v_k, v_k⟩)^{1/2}`. -/
 def wTwo (P : ConicProgram X) (W : P.Weight) (v : P.Y) : ℝ :=
   Real.sqrt (∑ k, P.θ k / P.θmin * wNorm (W k) (v k) ^ 2)
 
-lemma norm2_eq_wTwo (y v : P.Y) : P.norm2 y v = P.wTwo (P.H y) v := rfl
+lemma norm2_eq_wTwo (y v : P.Y) : P.norm2n y v = P.wTwo (P.H y) v := rfl
 
 lemma wTwo_sq (hP : P.Standing) (W : P.Weight) (v : P.Y) :
     P.wTwo W v ^ 2 = ∑ k, P.θ k / P.θmin * wNorm (W k) (v k) ^ 2 :=
@@ -344,7 +345,7 @@ lemma wMax_H_self_pos (hP : P.Standing) {y : P.Y} (hy : ∀ k, y k ∈ interior 
   rw [wNorm_H_self hP hy]
   exact Real.sqrt_pos.2 (hP.ϑ_pos k)
 
-/-- `‖y‖²_{y,2} = ϑ̂`. -/
+/-- `‖y‖²_{y,2} = ϑ̂` in the normalized norm. -/
 lemma wTwo_H_self_sq (hP : P.Standing) {y : P.Y} (hy : ∀ k, y k ∈ interior (P.K k)) :
     P.wTwo (P.H y) y ^ 2 = P.ϑhat := by
   rw [wTwo_sq hP, ϑhat, ϑbar, Finset.sum_div]

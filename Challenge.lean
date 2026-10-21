@@ -213,8 +213,8 @@ structure Standing : Prop where
 /-- The duality gap `⟨λ, u⟩`. -/
 def gap (x : X) (l : P.Y) : ℝ := ∑ k, inner ℝ (l k) (P.u x k)
 
-/-- The barrier function `φ(x; μ) = θ_min⁻¹ (cᵀx / μ + F_θ(Gx + a))`. -/
-def φ (μ : ℝ) (x : X) : ℝ := (P.c x / μ + ∑ k, P.θ k * P.F k (P.u x k)) / P.θmin
+/-- The barrier function `φ(x; μ) = cᵀx / μ + F_θ(Gx + a)`. -/
+def φ (μ : ℝ) (x : X) : ℝ := P.c x / μ + ∑ k, P.θ k * P.F k (P.u x k)
 
 /-- `x` is the central point `x(μ)`: it minimizes `φ(·; μ)` over the strictly feasible set. -/
 def IsCentral (μ : ℝ) (x : X) : Prop :=
@@ -247,7 +247,7 @@ def InNbhd (β μ : ℝ) (x : X) (l : P.Y) : Prop :=
 
 /-! ### The Newton step (Section 2.3) -/
 
-/-- `θ_min ∇φ(x; μ)ᵀ d = cᵀd / μ + ⟨Θ∇F(u), Gd⟩`, the derivative of `θ_min φ(·; μ)` at `x` in the
+/-- `∇φ(x; μ)ᵀ d = cᵀd / μ + ⟨Θ∇F(u), Gd⟩`, the derivative of `φ(·; μ)` at `x` in the
 direction `d`. -/
 def gradPhi (μ : ℝ) (x d : X) : ℝ :=
   P.c d / μ + ∑ k, P.θ k * inner ℝ (gradient (P.F k) (P.u x k)) (P.G k d)
@@ -256,7 +256,7 @@ def gradPhi (μ : ℝ) (x d : X) : ℝ :=
 def mForm (y : P.Y) (z d : X) : ℝ :=
   ∑ k, P.θ k * inner ℝ (hessOp (P.F k) (y k) (P.G k z)) (P.G k d)
 
-/-- The quadratic model of `θ_min (φ(x + d; μ) - φ(x; μ))` at `x`. -/
+/-- The quadratic model of `φ(x + d; μ) - φ(x; μ)` at `x`. -/
 def newtonModel (μ : ℝ) (x d : X) : ℝ := P.gradPhi μ x d + P.mForm (P.u x) d d / 2
 
 /-- `d` is the Newton step for `φ(·; μ)` at `x` restricted to the subspace `V`: it minimizes the
@@ -267,8 +267,8 @@ def IsNewtonStepOn (V : Submodule ℝ X) (μ : ℝ) (x d : X) : Prop :=
 /-- `d` is the Newton step `-M(u)⁻¹ (c/μ + Gᵀ Θ ∇F(u))` for `φ(·; μ)` at `x`. -/
 def IsNewtonStep (μ : ℝ) (x d : X) : Prop := ∀ d', P.newtonModel μ x d ≤ P.newtonModel μ x d'
 
-/-- The Newton decrement `δ = (-gᵀd / θ_min)^{1/2}` of the step `d`, `g = θ_min ∇φ(x; μ)`. -/
-def decrement (μ : ℝ) (x d : X) : ℝ := Real.sqrt (-P.gradPhi μ x d / P.θmin)
+/-- The Newton decrement `δ = (-gᵀd)^{1/2}` of the step `d`, `g = ∇φ(x; μ)`. -/
+def decrement (μ : ℝ) (x d : X) : ℝ := Real.sqrt (-P.gradPhi μ x d)
 
 /-- The dual of the Newton step `d` towards `μ`: `λ + Δλ = -μ Θ (∇F(u) + H(u) G d)` (14). -/
 def newtonDual (μ : ℝ) (x d : X) : P.Y :=
@@ -360,18 +360,19 @@ def Armijo (μ : ℝ) (x d : X) (δ γ : ℝ) : Prop :=
   P.Interior (x + γ • d) ∧ P.φ μ (x + γ • d) ≤ P.φ μ x - γ * δ ^ 2 / 4
 
 /-- One damped Newton step of the loop on the level `V` of Algorithm 2 (lines 5 to 10), from `x`
-to `x'`: the Newton step `Δx` on the level (lines 5 to 7), whose decrement exceeds the radius
-`β_i` (line 8), and the largest step `γ` among `1, 1/2, 1/4, …` that satisfies the Armijo
-condition (line 9). -/
+to `x'`: the Newton step `Δx` on the level (lines 5 to 7), whose decrement exceeds
+`θ_min^{1/2} β_i` (line 8), and the largest step `γ` among `1, 1/2, 1/4, …` that satisfies the
+Armijo condition (line 9). -/
 def LevelStep (V : Submodule ℝ X) (μ βi : ℝ) (x x' : X) : Prop :=
-  ∃ d, P.IsNewtonStepOn V μ x d ∧ βi < P.decrement μ x d ∧
+  ∃ d, P.IsNewtonStepOn V μ x d ∧ Real.sqrt P.θmin * βi < P.decrement μ x d ∧
     ∃ m : ℕ, P.Armijo μ x d (P.decrement μ x d) ((1 / 2) ^ m) ∧
       (∀ m' < m, ¬ P.Armijo μ x d (P.decrement μ x d) ((1 / 2) ^ m')) ∧
       x' = x + ((1 : ℝ) / 2) ^ m • d
 
-/-- The loop on the level `V` stops at `x` (line 8): its Newton decrement is at most `β_i`. -/
+/-- The loop on the level `V` stops at `x` (line 8): its Newton decrement is at most
+`θ_min^{1/2} β_i`. -/
 def LevelDone (V : Submodule ℝ X) (μ βi : ℝ) (x : X) : Prop :=
-  ∃ d, P.IsNewtonStepOn V μ x d ∧ P.decrement μ x d ≤ βi
+  ∃ d, P.IsNewtonStepOn V μ x d ∧ P.decrement μ x d ≤ Real.sqrt P.θmin * βi
 
 /-- `Alg2Reach m (i, mᵢ, x)`: Algorithm 2, run from `x₀` with the levels `V 1 ⊆ ⋯ ⊆ V J`, the
 radii `β_c` (coarser levels) and `β` (finest level) and the parameter `μ₀`, reaches the point `x`
@@ -387,12 +388,12 @@ inductive Alg2Reach (V : ℕ → Submodule ℝ X) (J : ℕ) (βc β μ₀ : ℝ)
       Alg2Reach V J βc β μ₀ x₀ m (i + 1, 0, x)
 
 /-- `Alg2Out m s`: Algorithm 2 returns the state `s = (x, λ, μ₀)` after `m` Newton steps in all:
-the loop on the finest level has stopped at `x`, and `λ = -μ₀ Θ (∇F(u) + H(u) Δu)` with the
-Newton step `Δu = GΔx` of that level (lines 13 and 14). -/
+the loop on the finest level has stopped at `x`, with the decrement at most `θ_min^{1/2} β`, and
+`λ = -μ₀ Θ (∇F(u) + H(u) Δu)` with the Newton step `Δu = GΔx` of that level (lines 13 and 14). -/
 def Alg2Out (V : ℕ → Submodule ℝ X) (J : ℕ) (βc β μ₀ : ℝ) (x₀ : X) (m : ℕ) (s : P.State) :
     Prop :=
   ∃ mi d, P.Alg2Reach V J βc β μ₀ x₀ m (J, mi, s.x) ∧ P.IsNewtonStepOn (V J) μ₀ s.x d ∧
-    P.decrement μ₀ s.x d ≤ β ∧ s.l = P.newtonDual μ₀ s.x d ∧ s.μ = μ₀
+    P.decrement μ₀ s.x d ≤ Real.sqrt P.θmin * β ∧ s.l = P.newtonDual μ₀ s.x d ∧ s.μ = μ₀
 
 /-! ### Algorithm 3: path following with radius refinement -/
 
@@ -491,7 +492,7 @@ def Nondeg.lamStar (D : P.Nondeg) : ℝ :=
   sInf {L | 0 ≤ L ∧ ∀ w z, D.Tangent w → D.IsProjB w z →
     D.bNorm (fun k => P.G k z) ≤ L * D.bNorm w}
 
-/-- The stability function `Λ₀` of Section 5, the limit of `Λ_∞(u(μ))` along the central path
+/-- The stability constant `Λ₀` of Section 5, the limit of `Λ_∞(u(μ))` along the central path
 (Theorem 5.3), as the paper's supremum over `(ζ, w)` with the normal components eliminated
 (`ζ_k² = θ_k - ‖w_k‖²_{B_k}`). -/
 def Nondeg.lamZero (D : P.Nondeg) : ℝ :=
@@ -783,7 +784,7 @@ namespace ConicProgram
 variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [FiniteDimensional ℝ X]
 
 /-- **Theorem 5.3: the limit.**  Under the nondegeneracy assumption, the stability constant
-`Λ_∞(u(μ))` of the central path converges as `μ → 0`, so that its limit, the stability function
+`Λ_∞(u(μ))` of the central path converges as `μ → 0`, so that its limit, the stability constant
 `Λ₀` of (24), is the value `lamZero`, which lies between `max(1, Λ*)` and `(1 + Λ*²)^{1/2}`.
 (The space `X` is nontrivial: for `X = 0` there is no active node, the maxima over the active
 nodes defining `Λ*` and `Λ₀` are empty, and `Λ₀ ≥ 1` fails.) -/
@@ -806,7 +807,7 @@ a compact set `R` of regular gradients with these constants (`EndConstants`), an
 `μ ≤ μ₁ = c₀ ω_θ / (Λ*(1 + Λ*))`, `max_k |q_k(μ) - q*_k| ≤ 3 Λ* L₁ μ / (2 λ₋ ω_θ)` and
 `Λ_∞(u(μ)) ≤ 1 + (3/2) Λ*`.  In particular, for every `μ₀ ≤ μ₁` the supremum of `Λ_∞(u(μ))` over
 `0 < μ ≤ μ₀` lies between `Λ₀` and `1 + (3/2) Λ*`, and (26) holds with `Λ̄ = 1 + (3/2) Λ*`; in
-terms of the stability function alone, `μ₁ ≥ c₀ ω_θ / (2 Λ₀²)` and the supremum is at most
+terms of `Λ₀` alone, `μ₁ ≥ c₀ ω_θ / (2 Λ₀²)` and the supremum is at most
 `(5/2) Λ₀`.  The Lean states the lower bound as `max(1, Λ*)`, which is at most `Λ₀` (Lemma 6.2),
 and leaves the two consequences in `Λ₀` to the reader. -/
 theorem end_of_path (δ μbar L1 L2 lam L3 : ℝ) :
@@ -860,8 +861,8 @@ theorem one_dimension {m n n₀ : ℕ} (len : Fin m → ℝ) (elem : Fin n → F
 
 /-- **Theorem 7.5: higher dimensions.**  Let `d ≥ 2`, let every `q*_k` lie in a compact set `R`
 of regular gradients with the constants of Theorem 6.5, let `r_θ ≤ r`, and let (33) hold with
-`C_G` for `D*_τ = ∇²ℰ(∇y*_h|_τ)`.  Then the tangential constant, the stability function and the
-threshold of Theorem 6.5 satisfy `Λ* ≤ r_θ^{1/2} C_G log n`, `Λ₀ ≤ √2 r_θ^{1/2} C_G log n` and
+`C_G` for `D*_τ = ∇²ℰ(∇y*_h|_τ)`.  Then the constants `Λ*` and `Λ₀` and the threshold `μ₁` of
+Theorem 6.5 satisfy `Λ* ≤ r_θ^{1/2} C_G log n`, `Λ₀ ≤ √2 r_θ^{1/2} C_G log n` and
 `μ₁ ≥ c₀ ω_θ / (2 r_θ C_G² log² n)` (the Lean states the first and the third; the second follows
 from Lemma 6.2 and `Λ* ≥ 1`).  Algorithm 3, started with the
 radius `1/4` from a strictly feasible point with a prescribed value `μ₀ ≤ μ₁` and a tolerance

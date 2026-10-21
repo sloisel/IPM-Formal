@@ -26,6 +26,15 @@ paper's notation, with the differences flagged, for checking faithfulness withou
 | `Formal/Defs/Mesh.lean`             | the one-dimensional meshes, the discrete Green's function, the family of Section 7.3 |
 | `Formal/Defs/PredictorCorrector.lean` | Algorithm 4                                                |
 
+The Lean identifiers `θ`, `θmin`, `ωθ`, `rθ` are the paper's averaging weights `ν_k`, `ν_min`,
+`ω_ν`, `r_ν`, and `ν` (in `Nondeg`, `IsRegularChart`) is the paper's coefficient `κ` of `-log ρ` at
+a regular boundary point.
+
+The definitions are in the paper's units of the averaged barrier `F_θ`. The classical arguments
+of Sections 3 and 4.4 are carried out in the normalized units of `F_θ / θ_min`, through the
+internal definitions and the dictionary of `Formal/Normalized.lean`; the theorems with the suffix
+`_n` are these normalized forms, and the theorems below state the paper's results.
+
 The algorithms are transition relations on their states, in exact arithmetic, following the
 pseudocode line by line; the statements about an algorithm quantify over its runs.
 

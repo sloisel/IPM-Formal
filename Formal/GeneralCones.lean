@@ -37,7 +37,7 @@ theorem solution_and_path (P : ConicProgram X) (hP : P.Standing) (D : P.Nondeg)
   exact ⟨hpu, hdu, hx, hl, fun k hk => tau_tendsto hP hD xc hxc hx hl hk⟩
 
 /-- **Theorem 5.3: the limit.**  Under the nondegeneracy assumption, the stability constant
-`Λ_∞(u(μ))` of the central path converges as `μ → 0`, so that its limit, the stability function
+`Λ_∞(u(μ))` of the central path converges as `μ → 0`, so that its limit, the stability constant
 `Λ₀` of (24), is the value `lamZero`, which lies between `max(1, Λ*)` and `(1 + Λ*²)^{1/2}`.
 (The space `X` is nontrivial: for `X = 0` there is no active node, the maxima over the active
 nodes defining `Λ*` and `Λ₀` are empty, and `Λ₀ ≥ 1` fails.) -/

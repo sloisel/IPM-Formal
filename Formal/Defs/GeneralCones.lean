@@ -3,7 +3,7 @@ module
 public import Formal.Defs.Conic
 
 /-!
-# Nondegeneracy and the limit constants for general cones (Section 5)
+# Nondegeneracy and the limit constants for general cones (Section `s:apriorigen`)
 -/
 
 @[expose] public section
@@ -20,7 +20,7 @@ namespace ConicProgram
 
 variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
 
-/-- The data of the nondegeneracy assumption (Assumption 5.1): a primal solution `xs`, a dual
+/-- The data of the nondegeneracy assumption (Assumption `a:nondeg`): a primal solution `xs`, a dual
 solution `ls`, the set `act` of active nodes, and at each active node a regular-boundary chart
 `(U, ν, ρ, F̃)` and the multiplier `τ` with `λ*_k = τ_k ∇ρ_k(u*_k)`. -/
 structure Nondeg (P : ConicProgram X) where
@@ -66,15 +66,15 @@ def Nondeg.IsProjB (D : P.Nondeg) (w : P.Y) (z : X) : Prop :=
 def Nondeg.bNorm (D : P.Nondeg) (w : P.Y) : ℝ :=
   ⨆ k ∈ D.act, Real.sqrt (D.B k (w k) / P.θ k)
 
-/-- The tangential stability constant `Λ*` of Section 5: the stability constant of `𝒫_B` in the
-norm `bNorm`. -/
+/-- The tangential stability constant `Λ*` of Section `s:apriorigen`: the stability constant of
+`𝒫_B` in the norm `bNorm`. -/
 def Nondeg.lamStar (D : P.Nondeg) : ℝ :=
   sInf {L | 0 ≤ L ∧ ∀ w z, D.Tangent w → D.IsProjB w z →
     D.bNorm (fun k => P.G k z) ≤ L * D.bNorm w}
 
-/-- The stability constant `Λ₀` of Section 5, the limit of `Λ_∞(u(μ))` along the central path
-(Theorem 5.3), as the paper's supremum over `(ζ, w)` with the normal components eliminated
-(`ζ_k² = θ_k - ‖w_k‖²_{B_k}`). -/
+/-- The stability constant `Λ₀` of Section `s:apriorigen`, the limit of `Λ_∞(u(μ))` along the
+central path (Theorem `t:layered`), as the paper's supremum over `(ζ, w)` with the normal components
+eliminated (`ζ_k² = θ_k - ‖w_k‖²_{B_k}`). -/
 def Nondeg.lamZero (D : P.Nondeg) : ℝ :=
   sSup {r | ∃ w z, D.Tangent w ∧ D.bNorm w ≤ 1 ∧ D.IsProjB w z ∧
     r = ⨆ k ∈ D.act,
@@ -82,7 +82,7 @@ def Nondeg.lamZero (D : P.Nondeg) : ℝ :=
 
 variable (P)
 
-/-- Assumption 5.1: `xs` and `ls` solve (P) and (D); the inactive nodes are interior; at the
+/-- Assumption `a:nondeg`: `xs` and `ls` solve (P) and (D); the inactive nodes are interior; at the
 active nodes `u*_k` is a regular boundary point with the given chart and
 `λ*_k = τ_k ∇ρ_k(u*_k)`; and (a) strict complementarity, (b) linear independence of the
 active constraint gradients `G_kᵀ∇ρ_k(u*_k)`, (c) second-order sufficiency on the critical

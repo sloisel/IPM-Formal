@@ -6,7 +6,9 @@ public import Formal.CentralBasics
 public import Formal.CentralPath
 
 /-!
-# The per-node analysis: Lemmas 4.2 to 4.9 (Sections 4.1 and 4.2)
+# The per-node analysis: Lemmas `l:gapinf` to `l:distance`
+
+Sections `s:pernbhd` and `s:continuation` of the paper.
 -/
 
 @[expose] public section
@@ -293,9 +295,9 @@ lemma newton_norm2_le (hP : P.Standing) {x d : X} {l : P.Y} (h : P.StrictlyFeasi
 
 end Helpers
 
-/-! ### The per-node neighborhood and the Newton step (Section 4.1) -/
+/-! ### The per-node neighborhood and the Newton step (Section `s:pernbhd`) -/
 
-/-- **Lemma 4.2: duality gap.**  If `(x, λ) ∈ N_∞(β; μ)`, then
+/-- **Lemma `l:gapinf`: duality gap.**  If `(x, λ) ∈ N_∞(β; μ)`, then
 `(1 - β) ϑ̄ μ ≤ ⟨λ, u⟩ ≤ (1 + β) ϑ̄ μ`, and `cᵀx - c_opt ≤ cᵀx + ⟨a, λ⟩ = ⟨λ, u⟩`. -/
 theorem duality_gap (P : ConicProgram X) (hP : P.Standing) {β μ : ℝ} (hβ : 0 < β) (hβ1 : β < 1)
     (hμ : 0 < μ) {x : X} {l : P.Y} (h : P.InNbhd β μ x l) :
@@ -325,7 +327,7 @@ theorem duality_gap (P : ConicProgram X) (hP : P.Standing) {β μ : ℝ} (hβ : 
   · have := weak_duality hdual hlK hx'
     linarith
 
-/-- Lemma 4.3 in the normalized units of `F_θ / θ_min`. -/
+/-- Lemma `l:targetinf` in the normalized units of `F_θ / θ_min`. -/
 theorem reducing_target_n (P : ConicProgram X) (hP : P.Standing) {x : X} {l : P.Y} {μ α : ℝ}
     (h : P.StrictlyFeasible x l) (hμ : 0 < μ) (hα : 0 ≤ α) (hα1 : α < 1) :
     P.proxInf x l ((1 - α) * μ) ≤ (P.proxInf x l μ + α * Real.sqrt P.ϑmax) / (1 - α) ∧
@@ -392,9 +394,9 @@ theorem reducing_target_n (P : ConicProgram X) (hP : P.Standing) {x : X} {l : P.
             ring
           rw [e, Real.sqrt_mul (sq_nonneg α), Real.sqrt_sq hα]
 
-/-- **Lemma 4.3: reducing the target.**  For a strictly feasible pair, `μ > 0` and `0 ≤ α < 1`,
-`Π_∞(x, λ; (1 - α) μ) ≤ (Π_∞(x, λ; μ) + α √ϑ_max) / (1 - α)` and
-`Π_2(x, λ; (1 - α) μ) ≤ (Π_2(x, λ; μ) + α √ϑ̄) / (1 - α)`. -/
+/-- **Lemma `l:targetinf`: reducing the target.** For a strictly feasible pair, `μ > 0` and `0 ≤ α <
+1`, `Π_∞(x, λ; (1 - α) μ) ≤ (Π_∞(x, λ; μ) + α √ϑ_max) / (1 - α)` and `Π_2(x, λ; (1 - α) μ) ≤ (Π_2(x,
+λ; μ) + α √ϑ̄) / (1 - α)`. -/
 theorem reducing_target (P : ConicProgram X) (hP : P.Standing) {x : X} {l : P.Y} {μ α : ℝ}
     (h : P.StrictlyFeasible x l) (hμ : 0 < μ) (hα : 0 ≤ α) (hα1 : α < 1) :
     P.proxInf x l ((1 - α) * μ) ≤ (P.proxInf x l μ + α * Real.sqrt P.ϑmax) / (1 - α) ∧
@@ -408,7 +410,8 @@ theorem reducing_target (P : ConicProgram X) (hP : P.Standing) {x : X} {l : P.Y}
     _ = (Real.sqrt P.θmin * P.proxTwon x l μ + α * (Real.sqrt P.θmin * Real.sqrt P.ϑhat)) /
           (1 - α) := by ring
 
-/-- Lemma 4.4 with the classical `ℓ²` estimates, in the normalized units of `F_θ / θ_min`. -/
+/-- Lemma `l:newtoninf` with the classical `ℓ²` estimates, in the normalized units of `F_θ / θ_min`.
+-/
 theorem one_newton_step_n (P : ConicProgram X) (hP : P.Standing) {x d : X} {l : P.Y} {μp : ℝ}
     (h : P.StrictlyFeasible x l) (hμ : 0 < μp) (hd : P.IsNewtonStep μp x d) :
     (P.maxNorm (P.u x) (P.Gv d) < 1 / 2 →
@@ -429,10 +432,10 @@ theorem one_newton_step_n (P : ConicProgram X) (hP : P.Standing) {x d : X} {l : 
   · exact ⟨(newton_nodes hP hx hμ hd hr fun k => localNorm_le_norm2 hP (P.u x) (P.Gv d) k).1,
       newton_proxTwo hP hx hμ hr⟩
 
-/-- **Lemma 4.4: one Newton step.**  Let `(x, λ)` be strictly feasible, `μ⁺ > 0`, `d` the Newton
-step (14) towards `μ⁺` and `r_∞ = ‖G d‖_{u,∞}`.  If `r_∞ < 1/2`, the Newton pair
-`(x + d, λ + Δλ)` is strictly feasible with `Π_∞ ≤ r_∞² / (1 - r_∞)²` at `μ⁺`.  Moreover
-`‖G d‖_{u,2} ≤ Π_2(x, λ; μ⁺)`, the bound of the passage that follows the lemma in the paper. -/
+/-- **Lemma `l:newtoninf`: one Newton step.** Let `(x, λ)` be strictly feasible, `μ⁺ > 0`, `d` the
+Newton step (e:newton) towards `μ⁺` and `r_∞ = ‖G d‖_{u,∞}`. If `r_∞ < 1/2`, the Newton pair `(x +
+d, λ + Δλ)` is strictly feasible with `Π_∞ ≤ r_∞² / (1 - r_∞)²` at `μ⁺`. Moreover `‖G d‖_{u,2} ≤
+Π_2(x, λ; μ⁺)`, the bound of the passage that follows the lemma in the paper. -/
 theorem one_newton_step (P : ConicProgram X) (hP : P.Standing) {x d : X} {l : P.Y} {μp : ℝ}
     (h : P.StrictlyFeasible x l) (hμ : 0 < μp) (hd : P.IsNewtonStep μp x d) :
     (P.maxNorm (P.u x) (P.Gv d) < 1 / 2 →
@@ -445,7 +448,7 @@ theorem one_newton_step (P : ConicProgram X) (hP : P.Standing) {x d : X} {l : P.
   rw [norm2_eq hP, proxTwo_eq hP]
   exact mul_le_mul_of_nonneg_left h3 hP.sqrt_θmin_pos.le
 
-/-- Lemma 4.6 (a) and (b) with the `ℓ²` speed in the normalized units of `F_θ / θ_min`. -/
+/-- Lemma `l:constants` (a) and (b) with the `ℓ²` speed in the normalized units of `F_θ / θ_min`. -/
 theorem stability_elementary_n (P : ConicProgram X) (hP : P.Standing) {y : P.Y}
     (hy : ∀ k, y k ∈ interior (P.K k)) :
     (Nontrivial X → ∀ L, P.StabBound y L → 1 ≤ L) ∧ P.StabBound y (1 / Real.sqrt P.θmin) ∧
@@ -477,9 +480,9 @@ theorem stability_elementary_n (P : ConicProgram X) (hP : P.Standing) {y : P.Y}
           rw [← wTwo_H_self_sq hP hy,
             Real.sqrt_sq (show 0 ≤ P.wTwo (P.H y) y from Real.sqrt_nonneg _)]
 
-/-- **Lemma 4.6: elementary properties.**  At `y ∈ int K`: (a) if `X ≠ 0`, `1 ≤ Λ_∞(y)`, and
-`Λ_∞(y) ≤ θ_min^{-1/2}` (for every `X`); (b) `σ_∞(y) ≤ √ϑ_max Λ_∞(y)`, while
-`‖Q_y y‖_{y,2} ≤ √ϑ̄`.  (For `X = 0`, `Q_y = 0` and `Λ_∞(y) = 0`.) -/
+/-- **Lemma `l:constants`: elementary properties.** At `y ∈ int K`: (a) if `X ≠ 0`, `1 ≤ Λ_∞(y)`,
+and `Λ_∞(y) ≤ θ_min^{-1/2}` (for every `X`); (b) `σ_∞(y) ≤ √ϑ_max Λ_∞(y)`, while `‖Q_y y‖_{y,2} ≤
+√ϑ̄`. (For `X = 0`, `Q_y = 0` and `Λ_∞(y) = 0`.) -/
 theorem stability_elementary (P : ConicProgram X) (hP : P.Standing) {y : P.Y}
     (hy : ∀ k, y k ∈ interior (P.K k)) :
     (Nontrivial X → ∀ L, P.StabBound y L → 1 ≤ L) ∧ P.StabBound y (1 / Real.sqrt P.θmin) ∧
@@ -490,7 +493,7 @@ theorem stability_elementary (P : ConicProgram X) (hP : P.Standing) {y : P.Y}
   rw [norm2_eq hP, ← ϑhat_eq hP]
   exact mul_le_mul_of_nonneg_left (h4 z hz) hP.sqrt_θmin_pos.le
 
-/-- **Lemma 4.6 (c).**  On the central path, `σ_∞(u(μ)) = ‖μ u̇(μ)‖_{u(μ),∞}`. -/
+/-- **Lemma `l:constants` (c).**  On the central path, `σ_∞(u(μ)) = ‖μ u̇(μ)‖_{u(μ),∞}`. -/
 theorem speed_on_path (P : ConicProgram X) (hP : P.Standing) (xc : ℝ → X)
     (hxc : ∀ μ, 0 < μ → P.IsCentral μ (xc μ)) {μ : ℝ} (hμ : 0 < μ) :
     P.speed (P.u (xc μ)) = P.maxNorm (P.u (xc μ)) (P.Gv (μ • deriv xc μ)) := by
@@ -514,7 +517,7 @@ theorem speed_on_path (P : ConicProgram X) (hP : P.Standing) (xc : ℝ → X)
   unfold speed
   rw [e, csInf_Ici]
 
-/-- **Corollary 4.7: the two sources of the Newton step.**  If `(x, λ) ∈ N_∞(β; μ)`,
+/-- **Corollary `c:step`: the two sources of the Newton step.**  If `(x, λ) ∈ N_∞(β; μ)`,
 `0 ≤ α < 1`, and `d` is the Newton step towards `(1 - α) μ`, then
 `r_∞ ≤ (Λ_∞(u) β + α σ_∞(u)) / (1 - α)`; here `L` and `s` are any bounds for `Λ_∞(u)` and
 `σ_∞(u)`. -/
@@ -586,10 +589,10 @@ theorem two_sources (P : ConicProgram X) (hP : P.Standing) {β μ α : ℝ} {x d
         add_le_add (mul_le_mul_of_nonneg_left h1 ha) (mul_le_mul_of_nonneg_left h2 hb)
     _ = (L * β + α * s) / (1 - α) := by rw [div_eq_mul_inv, div_eq_mul_inv]; ring
 
-/-! ### Continuation (Section 4.2) -/
+/-! ### Continuation (Section `s:continuation`) -/
 
 /-- The Hessian weights at `y` and `y'` compare within `(1 - ρ)^{±2}` for
-`ρ = ‖y' - y‖_{y,∞} < 1` (Theorem 2.1(a) at each node). -/
+`ρ = ‖y' - y‖_{y,∞} < 1` (Theorem `t:facts`(a) at each node). -/
 lemma hess_cmp {P : ConicProgram X} (hP : P.Standing) {y y' : P.Y}
     (hy : ∀ k, y k ∈ interior (P.K k)) {ρ : ℝ} (hρdef : ρ = P.maxNorm y (y' - y))
     (hρ1 : ρ < 1) :
@@ -609,9 +612,9 @@ lemma hess_cmp {P : ConicProgram X} (hP : P.Standing) {y y' : P.Y}
   exact ⟨(mul_le_mul_of_nonneg_right e1 hq).trans h1,
     h2.trans (div_le_div_of_nonneg_left hq (pow_pos (by linarith) 2) e1)⟩
 
-/-- **Lemma 4.8: continuation of `Λ_∞`.**  Let `W` and `W̃` be block diagonal symmetric positive
-definite weights with `(1 - ρ)² W_k ⪯ W̃_k ⪯ (1 - ρ)⁻² W_k` for all `k`, where `0 ≤ ρ < 1`.  If
-`ρ Λ_∞(W) ≤ 1/20`, then `Λ_∞(W̃) ≤ (3/2) Λ_∞(W)`.  The lemma uses nothing of `G` but its
+/-- **Lemma `l:propagation`: continuation of `Λ_∞`.** Let `W` and `W̃` be block diagonal symmetric
+positive definite weights with `(1 - ρ)² W_k ⪯ W̃_k ⪯ (1 - ρ)⁻² W_k` for all `k`, where `0 ≤ ρ < 1`.
+If `ρ Λ_∞(W) ≤ 1/20`, then `Λ_∞(W̃) ≤ (3/2) Λ_∞(W)`. The lemma uses nothing of `G` but its
 injectivity; `L` is any bound for `Λ_∞(W)` with `ρ L ≤ 1/20`. -/
 theorem continuation_stab (P : ConicProgram X) (hθ : ∀ k, 0 < P.θ k)
     (hinj : ∀ x, P.Gv x = 0 → x = 0) {W W' : P.Weight} (hW : ∀ k, IsPosDef (W k))
@@ -707,8 +710,8 @@ theorem continuation_stab (P : ConicProgram X) (hθ : ∀ k, 0 < P.θ k)
       (add_nonneg hL0 (mul_nonneg (mul_nonneg hΛ'0 hζ) (by linarith)))
   exact hΛ'.mono (cont_numeric hρ hL1 hρL hΛ'0 ham hΛ'le)
 
-/-- **Lemma 4.8, the particular case.**  If `y, ỹ ∈ int K` and `‖ỹ - y‖_{y,∞} Λ_∞(y) ≤ 1/20`, then
-`Λ_∞(ỹ) ≤ (3/2) Λ_∞(y)`. -/
+/-- **Lemma `l:propagation`, the particular case.** If `y, ỹ ∈ int K` and `‖ỹ - y‖_{y,∞} Λ_∞(y) ≤
+1/20`, then `Λ_∞(ỹ) ≤ (3/2) Λ_∞(y)`. -/
 theorem continuation_stab_point (P : ConicProgram X) (hP : P.Standing) {y y' : P.Y}
     (hy : ∀ k, y k ∈ interior (P.K k)) (hy' : ∀ k, y' k ∈ interior (P.K k)) {L : ℝ}
     (hL : P.StabBound y L) (h : P.maxNorm y (y' - y) * L ≤ 1 / 20) :
@@ -729,7 +732,7 @@ theorem continuation_stab_point (P : ConicProgram X) (hP : P.Standing) {y y' : P
   exact continuation_stab P hP.θ_pos hP.injective (hP.posDef hy) (hP.posDef hy') hρ0
     (by linarith) (hess_cmp hP hy hρdef (by linarith)) hL h
 
-/-- **Lemma 4.9: distance from proximity.**  Let `μ > 0`, `u° = u(μ)` with
+/-- **Lemma `l:distance`: distance from proximity.**  Let `μ > 0`, `u° = u(μ)` with
 `Λ_∞(u°) ≤ Λ̄`, and `(x, λ)` strictly feasible with `Π_∞(x, λ; μ) ≤ β` and
 `ρ = ‖u - u°‖_{u°,∞} ≤ 1/(20 Λ̄)`.  Then `ρ ≤ (7/4) Λ̄ β`. -/
 theorem distance_from_proximity (P : ConicProgram X) (hP : P.Standing) {μ β Λbar : ℝ}
@@ -777,7 +780,7 @@ theorem distance_from_proximity (P : ConicProgram X) (hP : P.Standing) {μ β Λ
     rw [hWbdef]
     exact avgHess_posDef (hP.cone k) (hP.barrier k) (hxc_int k) (hr k) (by linarith)
   have hcmp := fun k => (hWb k).2
-  -- Lemma 4.8: `Λ_∞(W̄) ≤ (3/2) Λ̄`
+  -- Lemma `l:propagation`: `Λ_∞(W̄) ≤ (3/2) Λ̄`
   have hLb : P.StabBoundW Wb (3 / 2 * Λbar) :=
     continuation_stab P hP.θ_pos hP.injective (hP.posDef hxc_int) hWbpos hρ0 (by linarith)
       hcmp hL hρL

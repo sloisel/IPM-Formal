@@ -3,11 +3,11 @@ module
 public import Formal.MeshGrad
 
 /-!
-# Theorem 7.3 (c): the stability constant along the path in one dimension
+# Theorem `t:mesh1d` (c): the stability constant along the path in one dimension
 
-For `μ ≤ μ₁` the bound comes from Theorem 6.5 and Theorem 7.3 (a); for `μ₁ ≤ μ ≤ μ₀` from
-Lemma 6.1 and Proposition 7.1 at `u(μ)`, with the fluxes of the central point and uniform bounds
-on the smoothed energy `g(ζ; μ)` for `μ` in a compact interval `[μ₋, μ₊]`.
+For `μ ≤ μ₁` the bound comes from Theorem `t:endpath` and Theorem `t:mesh1d` (a); for `μ₁ ≤ μ ≤ μ₀`
+from Lemma `l:reduction` and Proposition `p:1d` at `u(μ)`, with the fluxes of the central point and
+uniform bounds on the smoothed energy `g(ζ; μ)` for `μ` in a compact interval `[μ₋, μ₊]`.
 -/
 
 @[expose] public section
@@ -656,9 +656,9 @@ lemma uniform_bound {E : ℝ → ℝ} (h : Argmin.Hyp E) (c Pm U₀ U₂ U₃ ζ
   · rw [abs_of_nonneg hz] at hEle; linarith
   · rw [abs_of_nonpos hz] at hEle; linarith
 
-/-! ### Proposition 7.1 for element weights in `[m₁, m₂]` -/
+/-! ### Proposition `p:1d` for element weights in `[m₁, m₂]` -/
 
-/-- **The stability bound of Proposition 7.1** on a one-dimensional mesh, for the weights
+/-- **The stability bound of Proposition `p:1d`** on a one-dimensional mesh, for the weights
 `W_k(v) = (ω_k/θ_k) E_{e(k)} v₀²` with `m₁ ≤ E_e ≤ m₂`:
 `Λ_{∞,𝒬}(W) ≤ √2 (1 + κ_θ^{1/2} m₂/m₁)`, `κ_θ = max_k (ω_k/θ_k) / |Ω|`. -/
 theorem Mesh1.gradStabBound_of_bounds (T : Mesh1) {f : ℝ → ℝ} {yl yr : ℝ}
@@ -773,7 +773,7 @@ theorem Mesh1.gradStabBound_of_bounds (T : Mesh1) {f : ℝ → ℝ} {yl yr : ℝ
         rw [Nat.cast_ofNat]
         gcongr
 
-/-! ### The constants of Theorem 6.5 in one dimension -/
+/-! ### The constants of Theorem `t:endpath` in one dimension -/
 
 section EndConst
 
@@ -792,9 +792,9 @@ lemma contDiffAt_hessE (hE : EnergyHyp K0) {q : EuclideanSpace ℝ (Fin 1)}
   have hH : ContDiffAt ℝ 1 (hessOp (energy K0)) q := h2.fderiv_right (m := 1) (by norm_num)
   exact (hH.clm_apply contDiffAt_const).inner ℝ contDiffAt_const
 
-/-- **The constants of Theorem 6.5 exist** for a compact set of regular gradients in one
-dimension: `δ, μ̄, L₁, L₂` by Lemma 6.4, `λ₋` as the minimum of `ℰ''` on `R_δ`, and `L₃` from the
-mean value inequality for `ℰ''` on the balls of radius `δ` around `R`. -/
+/-- **The constants of Theorem `t:endpath` exist** for a compact set of regular gradients in one
+dimension: `δ, μ̄, L₁, L₂` by Lemma `l:smoothing`, `λ₋` as the minimum of `ℰ''` on `R_δ`, and `L₃`
+from the mean value inequality for `ℰ''` on the balls of radius `δ` around `R`. -/
 theorem endConstants_exist (hS : SlackHyp K0 F0 ϑ0) (hE : EnergyHyp K0) {R : Set ℝ}
     (hR : IsCompact R) (hRreg : ∀ r ∈ R, IsRegularGradient K0 F0 (EuclideanSpace.single 0 r)) :
     ∃ δ μbar L1 L2 lam L3, EndConstants K0 F0
@@ -867,7 +867,7 @@ theorem endConstants_exist (hS : SlackHyp K0 F0 ϑ0) (hE : EnergyHyp K0) {R : Se
 
 end EndConst
 
-/-! ### Theorem 7.3 (c) -/
+/-! ### Theorem `t:mesh1d` (c) -/
 
 /-- `GradStabBound` is monotone in the bound. -/
 lemma Discretization.gradStabBound_mono {d : ℕ} {D : Discretization d}
@@ -923,7 +923,7 @@ variable {K0 : Set (EuclideanSpace ℝ (Fin (1 + 2)))} {F0 : EuclideanSpace ℝ 
   {ϑ0 : ℝ}
 
 /-- **Away from the end of the path:** if `g''(ζ_e; μ_e)` lies in `[G₋, G₊]` at the gradients of
-the central point, then Lemma 6.3, Proposition 7.1 and Lemma 6.1 give
+the central point, then Lemma `l:slack`, Proposition `p:1d` and Lemma `l:reduction` give
 `Λ_∞(u(μ)) ≤ 1 + √2 (1 + κ_θ^{1/2} G₊/G₋)`. -/
 lemma stab_far (T : Mesh1) {f : ℝ → ℝ} {yl yr : ℝ} {θe : Fin (T.K + 1) → ℝ}
     (hP : ((T.disc f yl yr θe).toConic K0 F0 ϑ0).Standing) {μ : ℝ} (hμ : 0 < μ)
@@ -971,7 +971,7 @@ lemma stab_far (T : Mesh1) {f : ℝ → ℝ} {yl yr : ℝ} {θe : Fin (T.K + 1) 
 end Far
 
 set_option maxHeartbeats 1600000 in
-/-- **Theorem 7.3 (c).** -/
+/-- **Theorem `t:mesh1d` (c).** -/
 theorem one_dimension_mesh_c (K0 : Set (EuclideanSpace ℝ (Fin (1 + 2))))
     (F0 : EuclideanSpace ℝ (Fin (1 + 2)) → ℝ) (ϑ0 : ℝ) (f : ℝ → ℝ) (hf : Continuous f)
     {ξl ξr yl yr : ℝ} (hξ : ξl < ξr) {R : Set ℝ} (hR : IsCompact R)
@@ -1008,7 +1008,7 @@ theorem one_dimension_mesh_c (K0 : Set (EuclideanSpace ℝ (Fin (1 + 2))))
     rw [Discretization.u_toConic, Mesh1.disc_nodalGrad] at h1
     exact slackDom_all hE hconv h1
   clear hω₀ hP₀
-  -- the constants of Theorem 6.5
+  -- the constants of Theorem `t:endpath`
   obtain ⟨δ, μbar, L1, L2, lam, L3, hEC⟩ := endConstants_exist hS hE hR hRreg
   have hR'c : IsCompact ((fun r => EuclideanSpace.single (0 : Fin 1) r) '' R) :=
     hR.image continuous_single_one
@@ -1130,7 +1130,7 @@ theorem one_dimension_mesh_c (K0 : Set (EuclideanSpace ℝ (Fin (1 + 2))))
   have hsκ : Real.sqrt ((⨆ k, (T.disc f yl yr θe).ω k / (T.disc f yl yr θe).θ k) /
       (ξr - ξl)) ≤ Real.sqrt r₁ := Real.sqrt_le_sqrt hκ
   rcases Nat.eq_zero_or_pos T.K with hK | hK
-  · -- no interior vertex: `𝒬 = 0`, and `Λ_∞ ≤ 1` by Lemma 6.1
+  · -- no interior vertex: `𝒬 = 0`, and `Λ_∞ ≤ 1` by Lemma `l:reduction`
     have hzero : (T.disc f yl yr θe).GradStabBound
         (fun k => schur F0 (((T.disc f yl yr θe).toConic K0 F0 ϑ0).u x k)) 0 := by
       intro q z _
@@ -1170,7 +1170,7 @@ theorem one_dimension_mesh_c (K0 : Set (EuclideanSpace ℝ (Fin (1 + 2))))
   by_cases hμ1 : μ ≤ c₀ * (T.disc f yl yr θe).ωθ /
       ((T.disc f yl yr θe).gradStab ((T.disc f yl yr θe).wStar K0 xs) *
         (1 + (T.disc f yl yr θe).gradStab ((T.disc f yl yr θe).wStar K0 xs)))
-  · -- the end of the path: Theorem 6.5
+  · -- the end of the path: Theorem `t:endpath`
     have hst := (h1 μ hμ hμ1).2
     rw [ConicProgram.isCentral_unique hP hx (hxc μ hμ)]
     refine ConicProgram.StabBoundW.mono hst ?_

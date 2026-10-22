@@ -4,7 +4,7 @@ public import Formal.Lib.Argmin
 public import Formal.MeshLine
 
 /-!
-# Lemma 7.2: the discrete gradients of a regular one-dimensional problem
+# Lemma `l:grad1d`: the discrete gradients of a regular one-dimensional problem
 
 The proof follows the plan in `formalization.tex`: the argmin map `m` of `ℰ` (`Lib/Argmin`), the
 flux `σ* = C* + ∫ f` of the continuous solution, the discrete flux `C_h + P_e` of the discrete
@@ -642,7 +642,7 @@ end Mesh1
 end Convergence
 
 set_option maxHeartbeats 1600000 in
-/-- **Lemma 7.2: discrete gradients** (see `discrete_gradients_1d`). -/
+/-- **Lemma `l:grad1d`: discrete gradients** (see `discrete_gradients_1d`). -/
 theorem discrete_gradients_main (K0 : Set (EuclideanSpace ℝ (Fin (1 + 2))))
     (F0 : EuclideanSpace ℝ (Fin (1 + 2)) → ℝ) (ϑ0 : ℝ) (f : ℝ → ℝ) (hf : Continuous f)
     {ξl ξr yl yr : ℝ} (hξ : ξl < ξr) {R : Set ℝ}

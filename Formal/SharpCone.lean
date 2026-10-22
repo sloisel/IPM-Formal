@@ -5,12 +5,12 @@ public import Formal.Defs.Mesh
 public import Formal.Lib.BarrierCalculus
 
 /-!
-# The cone `K₂` and its barrier (Section 2.2 at `p = 2`)
+# The cone `K₂` and its barrier (Section `s:problem` at `p = 2`)
 
-The cone `K₂ = {(s, t, q) ∈ ℝ³ : s, t ≥ 0, st ≥ q²}` with the barrier
-`F₀(s, t, q) = -log(st - q²) - ½ log s - ½ log t` of Section 2.2 at `p = 2`, used in Section 7.3
-and defined in `Formal.Defs.Mesh`.  We prove that `F₀` is a `3`-logarithmically homogeneous
-self-concordant barrier for `K₂`.
+The cone `K₂ = {(s, t, q) ∈ ℝ³ : s, t ≥ 0, st ≥ q²}` with the barrier `F₀(s, t, q) = -log(st - q²) -
+½ log s - ½ log t` of Section `s:problem` at `p = 2`, used in Section `s:sharp` and defined in
+`Formal.Defs.Mesh`. We prove that `F₀` is a `3`-logarithmically homogeneous self-concordant barrier
+for `K₂`.
 
 Along a line `u + τv`, with `P(τ) = (u₀ + τv₀)(u₁ + τv₁) - (u₂ + τv₂)²`, the second and third
 derivatives of `F₀` are `x² - 2c + (α² + β²)/2` and `6cx - 2x³ - α³ - β³` at `τ = 0`, where
@@ -30,7 +30,7 @@ namespace IPM
 
 namespace Sharp
 
-/-- The node space `ℝ × ℝ × ℝ¹` of Section 6 in one dimension. -/
+/-- The node space `ℝ × ℝ × ℝ¹` of Section `s:varprob` in one dimension. -/
 abbrev E3 : Type := EuclideanSpace ℝ (Fin (1 + 2))
 
 /-- The interior of `K₂`. -/

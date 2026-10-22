@@ -4,7 +4,7 @@ public import Formal.Reduction
 public import Formal.Defs.Mesh
 
 /-!
-# Stability from the Green's function (Lemma 7.4)
+# Stability from the Green's function (Lemma `l:green`)
 
 With the vertex rule, the normal equations of the gradient projection for the weights
 `W_k = (ω_k/θ_k) D_τ` read `a_D(z, v) = ∑_k ω_k ⟨D_τ q_k, ∇v|_τ⟩`; testing with the discrete
@@ -151,7 +151,7 @@ lemma sum_nodes (hED : ED.IsVertexRule) (f : Fin ED.nel → ℝ) :
   push_cast
   field_simp
 
-/-- **Lemma 7.4: stability from the Green's function.** -/
+/-- **Lemma `l:green`: stability from the Green's function.** -/
 theorem green_stability_main (hED : ED.IsVertexRule) (hθ : ∀ k, 0 < ED.θ k)
     (Dτ : Fin ED.nel → EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d))
     (hD : ∀ τ, IsPosDef (Dτ τ)) {Γ : ℝ}

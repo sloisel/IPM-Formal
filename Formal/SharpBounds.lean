@@ -4,17 +4,17 @@ public import Formal.SharpPath
 public import Formal.PerNode
 
 /-!
-# The counts of Theorem 7.9 (b) and of the remark after it
+# The counts of Theorem `t:sharp` (b) and of the remark after it
 
-On the family of Section 7.3: the upper bounds of the remark after Theorem 7.9, from Theorem 4.10
-and the stability bounds of `Formal.SharpPath`, and the lower bounds of Theorem 7.9 (b), through
-Lemmas 7.6 and 7.8.  Throughout, `ζ_1` is the gradient of the first element `e_1 = (0, ℓ)` and
-`μ_ℓ(μ) = μ/(mℓ)` is its parameter `μ_e`.  The lower bounds rest on three facts about a pair
-`(x, λ)` in `N_∞(β; μ)`: the proximity pins the slack gap `ρ = s - q²` at every node between
-`0.69 μ_k` and `1.81 μ_k` (`e:sharpgap`); a step that is at most `r̄` in the local norm at every
-node moves `ζ_1` by at most `2√β √(μ_ℓ)` and shrinks every `ρ` by at most the factor
-`1 - r̄ - r̄²/2 ≥ e^{-(10/3)√β}` (`e:sharpnorm`); and `ζ_1` starts below `1 - δ + ½ √(μ₀/(mℓ))`
-and ends above `1 - δ/2`.
+On the family of Section `s:sharp`: the upper bounds of the remark after Theorem `t:sharp`, from
+Theorem `t:main` and the stability bounds of `Formal.SharpPath`, and the lower bounds of Theorem
+`t:sharp` (b), through Lemmas `l:sharpnode` and `l:sharprun`. Throughout, `ζ_1` is the gradient of
+the first element `e_1 = (0, ℓ)` and `μ_ℓ(μ) = μ/(mℓ)` is its parameter `μ_e`. The lower bounds rest
+on three facts about a pair `(x, λ)` in `N_∞(β; μ)`: the proximity pins the slack gap `ρ = s - q²`
+at every node between `0.69 μ_k` and `1.81 μ_k` (`e:sharpgap`); a step that is at most `r̄` in the
+local norm at every node moves `ζ_1` by at most `2√β √(μ_ℓ)` and shrinks every `ρ` by at most the
+factor `1 - r̄ - r̄²/2 ≥ e^{-(10/3)√β}` (`e:sharpnorm`); and `ζ_1` starts below `1 - δ + ½
+√(μ₀/(mℓ))` and ends above `1 - δ/2`.
 -/
 
 @[expose] public section
@@ -73,7 +73,7 @@ lemma hess_u_G {x : (sDisc T).Var} (hx : (sProg T).Interior x) (k : Fin (2 * (T.
   simp [rhoN]
 
 /-- A step that is at most `r` in the local norm at the node `k` changes `s - 2qζ` by at most
-`rρ` and the gradient by at most `r (ρ/2)^{1/2}` (Lemma 7.6 (c), from `e:sharpnorm`). -/
+`rρ` and the gradient by at most `r (ρ/2)^{1/2}` (Lemma `l:sharpnode` (c), from `e:sharpnorm`). -/
 lemma step_bounds {x : (sDisc T).Var} (hx : (sProg T).Interior x) (k : Fin (2 * (T.K + 1)))
     (d : (sDisc T).Var) {r : ℝ}
     (hr : localNorm F2 ((sProg T).u x k) ((sProg T).G k d) ≤ r) :
@@ -245,7 +245,7 @@ lemma prox_sq {x : (sDisc T).Var} {l : (sProg T).Y} (hx : (sProg T).Interior x)
     _ = 3 / 2 * β ^ 2 := by ring
 
 /-- At a node of a pair in `N_∞(β; μ)`, `β ≤ 1/4`, the slack gap lies between `0.69 μ_k` and
-`1.81 μ_k` (`e:sharpgap`, Lemma 7.6 (b)). -/
+`1.81 μ_k` (`e:sharpgap`, Lemma `l:sharpnode` (b)). -/
 lemma prox_rho {x : (sDisc T).Var} {l : (sProg T).Y} (hx : (sProg T).Interior x)
     (hl : (sProg T).DualEq l) {μ β : ℝ} (hμ : 0 < μ) (hβ4 : β ≤ 1 / 4) (k : Fin (2 * (T.K + 1)))
     (hπ : (sProg T).prox x l μ k ≤ β) :
@@ -270,18 +270,19 @@ lemma prox_rho {x : (sDisc T).Var} {l : (sProg T).Y} (hx : (sProg T).Interior x)
 
 /-! ### The start and the end of a run -/
 
-/-- At the output of Algorithm 2 at `μ₀` with a radius `β ≤ 1/4`, the gradient of the first
-element is within `½ μ_ℓ^{1/2}` of the central one, `μ_ℓ = μ₀/(mℓ)` (Lemma 7.8 (a)). -/
+/-- At the output of Algorithm `alg:start` at `μ₀` with a radius `β ≤ 1/4`, the gradient of the
+first element is within `½ μ_ℓ^{1/2}` of the central one, `μ_ℓ = μ₀/(mℓ)` (Lemma `l:sharprun` (a)).
+-/
 lemma start_grd {x₀ : (sDisc T).Var} (hx₀ : (sProg T).Interior x₀) {μ₀ β βc : ℝ} (hμ₀ : 0 < μ₀)
     (hβc : 0 < βc) (hβcβ : βc ≤ β) (hβ4 : β ≤ 1 / 4) {V : ℕ → Submodule ℝ (sDisc T).Var}
     {J : ℕ} (hV : IsHierarchy V J) {m : ℕ} {s₀ : (sProg T).State}
-    (hs₀ : (sProg T).Alg2Out V J βc β μ₀ x₀ m s₀) {xc : (sDisc T).Var}
+    (hs₀ : (sProg T).Alg2AnyOut V J βc β μ₀ x₀ m s₀) {xc : (sDisc T).Var}
     (hxc : (sProg T).IsCentral μ₀ xc) :
     (grd T s₀.x 0 - grd T xc 0) ^ 2 ≤ μE T μ₀ 0 / 4 := by
   have hP := standing T
   obtain ⟨-, -, h2, -⟩ :=
     (ConicProgram.initial_phase_output_n (sProg T) hP hV hβc hβcβ hβ4 hμ₀ hx₀ hxc).2.2 m s₀
-      ((ConicProgram.alg2Out_iff hP).1 hs₀)
+      hs₀
   have hβ0 : 0 < β := lt_of_lt_of_le hβc hβcβ
   have hhalf : β / (1 - 2 * β) ≤ 1 / 2 := by rw [div_le_iff₀ (by linarith)]; linarith
   have hloc := (ConicProgram.localNorm_le_norm2 hP ((sProg T).u xc)
@@ -315,18 +316,18 @@ lemma end_grd (hT : IsSharpMesh T ℓ) {x : (sDisc T).Var} {l : (sProg T).Y} {μ
   rw [hT.len_zero] at h3
   linarith
 
-/-! ### Along a run of Algorithm 1 -/
+/-! ### Along a run of Algorithm `alg:main` -/
 
-/-- **Lemma 7.8 (a), (b), the invariant:** along a run of Algorithm 1 from an output of Algorithm 2
-at `μ₀` with a radius `β ≤ 1/4`, with reductions `A ⊆ (0, 1)` that are all at least `a`: `μ_j ≤ (1 - a)^j μ₀`; the gradient of the
-first element moves by at most `2 β^{1/2} μ_ℓ^{1/2} ∑_{i<j} (1 - a)^{i/2}` in all, since a step
-moves it by at most `r̄ (ρ/2)^{1/2} ≤ 2 (β μ_ℓ(μ_i))^{1/2}`; and every slack gap is at least
-`(1 - r̄ - r̄²/2)^j` times its starting value, since a step changes it by at most
-`(r̄ + r̄²/2) ρ`. -/
+/-- **Lemma `l:sharprun` (a), (b), the invariant:** along a run of Algorithm `alg:main` from an
+output of Algorithm `alg:start` at `μ₀` with a radius `β ≤ 1/4`, with reductions `A ⊆ (0, 1)` that
+are all at least `a`: `μ_j ≤ (1 - a)^j μ₀`; the gradient of the first element moves by at most `2
+β^{1/2} μ_ℓ^{1/2} ∑_{i<j} (1 - a)^{i/2}` in all, since a step moves it by at most `r̄ (ρ/2)^{1/2} ≤
+2 (β μ_ℓ(μ_i))^{1/2}`; and every slack gap is at least `(1 - r̄ - r̄²/2)^j` times its starting
+value, since a step changes it by at most `(r̄ + r̄²/2) ρ`. -/
 lemma run_inv {x₀ : (sDisc T).Var} (hx₀ : (sProg T).Interior x₀) {μ₀ β βc ε a : ℝ}
     (hμ₀ : 0 < μ₀) (hβc : 0 < βc) (hβcβ : βc ≤ β) (hβ4 : β ≤ 1 / 4)
     {V : ℕ → Submodule ℝ (sDisc T).Var} {J : ℕ} (hV : IsHierarchy V J) {m : ℕ}
-    {s₀ : (sProg T).State} (hs₀ : (sProg T).Alg2Out V J βc β μ₀ x₀ m s₀) {A : Set ℝ}
+    {s₀ : (sProg T).State} (hs₀ : (sProg T).Alg2AnyOut V J βc β μ₀ x₀ m s₀) {A : Set ℝ}
     (hA01 : A ⊆ Ioo 0 1) (ha1 : a < 1) (hAa : ∀ α ∈ A, a ≤ α) :
     ∀ j s, (sProg T).Reach β ε A s₀ j s →
       0 < s.μ ∧ s.μ ≤ (1 - a) ^ j * μ₀ ∧ (sProg T).InNbhd β s.μ s.x s.l ∧
@@ -337,7 +338,7 @@ lemma run_inv {x₀ : (sDisc T).Var} (hx₀ : (sProg T).Interior x₀) {μ₀ β
   have hP := standing T
   have hβ : 0 < β := lt_of_lt_of_le hβc hβcβ
   have hreach := ConicProgram.reach_inNbhd hP hx₀ hμ₀ hβ4 hβc hβcβ hV hs₀ hA01 (ε := ε)
-  obtain ⟨mi, d, -, -, -, -, hμs⟩ := id hs₀
+  have hμs := hs₀.mu_eq
   have hsqβ : Real.sqrt β ≤ 1 / 2 := by
     rw [Real.sqrt_le_left (by norm_num)]; linarith
   have hsqβ0 : 0 ≤ Real.sqrt β := Real.sqrt_nonneg _
@@ -418,15 +419,15 @@ lemma run_inv {x₀ : (sDisc T).Var} (hx₀ : (sProg T).Interior x₀) {μ₀ β
             mul_le_mul_of_nonneg_left h5k (step_factor_pos hβ4).le
         _ ≤ _ := hstep
 
-/-! ### The lower bounds for Algorithm 1 -/
+/-! ### The lower bounds for Algorithm `alg:main` -/
 
-/-- From the output of Algorithm 2 at `μ₀` to a pair whose first element has the gradient
+/-- From the output of Algorithm `alg:start` at `μ₀` to a pair whose first element has the gradient
 `ζ_1 ≥ 1 - δ/2`, the gradient of the first element moves up by at least `δ/2 - ½ μ_ℓ^{1/2}`. -/
 lemma forced_move (hT : IsSharpMesh T ℓ) (hℓ : ℓ ≤ 1 / 2) {μ₀ : ℝ} (hμ₀ : 0 < μ₀)
     (hKℓ : 8 + 5 * μ₀ ≤ T.K * ℓ) {x₀ : (sDisc T).Var} (hx₀ : (sProg T).Interior x₀) {β βc : ℝ}
     (hβc : 0 < βc) (hβcβ : βc ≤ β) (hβ4 : β ≤ 1 / 4) {V : ℕ → Submodule ℝ (sDisc T).Var}
     {J : ℕ} (hV : IsHierarchy V J) {m : ℕ} {s₀ : (sProg T).State}
-    (hs₀ : (sProg T).Alg2Out V J βc β μ₀ x₀ m s₀) {x : (sDisc T).Var}
+    (hs₀ : (sProg T).Alg2AnyOut V J βc β μ₀ x₀ m s₀) {x : (sDisc T).Var}
     (hend : 1 - μ₀ / (19 + 12 * μ₀) / 2 ≤ grd T x 0) :
     μ₀ / (19 + 12 * μ₀) / 2 - Real.sqrt (μE T μ₀ 0) / 2 ≤ grd T x 0 - grd T s₀.x 0 := by
   have hP := standing T
@@ -442,8 +443,8 @@ lemma forced_move (hT : IsSharpMesh T ℓ) (hℓ : ℓ ≤ 1 / 2) {μ₀ : ℝ} 
   have h2 := drift hT hℓ hμ₀ hKℓ hxc
   linarith
 
-/-- **Lemma 7.8 (c), first case:** a pair in `N_∞(β; μ)` whose duality gap is at most `ε ≤ ℓδ²/4`
-has `ζ_1 ≥ 1 - δ/2`, since `ℓ (ζ_1 - 1)² ≤ ε` (`end_grd`). -/
+/-- **Lemma `l:sharprun` (c), first case:** a pair in `N_∞(β; μ)` whose duality gap is at most `ε ≤
+ℓδ²/4` has `ζ_1 ≥ 1 - δ/2`, since `ℓ (ζ_1 - 1)² ≤ ε` (`end_grd`). -/
 lemma end_obj (hT : IsSharpMesh T ℓ) {μ₀ ε : ℝ} (hμ₀ : 0 < μ₀)
     (hεδ : ε ≤ ℓ * (μ₀ / (19 + 12 * μ₀)) ^ 2 / 4) {x : (sDisc T).Var} {l : (sProg T).Y}
     {μ β : ℝ} (hβ : 0 < β) (hβ1 : β < 1) (hμ : 0 < μ) (hN : (sProg T).InNbhd β μ x l)
@@ -460,13 +461,13 @@ lemma end_obj (hT : IsSharpMesh T ℓ) {μ₀ ε : ℝ} (hμ₀ : 0 < μ₀)
     exact le_of_mul_le_mul_left this hℓ0
   linarith
 
-/-- With `ε ≤ ℓδ²/4`, every pair of a run of Algorithm 1 from an output of Algorithm 2 at `μ₀`
-whose duality gap is at most `ε` has `ζ_1 ≥ 1 - δ/2` (`end_obj`). -/
+/-- With `ε ≤ ℓδ²/4`, every pair of a run of Algorithm `alg:main` from an output of Algorithm
+`alg:start` at `μ₀` whose duality gap is at most `ε` has `ζ_1 ≥ 1 - δ/2` (`end_obj`). -/
 lemma end_obj_run (hT : IsSharpMesh T ℓ) {μ₀ ε : ℝ} (hμ₀ : 0 < μ₀)
     (hεδ : ε ≤ ℓ * (μ₀ / (19 + 12 * μ₀)) ^ 2 / 4) {x₀ : (sDisc T).Var}
     (hx₀ : (sProg T).Interior x₀) {β βc : ℝ} (hβc : 0 < βc) (hβcβ : βc ≤ β) (hβ4 : β ≤ 1 / 4)
     {V : ℕ → Submodule ℝ (sDisc T).Var} {J : ℕ} (hV : IsHierarchy V J) {m : ℕ}
-    {s₀ : (sProg T).State} (hs₀ : (sProg T).Alg2Out V J βc β μ₀ x₀ m s₀) {A : Set ℝ}
+    {s₀ : (sProg T).State} (hs₀ : (sProg T).Alg2AnyOut V J βc β μ₀ x₀ m s₀) {A : Set ℝ}
     (hA01 : A ⊆ Ioo 0 1) :
     ∀ j s, (sProg T).Reach β ε A s₀ j s → (sProg T).gap s.x s.l ≤ ε →
       1 - μ₀ / (19 + 12 * μ₀) / 2 ≤ grd T s.x 0 := by
@@ -495,10 +496,10 @@ lemma lamS_le (hT : IsSharpMesh T ℓ) (hℓ : ℓ ≤ 1 / 2) {μ₀ δ : ℝ} (
   exact mul_le_mul_of_nonneg_left hl hδ
 
 /-- A pair in `N_∞(β; μ)` within `1/(20 Λ̄)`, `Λ̄ ≥ 1`, of the central point `u(μ)` in the local
-maximum norm, whose duality gap is at most `ε ≤ δ/4`, has `ζ_1 ≥ 1 - δ/2` when
-`δ(Λ* - 1)/√μ₀ ≥ 1`.  The local norm at the first element moves the gradient by at most
-`(1/20)(ρ/2)^{1/2}` (`e:sharpnorm`), with `ρ ≤ (3/2) μ_ℓ(μ)` at the central point, `μ ≤ (4/9) ε ≤ δ/9`
-(Lemma 4.2) and `μ_ℓ(μ₀) ≤ δ²` (`lamS_le`), so by at most `δ/4`; and the central gradient is at
+maximum norm, whose duality gap is at most `ε ≤ δ/4`, has `ζ_1 ≥ 1 - δ/2` when `δ(Λ* - 1)/√μ₀ ≥ 1`.
+The local norm at the first element moves the gradient by at most `(1/20)(ρ/2)^{1/2}`
+(`e:sharpnorm`), with `ρ ≤ (3/2) μ_ℓ(μ)` at the central point, `μ ≤ (4/9) ε ≤ δ/9` (Lemma
+`l:gapinf`) and `μ_ℓ(μ₀) ≤ δ²` (`lamS_le`), so by at most `δ/4`; and the central gradient is at
 least `1 - (9/4) μ ≥ 1 - ε` (`grd_central_ge`). -/
 lemma end_track (hT : IsSharpMesh T ℓ) (hℓ : ℓ ≤ 1 / 2) {μ₀ ε : ℝ} (hμ₀ : 0 < μ₀)
     (hεδ : ε ≤ μ₀ / (19 + 12 * μ₀) / 4)
@@ -616,17 +617,17 @@ lemma slack_count {c ε μ₀ : ℝ} (j : ℕ) (hc : 0 < c) (hε : 0 < ε) (hμ�
   rw [div_le_iff₀ hc]
   linarith [mul_comm c (j : ℝ)]
 
-/-- **Theorem 7.9 (b), the count for every radius.**  A run of Algorithm 1 that returns with
-`ζ_1 ≥ 1 - δ/2` (by `end_obj_run` if `ε ≤ ℓδ²/4`, by `end_track` in the setting of Theorem 4.10 (a)
-if `ε ≤ δ/4`) has made at least `(1/(4√β)) max(δ(Λ* - 1)/√μ₀ - 1, L - 3/2)` iterations: at least
-`(1/(4√β))(δ(Λ* - 1)/√μ₀ - 1)` by the speed limit, and at least `(L - 3/2)/((10/3)√β)` by the
-slack. -/
+/-- **Theorem `t:sharp` (b), the count for every radius.** A run of Algorithm `alg:main` that
+returns with `ζ_1 ≥ 1 - δ/2` (by `end_obj_run` if `ε ≤ ℓδ²/4`, by `end_track` in the setting of
+Theorem `t:main` (a) if `ε ≤ δ/4`) has made at least `(1/(4√β)) max(δ(Λ* - 1)/√μ₀ - 1, L - 3/2)`
+iterations: at least `(1/(4√β))(δ(Λ* - 1)/√μ₀ - 1)` by the speed limit, and at least `(L -
+3/2)/((10/3)√β)` by the slack. -/
 theorem alg1_lower (hT : IsSharpMesh T ℓ) (hℓ : ℓ ≤ 1 / 2) {μ₀ ε : ℝ} (hμ₀ : 0 < μ₀)
     (hKℓ : 8 + 5 * μ₀ ≤ T.K * ℓ) (hε : 0 < ε)
     {x₀ : (sDisc T).Var} (hx₀ : (sProg T).Interior x₀) {β βc : ℝ} (hβc : 0 < βc)
     (hβcβ : βc ≤ β) (hβ4 : β ≤ 1 / 4) {V : ℕ → Submodule ℝ (sDisc T).Var} {J : ℕ}
     (hV : IsHierarchy V J) {m : ℕ} {s₀ : (sProg T).State}
-    (hs₀ : (sProg T).Alg2Out V J βc β μ₀ x₀ m s₀) {A : Set ℝ} (hA01 : A ⊆ Ioo 0 1)
+    (hs₀ : (sProg T).Alg2AnyOut V J βc β μ₀ x₀ m s₀) {A : Set ℝ} (hA01 : A ⊆ Ioo 0 1)
     (hend : ∀ j s, (sProg T).Reach β ε A s₀ j s → (sProg T).gap s.x s.l ≤ ε →
       1 - μ₀ / (19 + 12 * μ₀) / 2 ≤ grd T s.x 0) :
     ∀ j s, (sProg T).Reach β ε A s₀ j s → (sProg T).gap s.x s.l ≤ ε →
@@ -641,7 +642,7 @@ theorem alg1_lower (hT : IsSharpMesh T ℓ) (hℓ : ℓ ≤ 1 / 2) {μ₀ ε : �
     (fun α hα => (hA01 hα).1.le)
   obtain ⟨h1, -, hN, h4, h5⟩ := hinv j s hs
   obtain ⟨-, -, hN₀, -, -⟩ := hinv 0 s₀ ConicProgram.Reach.start
-  obtain ⟨mi, d, -, -, -, -, hμs⟩ := id hs₀
+  have hμs := hs₀.mu_eq
   rw [hμs] at hN₀
   have hM := μE_pos hμ₀ 0 (T := T)
   have hσ : 0 < Real.sqrt (μE T μ₀ 0) := Real.sqrt_pos.2 hM
@@ -709,11 +710,11 @@ theorem alg1_lower (hT : IsSharpMesh T ℓ) (hℓ : ℓ ≤ 1 / 2) {μ₀ ε : �
     nlinarith [mul_nonneg hL0 hb.le]
   · exact (mul_nonpos_of_nonneg_of_nonpos (by positivity) hL0.le).trans (Nat.cast_nonneg j)
 
-/-! ### The lower bound for Algorithm 3 -/
+/-! ### The lower bound for Algorithm `alg:refine` -/
 
-/-- Every state of Algorithm 3 is reached by its current call of Algorithm 1 from an output of
-Algorithm 2 at `μ₀` with the current radius `β ≤ β₀`, after at most as many iterations as
-Algorithm 3 has made in all. -/
+/-- Every state of Algorithm `alg:refine` is reached by its current call of Algorithm `alg:main`
+from an output of Algorithm `alg:start` at `μ₀` with the current radius `β ≤ β₀`, after at most as
+many iterations as Algorithm `alg:refine` has made in all. -/
 lemma alg3_last {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [FiniteDimensional ℝ X]
     {P : ConicProgram X} (hP : P.Standing) {x₀ : X} (hx₀ : P.Interior x₀) {μ₀ β₀ βc ε : ℝ}
     (hμ₀ : 0 < μ₀) (hβ₀ : 0 < β₀) (hβ₀4 : β₀ ≤ 1 / 4) (hβc : 0 < βc) {V : ℕ → Submodule ℝ X}
@@ -721,7 +722,7 @@ lemma alg3_last {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [FiniteDi
     ∀ c i r t, P.Alg3Reach V J βc β₀ μ₀ ε A x₀ c i r t →
       0 < t.β ∧ t.β ≤ β₀ ∧
       (∃ (x' : X) (V' : ℕ → Submodule ℝ X) (J' : ℕ) (βc' : ℝ) (m' : ℕ), P.Interior x' ∧
-        IsHierarchy V' J' ∧ 0 < βc' ∧ βc' ≤ t.β ∧ P.Alg2Out V' J' βc' t.β μ₀ x' m' t.start) ∧
+        IsHierarchy V' J' ∧ 0 < βc' ∧ βc' ≤ t.β ∧ P.Alg2AnyOut V' J' βc' t.β μ₀ x' m' t.start) ∧
       ∃ j ≤ i, P.Reach t.β ε (P.truncA A t.β) t.start j t.cur := by
   obtain ⟨xc, hxc⟩ := ((ConicProgram.central_path P hP).1 μ₀ hμ₀).exists
   intro c i r t ht
@@ -735,15 +736,17 @@ lemma alg3_last {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [FiniteDi
   | @refine c i r m t s _ _ hout ih =>
     obtain ⟨h1, h2, ⟨x', V', J', βc', m', hx', hV', hβc', hβc'β, hout'⟩, -⟩ := ih
     have hβ4 : t.β ≤ 1 / 4 := h2.trans hβ₀4
-    obtain ⟨mi', d', -, -, -, -, hμstart⟩ := id hout'
+    have hμstart := hout'.mu_eq
     obtain ⟨hsf, -, -, -⟩ :=
       (ConicProgram.initial_phase_output P hP hV' hβc' hβc'β hβ4 hμ₀ hx' hxc).2.2 _ _ hout'
     rw [hμstart] at hout
     exact ⟨by positivity, by linarith, ⟨t.start.x, fun _ => ⊤, 1, t.β / 4, m, hsf.1,
-      ConicProgram.isHierarchy_top, by positivity, le_rfl, hout⟩, 0, Nat.zero_le _,
+      ConicProgram.isHierarchy_top, by positivity, le_rfl,
+      hout.anyOut ConicProgram.isHierarchy_top hμ₀⟩, 0, Nat.zero_le _,
       ConicProgram.Reach.start⟩
 
-/-- The reductions `A_β` of Algorithm 3 on the family: in `(0, 1)`, and at least `β/√3`. -/
+/-- The reductions `A_β` of Algorithm `alg:refine` on the family: in `(0, 1)`, and at least `β/√3`.
+-/
 lemma truncA_sharp {A : Set ℝ} (hA01 : A ⊆ Ioo 0 1) {β : ℝ} (hβ : 0 < β) (hβ4 : β ≤ 1 / 4) :
     (sProg T).truncA A β ⊆ Ioo 0 1 ∧ ∀ α ∈ (sProg T).truncA A β, β / Real.sqrt 3 ≤ α := by
   have h3 : 1 ≤ Real.sqrt 3 := by rw [Real.one_le_sqrt]; norm_num
@@ -777,12 +780,12 @@ lemma geom_bounds {a : ℝ} (ha0 : 0 ≤ a) (ha1 : a ≤ 1) (j : ℕ) :
     have hqj : 0 ≤ Real.sqrt (1 - a) ^ j := pow_nonneg hq0 j
     nlinarith
 
-/-- **Theorem 7.9 (b), Algorithm 3.**  For `Z = δ(Λ* - 1)/√μ₀ - 1 ≥ 0`, Algorithm 3 started with any
-radius `β₀ ≤ 1/4` makes at least `(Z/56) max(Z, L - 3/2)` iterations of Algorithm 1 in all before it
-returns.  Its last call, with the radius `β`, has made at least `(1/(4√β)) max(Z, L - 3/2)` of them
-(`alg1_lower`), and it returns only if `√β (δ - σ)/2 ≤ 4√3 σ`, `σ = μ_ℓ(μ₀)^{1/2}`: the gradient of
-the first element has to move by `(δ - σ)/2`, and a call whose reductions are at least `β/√3` moves
-it by at most `4√3 σ/√β`.  This gives `1/(4√β) ≥ Z/56`. -/
+/-- **Theorem `t:sharp` (b), Algorithm `alg:refine`.** For `Z = δ(Λ* - 1)/√μ₀ - 1 ≥ 0`, Algorithm
+`alg:refine` started with any radius `β₀ ≤ 1/4` makes at least `(Z/56) max(Z, L - 3/2)` iterations
+of Algorithm `alg:main` in all before it returns. Its last call, with the radius `β`, has made at
+least `(1/(4√β)) max(Z, L - 3/2)` of them (`alg1_lower`), and it returns only if `√β (δ - σ)/2 ≤ 4√3
+σ`, `σ = μ_ℓ(μ₀)^{1/2}`: the gradient of the first element has to move by `(δ - σ)/2`, and a call
+whose reductions are at least `β/√3` moves it by at most `4√3 σ/√β`. This gives `1/(4√β) ≥ Z/56`. -/
 theorem alg3_lower (hT : IsSharpMesh T ℓ) (hℓ : ℓ ≤ 1 / 2) {μ₀ ε : ℝ} (hμ₀ : 0 < μ₀)
     (hKℓ : 8 + 5 * μ₀ ≤ T.K * ℓ) (hε : 0 < ε) (hεδ : ε ≤ ℓ * (μ₀ / (19 + 12 * μ₀)) ^ 2 / 4)
     (hZ : 0 ≤ μ₀ / (19 + 12 * μ₀) * (lamS T ℓ - 1) / Real.sqrt μ₀ - 1)
@@ -882,7 +885,7 @@ theorem alg3_lower (hT : IsSharpMesh T ℓ) (hℓ : ℓ ≤ 1 / 2) {μ₀ ε : �
       _ ≤ j := hcount
       _ ≤ i := hji'
 
-/-! ### The radius `1/(150 Λ̄²)` of Theorem 4.10 -/
+/-! ### The radius `1/(150 Λ̄²)` of Theorem `t:main` -/
 
 /-- At the radius `β = 1/(150 Λ̄²)`, `Λ̄ = 1 + (15/8) Λ*`: `1/(4√β) ≥ 5 Λ*`. -/
 lemma radius_b_fact {Λ : ℝ} (hΛ : 5 / 2 ≤ Λ) :
@@ -908,25 +911,25 @@ lemma delta_le_sqrt {μ₀ : ℝ} (hμ₀ : 0 < μ₀) : μ₀ / (19 + 12 * μ�
   rw [← hs, div_le_div_iff₀ (by positivity) (by norm_num), hμ]
   nlinarith [mul_nonneg hs0.le (sq_nonneg (s - 5 / 4))]
 
-/-- The bound (26) on the family, with `Λ̄ = 1 + (15/8) Λ*`. -/
+/-- The bound (e:hyp) on the family, with `Λ̄ = 1 + (15/8) Λ*`. -/
 lemma hpath_sharp (hT : IsSharpMesh T ℓ) (hℓ : ℓ ≤ 1 / 2) (hKℓ : 8 ≤ T.K * ℓ) (μ₀ : ℝ) :
     ∀ μ, 0 < μ → μ ≤ μ₀ → ∀ x, (sProg T).IsCentral μ x →
       (sProg T).StabBound ((sProg T).u x) (1 + 15 / 8 * lamS T ℓ) :=
   fun _ hμ _ _ hx => (stab_central hT hℓ hKℓ hμ hx).1
 
-/-- **Theorem 7.9 (b), Algorithm 1 at the radius `1/(150 Λ̄²)` of Theorem 4.10.**  For
-`Z = δ(Λ* - 1)/√μ₀ - 1 ≥ 0`, `ε ≤ δ/4` and a finite set `A` with an element at most `β/√3`, as in
-Theorem 4.10 (a), a run of Algorithm 1 that returns has made at least `(Z/56) max(Z, L - 3/2)`
-iterations: by Theorem 4.10 (a) its pairs stay within `1/(20 Λ̄)` of the central path, so that the
-returned one has `ζ_1 ≥ 1 - δ/2` (`end_track`), and `1/(4√β) ≥ 5 Λ*` there while `Z ≤ Λ*/30`, as
-`δ ≤ √μ₀/30`. -/
+/-- **Theorem `t:sharp` (b), Algorithm `alg:main` at the radius `1/(150 Λ̄²)` of Theorem `t:main`.**
+For `Z = δ(Λ* - 1)/√μ₀ - 1 ≥ 0`, `ε ≤ δ/4` and a finite set `A` with an element at most `β/√3`, as
+in Theorem `t:main` (a), a run of Algorithm `alg:main` that returns has made at least `(Z/56) max(Z,
+L - 3/2)` iterations: by Theorem `t:main` (a) its pairs stay within `1/(20 Λ̄)` of the central path,
+so that the returned one has `ζ_1 ≥ 1 - δ/2` (`end_track`), and `1/(4√β) ≥ 5 Λ*` there while `Z ≤
+Λ*/30`, as `δ ≤ √μ₀/30`. -/
 theorem alg1_lower_b (hT : IsSharpMesh T ℓ) (hℓ : ℓ ≤ 1 / 2) {μ₀ ε : ℝ} (hμ₀ : 0 < μ₀)
     (hKℓ : 8 + 5 * μ₀ ≤ T.K * ℓ) (hε : 0 < ε) (hεδ : ε ≤ μ₀ / (19 + 12 * μ₀) / 4)
     (hZ : 0 ≤ μ₀ / (19 + 12 * μ₀) * (lamS T ℓ - 1) / Real.sqrt μ₀ - 1)
     {x₀ : (sDisc T).Var} (hx₀ : (sProg T).Interior x₀) {β βc : ℝ}
     (hβ : β = 1 / (150 * (1 + 15 / 8 * lamS T ℓ) ^ 2)) (hβc : 0 < βc) (hβcβ : βc ≤ β)
     {V : ℕ → Submodule ℝ (sDisc T).Var} {J : ℕ} (hV : IsHierarchy V J) {m : ℕ}
-    {s₀ : (sProg T).State} (hs₀ : (sProg T).Alg2Out V J βc β μ₀ x₀ m s₀) {A : Set ℝ}
+    {s₀ : (sProg T).State} (hs₀ : (sProg T).Alg2AnyOut V J βc β μ₀ x₀ m s₀) {A : Set ℝ}
     (hA : A.Finite) (hA01 : A ⊆ Ioo 0 1) (hAsmall : ∃ α ∈ A, α ≤ β / Real.sqrt 3) :
     ∀ j s, (sProg T).Reach β ε A s₀ j s → (sProg T).gap s.x s.l ≤ ε →
       (μ₀ / (19 + 12 * μ₀) * (lamS T ℓ - 1) / Real.sqrt μ₀ - 1) / 56 *
@@ -941,7 +944,7 @@ theorem alg1_lower_b (hT : IsSharpMesh T ℓ) (hℓ : ℓ ≤ 1 / 2) {μ₀ ε :
   have hβ4 : β ≤ 1 / 4 := by
     rw [hβ, div_le_div_iff₀ (by positivity) (by norm_num)]
     nlinarith
-  -- the end of the run, from Theorem 4.10 (a)
+  -- the end of the run, from Theorem `t:main` (a)
   have hAsmall' : ∃ α ∈ A, α ≤ β / Real.sqrt (sProg T).ϑmax := by
     rw [sProg_ϑmax]; exact hAsmall
   have ha := ConicProgram.per_node_bound_a (sProg T) hP hx₀ hμ₀ hΛb (hpath_sharp hT hℓ hKℓ8 μ₀)
@@ -995,8 +998,9 @@ lemma lower_expansion_le {μ₀ δ L Λ : ℝ} (hμ₀ : 0 < μ₀) (hδ : 0 < �
   have h2 : 0 ≤ 2 * a * (a + 1) * Λ := by positivity
   constructor <;> nlinarith [sq_nonneg (a + 1)]
 
-/-- **Theorem 7.9 (b), the leading term in `Λ*`.**  For fixed `μ₀ > 0`, `δ > 0` and `L`, the lower
-bound `(Z/56) max(Z, L - 3/2)`, `Z = δ(Λ - 1)/√μ₀ - 1`, is `δ²Λ²/(56 μ₀) + O(Λ)` as `Λ → ∞`. -/
+/-- **Theorem `t:sharp` (b), the leading term in `Λ*`.** For fixed `μ₀ > 0`, `δ > 0` and `L`, the
+lower bound `(Z/56) max(Z, L - 3/2)`, `Z = δ(Λ - 1)/√μ₀ - 1`, is `δ²Λ²/(56 μ₀) + O(Λ)` as `Λ → ∞`.
+-/
 lemma lower_expansion {μ₀ δ L : ℝ} (hμ₀ : 0 < μ₀) (hδ : 0 < δ) :
     (fun Λ : ℝ => (δ * (Λ - 1) / Real.sqrt μ₀ - 1) / 56 *
         max (δ * (Λ - 1) / Real.sqrt μ₀ - 1) (L - 3 / 2) - δ ^ 2 / (56 * μ₀) * Λ ^ 2)
@@ -1010,7 +1014,7 @@ lemma lower_expansion {μ₀ δ L : ℝ} (hμ₀ : 0 < μ₀) (hδ : 0 < δ) :
     _ ≤ _ := lower_expansion_le hμ₀ hδ hΛ
     _ = _ := by rw [Real.norm_eq_abs, abs_of_pos hΛ0]
 
-/-! ### The upper bounds of the remark after Theorem 7.9 -/
+/-! ### The upper bounds of the remark after Theorem `t:sharp` -/
 
 /-- `150 √3 Λ̄² ≤ 2150 Λ*²` and `800 √3 Λ̄² ≤ 11 500 Λ*²` for `Λ̄ = 1 + (15/8) Λ*`, `Λ* ≥ 5/2`. -/
 lemma count_consts {Λ : ℝ} (hΛ : 5 / 2 ≤ Λ) :
@@ -1025,14 +1029,15 @@ lemma count_consts {Λ : ℝ} (hΛ : 5 / 2 ≤ Λ) :
     mul_le_mul h3 hb (sq_nonneg _) (by norm_num)
   constructor <;> nlinarith [sq_nonneg Λ]
 
-/-- **The remark after Theorem 7.9, Algorithm 1:** at the radius `1/(150 Λ̄²)`, Algorithm 1 never
-fails and returns after at most `2150 Λ*² L + 1` iterations (Theorem 4.10 (a), (b) with (a)). -/
+/-- **The remark after Theorem `t:sharp`, Algorithm `alg:main`:** at the radius `1/(150 Λ̄²)`,
+Algorithm `alg:main` never fails and returns after at most `2150 Λ*² L + 1` iterations (Theorem
+`t:main` (a), (b) with (a)). -/
 theorem alg1_upper (hT : IsSharpMesh T ℓ) (hℓ : ℓ ≤ 1 / 2) {μ₀ ε : ℝ} (hμ₀ : 0 < μ₀)
     (hKℓ : 8 + 5 * μ₀ ≤ T.K * ℓ) (hε : 0 < ε) (hεμ : 4 * ε ≤ 15 * μ₀)
     {x₀ : (sDisc T).Var} (hx₀ : (sProg T).Interior x₀) {β βc : ℝ}
     (hβ : β = 1 / (150 * (1 + 15 / 8 * lamS T ℓ) ^ 2)) (hβc : 0 < βc) (hβcβ : βc ≤ β)
     {V : ℕ → Submodule ℝ (sDisc T).Var} {J : ℕ} (hV : IsHierarchy V J) {m : ℕ}
-    {s₀ : (sProg T).State} (hs₀ : (sProg T).Alg2Out V J βc β μ₀ x₀ m s₀) {A : Set ℝ}
+    {s₀ : (sProg T).State} (hs₀ : (sProg T).Alg2AnyOut V J βc β μ₀ x₀ m s₀) {A : Set ℝ}
     (hA : A.Finite) (hA01 : A ⊆ Ioo 0 1) (hAmin : β / Real.sqrt 3 ∈ A)
     (hAlb : ∀ α ∈ A, β / Real.sqrt 3 ≤ α) :
     (∀ j s, (sProg T).Reach β ε A s₀ j s →
@@ -1084,8 +1089,9 @@ theorem alg1_upper (hT : IsSharpMesh T ℓ) (hℓ : ℓ ≤ 1 / 2) {μ₀ ε : �
   push_cast at h1
   linarith
 
-/-- **The remark after Theorem 7.9, Algorithm 3:** started with the radius `1/4`, Algorithm 3
-returns after at most `11 500 Λ*² L + Γ` iterations of Algorithm 1 (Theorem 4.10 (c) with (a)). -/
+/-- **The remark after Theorem `t:sharp`, Algorithm `alg:refine`:** started with the radius `1/4`,
+Algorithm `alg:refine` returns after at most `11 500 Λ*² L + Γ` iterations of Algorithm `alg:main`
+(Theorem `t:main` (c) with (a)). -/
 theorem alg3_upper (hT : IsSharpMesh T ℓ) (hℓ : ℓ ≤ 1 / 2) {μ₀ ε : ℝ} (hμ₀ : 0 < μ₀)
     (hKℓ : 8 + 5 * μ₀ ≤ T.K * ℓ) (hε : 0 < ε) (hεμ : 4 * ε ≤ 15 * μ₀)
     {x₀ : (sDisc T).Var} (hx₀ : (sProg T).Interior x₀) {βc : ℝ} (hβc : 0 < βc)
@@ -1115,10 +1121,10 @@ theorem alg3_upper (hT : IsSharpMesh T ℓ) (hℓ : ℓ ≤ 1 / 2) {μ₀ ε : �
   · obtain ⟨c, i, r, t, ht, hgap, -, -⟩ := hex
     exact ⟨c, i, r, t, ht, hgap⟩
 
-/-! ### Theorem 7.9 (a): the growth -/
+/-! ### Theorem `t:sharp` (a): the growth -/
 
-/-- For `kℓ = Φ²`, `0 < ℓ ≤ ½`, `Φ ≥ 0`, `Λ* = 1 - ℓ + (kℓ(1 - ℓ))^{1/2} = 1 - ℓ + Φ(1 - ℓ)^{1/2}` lies
-between `Φ/√2` and `1 + Φ`, as `½ ≤ 1 - ℓ < 1`. -/
+/-- For `kℓ = Φ²`, `0 < ℓ ≤ ½`, `Φ ≥ 0`, `Λ* = 1 - ℓ + (kℓ(1 - ℓ))^{1/2} = 1 - ℓ + Φ(1 - ℓ)^{1/2}`
+lies between `Φ/√2` and `1 + Φ`, as `½ ≤ 1 - ℓ < 1`. -/
 lemma lamS_phi {k ℓ Φ : ℝ} (hℓ0 : 0 < ℓ) (hℓ : ℓ ≤ 1 / 2) (hΦ : 0 ≤ Φ) (hkℓ : k * ℓ = Φ ^ 2) :
     Φ / Real.sqrt 2 ≤ 1 - ℓ + Real.sqrt (k * ℓ * (1 - ℓ)) ∧
       1 - ℓ + Real.sqrt (k * ℓ * (1 - ℓ)) ≤ 1 + Φ := by
@@ -1136,7 +1142,7 @@ lemma lamS_phi {k ℓ Φ : ℝ} (hℓ0 : 0 < ℓ) (hℓ : ℓ ≤ 1 / 2) (hΦ : 
   · have h3 := mul_le_mul_of_nonneg_left hs1 hΦ
     linarith
 
-/-- **Theorem 7.9 (b), the leading term in `Φ`.**  For `0 < ℓ ≤ ½`, `Φ ≥ 2M`,
+/-- **Theorem `t:sharp` (b), the leading term in `Φ`.**  For `0 < ℓ ≤ ½`, `Φ ≥ 2M`,
 `M = max(1, (L - 3/2 + a + 1)/a)`, `a = δ/√μ₀`, and `Λ = 1 - ℓ + Φ(1 - ℓ)^{1/2}`, which is the `Λ*`
 of the family when `kℓ = Φ²`, the lower bound `(Z/56) max(Z, L - 3/2)`, `Z = δ(Λ - 1)/√μ₀ - 1`,
 differs from `δ²(1 - ℓ)Φ²/(56 μ₀)` by at most `(2C₁ + 3δ²/(56 μ₀)) Φ`, uniformly in `ℓ`, with `C₁`
@@ -1202,7 +1208,7 @@ lemma lower_expansion_phi {μ₀ δ L Φ ℓ : ℝ} (hμ₀ : 0 < μ₀) (hδ : 
   have hc3 : c * (1 + 2 * Φ) ≤ c * (3 * Φ) := mul_le_mul_of_nonneg_left (by linarith) hc0
   constructor <;> linarith only [hA'.1, hA'.2, hcB0, hcB1, hC₁Λ, hc3]
 
-/-! ### Theorem 7.9 (a): the stability constant on the path -/
+/-! ### Theorem `t:sharp` (a): the stability constant on the path -/
 
 /-- `(8/15) Λ* ≤ Λ_∞(u(μ)) ≤ 1 + (15/8) Λ*` at every central point. -/
 lemma stab_bounds (hT : IsSharpMesh T ℓ) (hℓ : ℓ ≤ 1 / 2) (hKℓ : 8 ≤ T.K * ℓ) {μ : ℝ}

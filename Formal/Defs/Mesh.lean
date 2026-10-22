@@ -3,11 +3,11 @@ module
 public import Formal.Defs.Variational
 
 /-!
-# Meshes (Section 7)
+# Meshes (Section `s:mesh`)
 
-The one-dimensional discretization of Section 7.1, continuous piecewise linear elements with
-the vertex rule on a partition of an interval, the elementwise-gradient structure of
-Section 7.2 behind the discrete Green's function, and the family of problems of Section 7.3.
+The one-dimensional discretization of Section `s:mesh1d`, continuous piecewise linear elements with
+the vertex rule on a partition of an interval, the elementwise-gradient structure of Section
+`s:mesh2d` behind the discrete Green's function, and the family of problems of Section `s:sharp`.
 -/
 
 @[expose] public section
@@ -20,7 +20,7 @@ open Filter Topology
 
 namespace IPM
 
-/-! ### One dimension (Section 7.1) -/
+/-! ### One dimension (Section `s:mesh1d`) -/
 
 /-- A partition of the interval `[v 0, v (K + 1)]` into the `K + 1` elements
 `e = (v e, v (e + 1))`, by strictly increasing vertices. -/
@@ -68,7 +68,7 @@ def bslope (yl yr : ℝ) (e : Fin (T.K + 1)) : ℝ :=
   (T.bval yl yr e.succ - T.bval yl yr e.castSucc) / T.len e
 
 /-- The vertex-rule discretization on this mesh of `min ∫ (ℰ(y') + f y)` with `y = y₋` at the
-left end and `y = y₊` at the right end (Section 7.1): two nodes of weight `|e| / 2` on every
+left end and `y = y₊` at the right end (Section `s:mesh1d`): two nodes of weight `|e| / 2` on every
 element, at its endpoints, and the averaging weight `θ e` at both nodes of the element `e`. -/
 @[reducible] def disc (f : ℝ → ℝ) (yl yr : ℝ) (θe : Fin (T.K + 1) → ℝ) : Discretization 1 where
   m := T.K
@@ -87,7 +87,7 @@ def energy1 (K0 : Set (EuclideanSpace ℝ (Fin (1 + 2)))) (r : ℝ) : ℝ :=
   energy K0 (EuclideanSpace.single 0 r)
 
 /-- The one-dimensional problem `min ∫_{ξ₋}^{ξ₊} (ℰ(y') + f y)` with `y(ξ₋) = y₋`, `y(ξ₊) = y₊`
-is *regular* (Section 7.1), with the interval `R`: its minimizer `y*` over the continuously
+is *regular* (Section `s:mesh1d`), with the interval `R`: its minimizer `y*` over the continuously
 differentiable functions with these boundary values is continuously differentiable, with `y*'`
 in the interior of `R`. -/
 def IsRegular1 (E1 f : ℝ → ℝ) (ξl ξr yl yr : ℝ) (R : Set ℝ) : Prop :=
@@ -97,11 +97,11 @@ def IsRegular1 (E1 f : ℝ → ℝ) (ξl ξr yl yr : ℝ) (R : Set ℝ) : Prop :
         ∫ t in ξl..ξr, (E1 (derivWithin y (Set.Icc ξl ξr) t) + f t * y t)) ∧
     ∀ t ∈ Set.Icc ξl ξr, derivWithin ys (Set.Icc ξl ξr) t ∈ interior R
 
-/-! ### Higher dimensions (Section 7.2) -/
+/-! ### Higher dimensions (Section `s:mesh2d`) -/
 
 /-- A discretization in which every node `k` lies in an element `elem k`, of measure `vol`, on
 which the gradients of the functions of `V_h⁰` and of the boundary data are constant, as for
-continuous piecewise linear elements on a simplicial mesh (Section 7.2). -/
+continuous piecewise linear elements on a simplicial mesh (Section `s:mesh2d`). -/
 structure ElemDisc (d : ℕ) extends Discretization d where
   /-- The number of elements. -/
   nel : ℕ
@@ -139,7 +139,7 @@ def IsGreen (D : Fin ED.nel → EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSp
 /-- `‖∇g‖_{L¹(Ω)} = ∑_τ |τ| |∇g|_τ|`. -/
 def gradL1 (g : EuclideanSpace ℝ (Fin ED.m)) : ℝ := ∑ τ, ED.vol τ * ‖ED.egrad τ g‖
 
-/-- The bound (33): `max_τ ‖D_τ‖ ‖∇𝒢‖_{L¹(Ω)} ≤ C_G log n` for all `τ₀` and `η`, `|η| = 1`. -/
+/-- The bound (e:green): `max_τ ‖D_τ‖ ‖∇𝒢‖_{L¹(Ω)} ≤ C_G log n` for all `τ₀` and `η`, `|η| = 1`. -/
 def GreenBound (D : Fin ED.nel → EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d))
     (CG : ℝ) : Prop :=
   ∀ τ₀ η, ‖η‖ = 1 → ∀ g, ED.IsGreen D τ₀ η g → (⨆ τ, ‖D τ‖) * ED.gradL1 g ≤ CG * Real.log ED.n
@@ -150,21 +150,21 @@ def elemGrad (x : ED.Var) (τ : Fin ED.nel) : EuclideanSpace ℝ (Fin d) :=
 
 end ElemDisc
 
-/-! ### The family of Section 7.3 -/
+/-! ### The family of Section `s:sharp` -/
 
 namespace Sharp
 
-/-- The cone `K₂ = {(s, t, q) : s ≥ 0, t ≥ 0, st ≥ q²}` of Section 2.2 at `p = 2`, in the node
-space `ℝ × ℝ × ℝ¹`. -/
+/-- The cone `K₂ = {(s, t, q) : s ≥ 0, t ≥ 0, st ≥ q²}` of Section `s:problem` at `p = 2`, in the
+node space `ℝ × ℝ × ℝ¹`. -/
 def K2 : Set (EuclideanSpace ℝ (Fin (1 + 2))) := {v | 0 ≤ v 0 ∧ 0 ≤ v 1 ∧ v 2 ^ 2 ≤ v 0 * v 1}
 
-/-- The barrier `F₀(s, t, q) = -log(st - q²) - ½ log s - ½ log t` of `K₂` (Section 2.2,
+/-- The barrier `F₀(s, t, q) = -log(st - q²) - ½ log s - ½ log t` of `K₂` (Section `s:problem`,
 `p = 2`). -/
 def F2 (v : EuclideanSpace ℝ (Fin (1 + 2))) : ℝ :=
   -Real.log (v 0 * v 1 - v 2 ^ 2) - Real.log (v 0) / 2 - Real.log (v 1) / 2
 
-/-- The meshes of Section 7.3: the interval `(0, 1)` cut into a first element of length `ℓ` and
-`K ≥ 1` further elements of length `(1 - ℓ)/K`. -/
+/-- The meshes of Section `s:sharp`: the interval `(0, 1)` cut into a first element of length `ℓ`
+and `K ≥ 1` further elements of length `(1 - ℓ)/K`. -/
 structure IsSharpMesh (T : Mesh1) (ℓ : ℝ) : Prop where
   one_le : 1 ≤ T.K
   left : T.v 0 = 0

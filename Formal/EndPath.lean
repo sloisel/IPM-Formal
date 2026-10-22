@@ -6,9 +6,9 @@ public import Formal.PerNodeLemmas
 public import Formal.AvgHess
 
 /-!
-# The end of the path (Theorem 6.5)
+# The end of the path (Theorem `t:endpath`)
 
-The stability results of Section 4 for `Λ_∞(W)` transfer to the stability constant
+The stability results of Section `s:nbhd` for `Λ_∞(W)` transfer to the stability constant
 `Λ_{∞,𝒬}(W)` of the projection onto the nodal gradient fields, by applying them to the conic
 program whose map `G` is `z ↦ (∇z_h(ξ_k))_k`.  Near the solution, the weights of the central
 path and the averaged Hessians compare with the limit weights `W*`, the optimality conditions
@@ -122,7 +122,7 @@ lemma gradStabBound_iff (W : Fin D.n → EuclideanSpace ℝ (Fin d) →L[ℝ] Eu
 lemma gradStab_eq_stabW (W : Fin D.n → EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d)) :
     D.gradStab (quadOf W) = D.gradProg.stabW W := rfl
 
-/-- **Continuation of `Λ_{∞,𝒬}`** (Lemma 4.8 for the nodal gradient fields). -/
+/-- **Continuation of `Λ_{∞,𝒬}`** (Lemma `l:propagation` for the nodal gradient fields). -/
 lemma gradStab_continuation (hθ : ∀ k, 0 < D.θ k)
     (hinj : ∀ z, (∀ k, D.grad k z = 0) → z = 0)
     {W W' : Fin D.n → EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d)}
@@ -348,7 +348,7 @@ lemma ωθ_pos (hn : 0 < D.n) (hθ : ∀ k, 0 < D.θ k) (hω : ∀ k, 0 < D.ω k
   exact div_pos (hω k) (hθ k)
 
 set_option maxHeartbeats 1600000 in
-/-- **The estimate at a fixed `μ`** (proof of Theorem 6.5): if `η ≤ δ`, `μ ≤ μ̄ ω_θ` and
+/-- **The estimate at a fixed `μ`** (proof of Theorem `t:endpath`): if `η ≤ δ`, `μ ≤ μ̄ ω_θ` and
 `Λ* ρ ≤ 1/20` with `ρ = L₂μ/ω_θ + L₃η`, then `|q_k(μ) - q*_k| ≤ 3Λ*L₁μ/(2λ₋ω_θ)` and
 `Λ_∞(u(μ)) ≤ 1 + (3/2)Λ*`. -/
 theorem core_estimate {R : Set (EuclideanSpace ℝ (Fin d))} {δ μbar L1 L2 lam L3 : ℝ}
@@ -760,7 +760,7 @@ lemma continuity_argument {g : ℝ → ℝ} {μ₁ : ℝ} (hcont : ContinuousOn 
   have : 1 / 2 < min (g μb) 1 := lt_min hgt (by norm_num)
   linarith
 
-/-- The constant `c₀` of Theorem 6.5. -/
+/-- The constant `c₀` of Theorem `t:endpath`. -/
 def endC0 (δ μbar L1 L2 lam L3 : ℝ) : ℝ :=
   if 0 < δ ∧ 0 < μbar ∧ 0 < lam then
     min (2 * μbar) (min (2 * lam * δ / (3 * (max L1 0 + 1)))
@@ -891,7 +891,7 @@ lemma wStar_quadOf {R : Set (EuclideanSpace ℝ (Fin d))} {δ μbar L1 L2 lam L3
   · funext k v
     simp [quadOf, wStar, hess, real_inner_smul_left]
 
-/-- **Theorem 6.5, with the regime of the core estimate**: for `μ ≤ μ₁` the hypotheses of
+/-- **Theorem `t:endpath`, with the regime of the core estimate**: for `μ ≤ μ₁` the hypotheses of
 `core_estimate` hold, with `η` the largest motion of the nodal gradients. -/
 theorem end_of_path_regime (δ μbar L1 L2 lam L3 : ℝ) :
     ∃ c₀ > 0, c₀ = endC0 δ μbar L1 L2 lam L3 ∧ ∀ (K0 : Set (EuclideanSpace ℝ (Fin (d + 2))))
@@ -931,7 +931,7 @@ theorem end_of_path_regime (δ μbar L1 L2 lam L3 : ℝ) :
     simp only [zero_mul, div_zero]
     exact ⟨fun μ hμ hμ1 => absurd hμ1 (not_le.2 hμ), fun μ₀ hμ₀ hμ₀1 => absurd hμ₀1 (not_le.2 hμ₀)⟩
   rw [hWs, ← hΛs] at hΛ
-  -- the limit of Lemma 6.2
+  -- the limit of Lemma `l:limitreg`
   have hreg : ∀ k, IsRegularGradient K0 F0 (D.nodalGrad xs k) := fun k => hregδ _ (hRδ (hxR k))
   obtain ⟨Dn, hDxs, -, -, -, hnd, hstarDn, hlimΛ, hb1, -⟩ :=
     limit_regular_main hP hω hxs hreg xc hxc
@@ -1055,7 +1055,7 @@ theorem end_of_path_regime (δ μbar L1 L2 lam L3 : ℝ) :
     (D.toConic K0 F0 ϑ0).stab ((D.toConic K0 F0 ϑ0).u (xc μ))) ⟨1 + 3 / 2 * Λs,
       by rintro _ ⟨μ', rfl⟩; exact hbd μ'⟩ ⟨μ, hμ.1, hμ.2.le⟩
 
-/-- **Theorem 6.5: the end of the path.** -/
+/-- **Theorem `t:endpath`: the end of the path.** -/
 theorem end_of_path_main (δ μbar L1 L2 lam L3 : ℝ) :
     ∃ c₀ > 0, ∀ (K0 : Set (EuclideanSpace ℝ (Fin (d + 2))))
       (F0 : EuclideanSpace ℝ (Fin (d + 2)) → ℝ) (ϑ0 : ℝ) (R : Set (EuclideanSpace ℝ (Fin d))),

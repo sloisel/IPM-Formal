@@ -26,13 +26,13 @@ STATEMENTS = ["Barriers", "CentralPath", "Classical", "PerNode", "Initial", "Gen
 
 # The main theorems, in the order of the paper, with the results they formalize.
 MAIN = [
-    ("per_node_bound_a", "Theorem 4.10 (a): the per-node bound"),
-    ("per_node_bound_b", "Theorem 4.10 (b): the gap and the iteration count"),
-    ("per_node_bound_c", "Theorem 4.10 (c): radius refinement"),
-    ("limit_of_stability", "Theorem 5.3: the limit of the stability constant"),
-    ("end_of_path", "Theorem 6.5: the end of the path"),
-    ("one_dimension", "Proposition 7.1: the stability constant in one dimension"),
-    ("higher_dimensions", "Theorem 7.5: higher dimensions"),
+    ("per_node_bound_a", "Theorem `t:main` (a): the per-node bound"),
+    ("per_node_bound_b", "Theorem `t:main` (b): the gap and the iteration count"),
+    ("per_node_bound_c", "Theorem `t:main` (c): radius refinement"),
+    ("limit_of_stability", "Theorem `t:layered`: the limit of the stability constant"),
+    ("end_of_path", "Theorem `t:endpath`: the end of the path"),
+    ("one_dimension", "Proposition `p:1d`: the stability constant in one dimension"),
+    ("higher_dimensions", "Theorem `t:mesh2d`: higher dimensions"),
 ]
 
 MAX_LINES = 1000

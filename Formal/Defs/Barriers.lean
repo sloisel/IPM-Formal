@@ -3,7 +3,7 @@ module
 public import Mathlib
 
 /-!
-# Cones and self-concordant barriers (Section 2.1)
+# Cones and self-concordant barriers (Section `s:barriers`)
 
 The cones of the paper live in finite-dimensional real inner product spaces, in practice the node
 spaces `ℝ^N = EuclideanSpace ℝ (Fin N)`.  Derivatives are Fréchet derivatives: `gradient F u` is
@@ -63,7 +63,7 @@ def localNorm (F : E → ℝ) (u v : E) : ℝ := wNorm (hessOp F u) v
 def dualLocalNorm (F : E → ℝ) (u w : E) : ℝ := wDualNorm (hessOp F u) w
 
 /-- `F` is a `ϑ`-logarithmically homogeneous self-concordant barrier for the cone `K`
-(Section 2.1, after Nesterov and Nemirovskii): three times continuously differentiable and
+(Section `s:barriers`, after Nesterov and Nemirovskii): three times continuously differentiable and
 strictly convex on the interior, tending to `+∞` at the boundary, with
 `|D³F(u)[v, v, v]| ≤ 2 (D²F(u)[v, v])^{3/2}` and `F(τu) = F(u) - ϑ log τ` for `τ > 0`. -/
 def IsLHSCBarrier (K : Set E) (F : E → ℝ) (ϑ : ℝ) : Prop :=
@@ -72,9 +72,9 @@ def IsLHSCBarrier (K : Set E) (F : E → ℝ) (ϑ : ℝ) : Prop :=
     (∀ u ∈ interior K, ∀ v : E, |inner ℝ (third F u v v) v| ≤ 2 * hess F u v ^ (3 / 2 : ℝ)) ∧
     ∀ u ∈ interior K, ∀ τ : ℝ, 0 < τ → F (τ • u) = F u - ϑ * Real.log τ
 
-/-- `u₀` is a regular boundary point of `K` for `F`, with the chart `(U, ν, ρ, F̃)` of
-Section 5: on the neighborhood `U` of `u₀`, `K` is `{ρ ≥ 0}` with `∇ρ ≠ 0`, `ρ(u₀) = 0`, and
-`F = -ν log ρ + F̃` on the interior, with `ρ` and `F̃` twice continuously differentiable. -/
+/-- `u₀` is a regular boundary point of `K` for `F`, with the chart `(U, ν, ρ, F̃)` of Section
+`s:apriorigen`: on the neighborhood `U` of `u₀`, `K` is `{ρ ≥ 0}` with `∇ρ ≠ 0`, `ρ(u₀) = 0`, and `F
+= -ν log ρ + F̃` on the interior, with `ρ` and `F̃` twice continuously differentiable. -/
 def IsRegularChart (K : Set E) (F : E → ℝ) (u₀ : E) (U : Set E) (ν : ℝ) (ρ Ft : E → ℝ) :
     Prop :=
   U ∈ 𝓝 u₀ ∧ 0 < ν ∧ ρ u₀ = 0 ∧ ContDiffOn ℝ 2 ρ U ∧ ContDiffOn ℝ 2 Ft U ∧
@@ -86,10 +86,10 @@ def bregman (F : E → ℝ) (y₀ y : E) : ℝ := F y - F y₀ - inner ℝ (grad
 
 end Barriers
 
-/-- `ϖ(r) = r - log(1 + r)`, the lower bound of Theorem 2.1 (e). -/
+/-- `ϖ(r) = r - log(1 + r)`, the lower bound of Theorem `t:facts` (e). -/
 def varpi (r : ℝ) : ℝ := r - Real.log (1 + r)
 
-/-- `ϖ_*(r) = -r - log(1 - r)`, the upper bound of Theorem 2.1 (e). -/
+/-- `ϖ_*(r) = -r - log(1 - r)`, the upper bound of Theorem `t:facts` (e). -/
 def varpiStar (r : ℝ) : ℝ := -r - Real.log (1 - r)
 
 end IPM

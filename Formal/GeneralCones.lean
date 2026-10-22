@@ -3,7 +3,7 @@ module
 public import Formal.LimitStab
 
 /-!
-# The limit of the stability constant for general cones (Section 5)
+# The limit of the stability constant for general cones (Section `s:apriorigen`)
 -/
 
 @[expose] public section
@@ -20,9 +20,9 @@ namespace ConicProgram
 
 variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [FiniteDimensional ℝ X]
 
-/-- **Lemma 5.2: the solution and the path.**  Under Assumption 5.1, `x*` and `λ*` are the unique
-solutions of (P) and (D), `(x(μ), λ(μ)) → (x*, λ*)` as `μ → 0`, and, at every active node,
-`τ_k(μ) = μ θ_k ν_k / ρ_k(u_k(μ))` tends to `τ_k`. -/
+/-- **Lemma `l:nondeg`: the solution and the path.** Under Assumption `a:nondeg`, `x*` and `λ*` are
+the unique solutions of (P) and (D), `(x(μ), λ(μ)) → (x*, λ*)` as `μ → 0`, and, at every active
+node, `τ_k(μ) = μ θ_k ν_k / ρ_k(u_k(μ))` tends to `τ_k`. -/
 theorem solution_and_path (P : ConicProgram X) (hP : P.Standing) (D : P.Nondeg)
     (hD : P.IsNondeg D) (xc : ℝ → X) (hxc : ∀ μ, 0 < μ → P.IsCentral μ (xc μ)) :
     (∀ x, P.IsSolution x → x = D.xs) ∧ (∀ l, P.IsDualSolution l → l = D.ls) ∧
@@ -36,9 +36,9 @@ theorem solution_and_path (P : ConicProgram X) (hP : P.Standing) (D : P.Nondeg)
   have hl := central_tendsto_dual hP hD.1 hD.2.1 hdu xc hxc
   exact ⟨hpu, hdu, hx, hl, fun k hk => tau_tendsto hP hD xc hxc hx hl hk⟩
 
-/-- **Theorem 5.3: the limit.**  Under the nondegeneracy assumption, the stability constant
+/-- **Theorem `t:layered`: the limit.**  Under the nondegeneracy assumption, the stability constant
 `Λ_∞(u(μ))` of the central path converges as `μ → 0`, so that its limit, the stability constant
-`Λ₀` of (24), is the value `lamZero`, which lies between `max(1, Λ*)` and `(1 + Λ*²)^{1/2}`.
+`Λ₀` of (e:lzero), is the value `lamZero`, which lies between `max(1, Λ*)` and `(1 + Λ*²)^{1/2}`.
 (The space `X` is nontrivial: for `X = 0` there is no active node, the maxima over the active
 nodes defining `Λ*` and `Λ₀` are empty, and `Λ₀ ≥ 1` fails.) -/
 theorem limit_of_stability [Nontrivial X] (P : ConicProgram X) (hP : P.Standing) (D : P.Nondeg)

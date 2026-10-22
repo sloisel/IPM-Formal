@@ -5,7 +5,7 @@ public import Formal.Lib.Limits
 public import Formal.Defs.Variational
 
 /-!
-# Reduction to gradient fields (Lemma 6.1)
+# Reduction to gradient fields (Lemma `l:reduction`)
 
 For the conic program of a discretization, the range of `G` is `{(s_k, 0, q_k)}` with `q ∈ 𝒬`.
 Completing the square in the slack, `‖(s, 0, q)‖²_H = H_ss ŝ² + qᵀ S q` with the Schur complement
@@ -213,7 +213,7 @@ lemma wMax_toConic (y v : (D.toConic K0 F0 ϑ0).Y) :
 lemma Gv_toConic (x : D.Var) (k : Fin D.n) :
     (D.toConic K0 F0 ϑ0).Gv x k = x.2 k • eS + shiftQ (D.grad k x.1) := rfl
 
-/-- **Lemma 6.1: reduction to gradient fields.** -/
+/-- **Lemma `l:reduction`: reduction to gradient fields.** -/
 theorem reduction (hP : (D.toConic K0 F0 ϑ0).Standing) {y : (D.toConic K0 F0 ϑ0).Y}
     (hy : ∀ k, y k ∈ interior K0) :
     (∀ L, (D.toConic K0 F0 ϑ0).StabBound y L → D.GradStabBound (fun k => schur F0 (y k)) L) ∧

@@ -5,11 +5,11 @@ public import Formal.Reduction
 public import Formal.Lib.SecondOrder
 
 /-!
-# Eliminating the slack (Lemma 6.3): the minimizer in the slack
+# Eliminating the slack (Lemma `l:slack`): the minimizer in the slack
 
-For `μ > 0` and `q` with `(s, 1, q) ∈ int K₀` for some `s`, the function `s ↦ s + μ F₀(s, 1, q)`
-has a unique minimizer, the unique `s` with `1 + μ ∂_s F₀(s, 1, q) = 0`: it is the central point
-of the one-node conic program `min s` over `(s, 1, q) ∈ K₀`, to which the results of Section 2
+For `μ > 0` and `q` with `(s, 1, q) ∈ int K₀` for some `s`, the function `s ↦ s + μ F₀(s, 1, q)` has
+a unique minimizer, the unique `s` with `1 + μ ∂_s F₀(s, 1, q) = 0`: it is the central point of the
+one-node conic program `min s` over `(s, 1, q) ∈ K₀`, to which the results of Section `s:algorithm`
 apply.
 -/
 

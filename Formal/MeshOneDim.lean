@@ -3,7 +3,7 @@ module
 public import Mathlib
 
 /-!
-# The one-dimensional projection (Proposition 7.1)
+# The one-dimensional projection (Proposition `p:1d`)
 
 On a partition into elements, with nodes `k` in the elements `elem k`, positive node weights
 `S k` and element weights `θ e`, the projection of `q` onto the elementwise constant gradients
@@ -369,7 +369,7 @@ lemma lower (hm : 0 < m) {n₀ : ℕ} (hn₀ : 0 < n₀) (hcard : ∀ e, (nodes 
 
 end OneDimProj
 
-/-- **Proposition 7.1: one dimension.** -/
+/-- **Proposition `p:1d`: one dimension.** -/
 theorem one_dimension_main {m n n₀ : ℕ} (len : Fin m → ℝ) (elem : Fin n → Fin m)
     (θ : Fin m → ℝ) (S : Fin n → ℝ) (hlen : ∀ e, 0 < len e) (hθ : ∀ e, 0 < θ e)
     (hS : ∀ k, 0 < S k)

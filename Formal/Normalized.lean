@@ -5,14 +5,13 @@ public import Formal.ConicBasics
 /-!
 # The standard normalization of the averaged barrier
 
-The paper states its `ℓ²` results in the units of the averaged barrier `F_θ = ∑_k θ_k F_k`,
-which is self-concordant with the parameter `θ_min`.  The classical results apply to
-`F_θ / θ_min`, a self-concordant barrier in the standard normalization with the parameter
-`ϑ̂ = ϑ̄ / θ_min`.  The proofs of Sections 3 and 4.4 are written in these normalized units:
-`φ / θ_min`, the norms, the proximity and the Newton decrement divided by `θ_min^{1/2}`, and
-the algorithm predicates of Algorithm 2 with these quantities.  This file defines them and proves
-the dictionary between the two units.  None of these definitions occurs in a statement of the
-paper.
+The paper states its `ℓ²` results in the units of the averaged barrier `F_θ = ∑_k θ_k F_k`, which is
+self-concordant with the parameter `θ_min`. The classical results apply to `F_θ / θ_min`, a
+self-concordant barrier in the standard normalization with the parameter `ϑ̂ = ϑ̄ / θ_min`. The
+proofs of Sections `s:classical` and `s:initial` are written in these normalized units: `φ / θ_min`,
+the norms, the proximity and the Newton decrement divided by `θ_min^{1/2}`, and the algorithm
+predicates of Algorithm `alg:start` with these quantities. This file defines them and proves the
+dictionary between the two units. None of these definitions occurs in a statement of the paper.
 -/
 
 @[expose] public section
@@ -82,24 +81,24 @@ def affMinn (μ₀ : ℝ) (x₀ : X) (V : Submodule ℝ X) : ℝ :=
 def Armijon (μ : ℝ) (x d : X) (δ γ : ℝ) : Prop :=
   P.Interior (x + γ • d) ∧ P.φn μ (x + γ • d) ≤ P.φn μ x - γ * δ ^ 2 / 4
 
-/-- One damped Newton step of Algorithm 2 in the normalized units. -/
+/-- One damped Newton step of Algorithm `alg:start` in the normalized units. -/
 def LevelStepn (V : Submodule ℝ X) (μ βi : ℝ) (x x' : X) : Prop :=
   ∃ d, P.IsNewtonStepOn V μ x d ∧ βi < P.decrementn μ x d ∧
     ∃ m : ℕ, P.Armijon μ x d (P.decrementn μ x d) ((1 / 2) ^ m) ∧
       (∀ m' < m, ¬ P.Armijon μ x d (P.decrementn μ x d) ((1 / 2) ^ m')) ∧
       x' = x + ((1 : ℝ) / 2) ^ m • d
 
-/-- The stopping test of a level of Algorithm 2 in the normalized units. -/
+/-- The stopping test of a level of Algorithm `alg:start` in the normalized units. -/
 def LevelDonen (V : Submodule ℝ X) (μ βi : ℝ) (x : X) : Prop :=
   ∃ d, P.IsNewtonStepOn V μ x d ∧ P.decrementn μ x d ≤ βi
 
-/-- The loop on a level of Algorithm 2 in the normalized units. -/
+/-- The loop on a level of Algorithm `alg:start` in the normalized units. -/
 inductive LevelRunn (V : Submodule ℝ X) (μ βi : ℝ) (xs : X) : ℕ → X → Prop
   | start : LevelRunn V μ βi xs 0 xs
   | step {m : ℕ} {x x' : X} :
       LevelRunn V μ βi xs m x → P.LevelStepn V μ βi x x' → LevelRunn V μ βi xs (m + 1) x'
 
-/-- The runs of Algorithm 2 in the normalized units. -/
+/-- The runs of Algorithm `alg:start` in the normalized units. -/
 inductive Alg2Reachn (V : ℕ → Submodule ℝ X) (J : ℕ) (βc β μ₀ : ℝ) (x₀ : X) :
     ℕ → ℕ × ℕ × X → Prop
   | start : Alg2Reachn V J βc β μ₀ x₀ 0 (1, 0, x₀)
@@ -110,7 +109,7 @@ inductive Alg2Reachn (V : ℕ → Submodule ℝ X) (J : ℕ) (βc β μ₀ : ℝ
       P.LevelDonen (V i) μ₀ (levelRad J βc β i) x → i < J →
       Alg2Reachn V J βc β μ₀ x₀ m (i + 1, 0, x)
 
-/-- The output of Algorithm 2 in the normalized units. -/
+/-- The output of Algorithm `alg:start` in the normalized units. -/
 def Alg2Outn (V : ℕ → Submodule ℝ X) (J : ℕ) (βc β μ₀ : ℝ) (x₀ : X) (m : ℕ) (s : P.State) :
     Prop :=
   ∃ mi d, P.Alg2Reachn V J βc β μ₀ x₀ m (J, mi, s.x) ∧ P.IsNewtonStepOn (V J) μ₀ s.x d ∧

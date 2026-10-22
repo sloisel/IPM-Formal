@@ -3,11 +3,11 @@ module
 public import Formal.SolutionPath
 
 /-!
-# The limit constants `Λ*` and `Λ₀` (Section 5)
+# The limit constants `Λ*` and `Λ₀` (Section `s:apriorigen`)
 
 The curvature form `B_k` as a symmetric bilinear form, its sign on the tangent space `T_k`, the
 normal equations and Pythagoras for the projection `𝒫_B`, and the bounds
-`max(1, Λ*) ≤ Λ₀ ≤ (1 + Λ*²)^{1/2}` of Theorem 5.3.
+`max(1, Λ*) ≤ Λ₀ ≤ (1 + Λ*²)^{1/2}` of Theorem `t:layered`.
 -/
 
 @[expose] public section
@@ -461,7 +461,7 @@ lemma IsNondeg.lamStar_valid (hP : P.Standing) {D : P.Nondeg} (hD : P.IsNondeg D
 lemma Nondeg.lamStar_nonneg (D : P.Nondeg) : 0 ≤ D.lamStar :=
   Real.sInf_nonneg fun _ h => h.1
 
-/-- **The bounds of Theorem 5.3:** `max(1, Λ*) ≤ Λ₀ ≤ (1 + Λ*²)^{1/2}`. -/
+/-- **The bounds of Theorem `t:layered`:** `max(1, Λ*) ≤ Λ₀ ≤ (1 + Λ*²)^{1/2}`. -/
 theorem IsNondeg.lamZero_bounds (hP : P.Standing) {D : P.Nondeg} (hD : P.IsNondeg D)
     (hA : D.act.Nonempty) :
     max 1 D.lamStar ≤ D.lamZero ∧ D.lamZero ≤ Real.sqrt (1 + D.lamStar ^ 2) := by

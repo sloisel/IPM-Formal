@@ -4,7 +4,7 @@ public import Formal.LimitBounds
 public import Formal.Lib.Limits
 
 /-!
-# The limit of the stability constant (Theorem 5.3): the asymptotics of the weights
+# The limit of the stability constant (Theorem `t:layered`): the asymptotics of the weights
 
 The Hessian of the barrier in a regular-boundary chart, `∇²F = (ν/ρ²) ∇ρ ∇ρᵀ - (ν/ρ) ∇²ρ + ∇²F̃`,
 and the rescaled per-node Gram forms on `X` together with their limits.
@@ -466,7 +466,7 @@ lemma IsNondeg.Mstar_nonneg (hP : P.Standing) {D : P.Nondeg} (hD : P.IsNondeg D)
     nlinarith [sq_nonneg (D.phiStar k x)]
   · exact le_rfl
 
-/-- The limit Gram form is positive definite (Assumption 5.1 (c)). -/
+/-- The limit Gram form is positive definite (Assumption `a:nondeg` (c)). -/
 lemma IsNondeg.Mstar_pos (hP : P.Standing) {D : P.Nondeg} (hD : P.IsNondeg D)
     {xst : D.act → X} (hxst : ∀ i j : D.act, D.phiStar i (xst j) = if i = j then 1 else 0)
     {x : X} (hx : x ≠ 0) : 0 < ∑ k, D.Mstar xst k x x := by
@@ -1143,7 +1143,7 @@ lemma Nondeg.ell_apply (D : P.Nondeg) (xc : ℝ → X) (xst : D.act → X) (μ :
     D.ell xc xst μ k b a y = a * inner ℝ b (P.G k (D.Smu xc xst μ y)) := by
   simp [Nondeg.ell, Nondeg.SmuLin]
 
-/-- Under Assumption 5.1, a nontrivial space has active nodes (by (c)). -/
+/-- Under Assumption `a:nondeg`, a nontrivial space has active nodes (by (c)). -/
 lemma IsNondeg.act_nonempty [Nontrivial X] {D : P.Nondeg} (hD : P.IsNondeg D) :
     D.act.Nonempty := by
   by_contra hA
@@ -1154,12 +1154,12 @@ lemma IsNondeg.act_nonempty [Nontrivial X] {D : P.Nondeg} (hD : P.IsNondeg D) :
   rw [hA, Finset.sum_empty] at this
   exact lt_irrefl 0 this
 
-/-- **Theorem 5.3, the limit:** `Λ_∞(u(μ)) → Λ₀` as `μ → 0`. -/
+/-- **Theorem `t:layered`, the limit:** `Λ_∞(u(μ)) → Λ₀` as `μ → 0`. -/
 theorem IsNondeg.stab_tendsto [Nontrivial X] (hP : P.Standing) {D : P.Nondeg}
     (hD : P.IsNondeg D) (xc : ℝ → X) (hxc : ∀ μ, 0 < μ → P.IsCentral μ (xc μ)) :
     Tendsto (fun μ => P.stab (P.u (xc μ))) (𝓝[>] 0) (𝓝 D.lamZero) := by
   have hA : D.act.Nonempty := hD.act_nonempty
-  -- Lemma 5.2
+  -- Lemma `l:nondeg`
   have hpu : ∀ x, P.IsSolution x → x = D.xs := fun x hx => hD.primal_unique hP hx
   have hdu : ∀ l, P.IsDualSolution l → l = D.ls := fun l hl => hD.dual_unique hP hl
   have hx := central_tendsto_primal hP hD.1 hpu xc hxc

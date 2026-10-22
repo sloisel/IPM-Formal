@@ -5,15 +5,15 @@ public import Formal.CentralBasics
 public import Formal.Variational
 
 /-!
-# The central path of the family of Section 7.3
+# The central path of the family of Section `s:sharp`
 
 At a central point the slack of every node solves `1/μ_e = 1/ρ + 1/(2s)`, `ρ = s - ζ_e²`, with the
-parameter `μ_e = μ θ_k / ω_k = μ / ((K + 1)|e|)` of the element `e` of the node, and the fluxes
-`ζ_e / (ρ_e |e|)` of the elements are all equal.  From these: the weights of the stability
-constant along the path are constant on the elements and within the factors `4/3` and `5/2` of
-`1/μ_e`, so that `(8/15) Λ* ≤ Λ_∞(u(μ)) ≤ 1 + (15/8) Λ*`; and the gradient of the first element
-stays below `1` by `δ = μ₀ / (19 + 12 μ₀)` at `μ₀` (the drift, Lemma 7.7 (c)), while it is at least
-`1 - (9/4) μ` at every `μ` (Lemma 7.7 (b)).
+parameter `μ_e = μ θ_k / ω_k = μ / ((K + 1)|e|)` of the element `e` of the node, and the fluxes `ζ_e
+/ (ρ_e |e|)` of the elements are all equal. From these: the weights of the stability constant along
+the path are constant on the elements and within the factors `4/3` and `5/2` of `1/μ_e`, so that
+`(8/15) Λ* ≤ Λ_∞(u(μ)) ≤ 1 + (15/8) Λ*`; and the gradient of the first element stays below `1` by `δ
+= μ₀ / (19 + 12 μ₀)` at `μ₀` (the drift, Lemma `l:sharppath` (c)), while it is at least `1 - (9/4)
+μ` at every `μ` (Lemma `l:sharppath` (b)).
 -/
 
 @[expose] public section
@@ -268,8 +268,8 @@ lemma schE_bounds {μ : ℝ} (hμ : 0 < μ) {x : (sDisc T).Var} (hx : (sProg T).
   have h := central_slackE hμ hx e
   exact schur_bounds (μE_pos hμ e) h.1 h.2
 
-/-- **Theorem 7.9 (a), along the path:** `(8/15) Λ* ≤ Λ_∞(u(μ)) ≤ 1 + (15/8) Λ*` at every central
-point, in the bound form. -/
+/-- **Theorem `t:sharp` (a), along the path:** `(8/15) Λ* ≤ Λ_∞(u(μ)) ≤ 1 + (15/8) Λ*` at every
+central point, in the bound form. -/
 theorem stab_central (hT : IsSharpMesh T ℓ) (hℓ : ℓ ≤ 1 / 2) (hKℓ : 8 ≤ T.K * ℓ) {μ : ℝ}
     (hμ : 0 < μ) {x : (sDisc T).Var} (hx : (sProg T).IsCentral μ x) :
     (sProg T).StabBound ((sProg T).u x) (1 + 15 / 8 * lamS T ℓ) ∧
@@ -426,10 +426,10 @@ lemma drift_final {μ₀ ℓ r0 rh C : ℝ} (hμ₀ : 0 < μ₀) (hℓ0 : 0 < �
     mul_le_mul_of_nonneg_left hdiff (by norm_num)
   linarith
 
-/-- **Lemma 7.7 (a), (b):** at a central point the gradients are `ζ_e = C r_e`, with the ratios
-`r_e = ρ_e/μ_e`: the small elements share the parameter `μ_h = μ k/((k + 1)(1 - ℓ))` and the ratio `r_h`, both ratios lie in
-`(1, 3/2]` and satisfy the bounds of `slackEq_facts`, and the boundary condition reads
-`C (ℓ r_0 + (1 - ℓ) r_h) = 1`. -/
+/-- **Lemma `l:sharppath` (a), (b):** at a central point the gradients are `ζ_e = C r_e`, with the
+ratios `r_e = ρ_e/μ_e`: the small elements share the parameter `μ_h = μ k/((k + 1)(1 - ℓ))` and the
+ratio `r_h`, both ratios lie in `(1, 3/2]` and satisfy the bounds of `slackEq_facts`, and the
+boundary condition reads `C (ℓ r_0 + (1 - ℓ) r_h) = 1`. -/
 lemma central_ratios (hT : IsSharpMesh T ℓ) {μ : ℝ} (hμ : 0 < μ) {x : (sDisc T).Var}
     (hx : (sProg T).IsCentral μ x) :
     ∃ C r0 rh μh : ℝ, μh = μ * T.K / (((T.K : ℝ) + 1) * (1 - ℓ)) ∧ grd T x 0 = C * r0 ∧
@@ -508,7 +508,7 @@ lemma central_ratios (hT : IsSharpMesh T ℓ) {μ : ℝ} (hμ : 0 < μ) {x : (sD
   · obtain ⟨-, -, -, -, b⟩ := hf e₁
     rwa [hsmallμ e₁ he₁0, hgh e₁ he₁0, ← hrh] at b
 
-/-- **Lemma 7.7 (c), the drift:** at `μ₀`, the gradient of the first element is below `1`
+/-- **Lemma `l:sharppath` (c), the drift:** at `μ₀`, the gradient of the first element is below `1`
 by `δ = μ₀ / (19 + 12 μ₀)` or more. -/
 theorem drift (hT : IsSharpMesh T ℓ) (hℓ : ℓ ≤ 1 / 2) {μ₀ : ℝ} (hμ₀ : 0 < μ₀)
     (hKℓ : 8 + 5 * μ₀ ≤ T.K * ℓ) {x : (sDisc T).Var} (hx : (sProg T).IsCentral μ₀ x) :
@@ -534,9 +534,10 @@ theorem drift (hT : IsSharpMesh T ℓ) (hℓ : ℓ ≤ 1 / 2) {μ₀ : ℝ} (hμ
   rw [hg0]
   exact drift_final hμ₀ hℓ0 hℓ hr0b hrhb hD hrh1 hr01
 
-/-- **Lemma 7.7 (b), the end of the path:** at every central point the gradient of the first element is at
-least `1 - (9/4) μ`.  The boundary condition gives `1 - ζ_0 = C (1 - ℓ)(r_h - r_0) ≤ r_h - 1`,
-with `0 < C ≤ 1`, and `r_h - 1 ≤ μ_h/(2 ζ_h²) ≤ (9/4) μ`, as `ζ_h = C r_h ≥ 2/3` and `μ_h ≤ 2μ`. -/
+/-- **Lemma `l:sharppath` (b), the end of the path:** at every central point the gradient of the
+first element is at least `1 - (9/4) μ`. The boundary condition gives `1 - ζ_0 = C (1 - ℓ)(r_h -
+r_0) ≤ r_h - 1`, with `0 < C ≤ 1`, and `r_h - 1 ≤ μ_h/(2 ζ_h²) ≤ (9/4) μ`, as `ζ_h = C r_h ≥ 2/3`
+and `μ_h ≤ 2μ`. -/
 theorem grd_central_ge (hT : IsSharpMesh T ℓ) (hℓ : ℓ ≤ 1 / 2) {μ : ℝ} (hμ : 0 < μ)
     {x : (sDisc T).Var} (hx : (sProg T).IsCentral μ x) : 1 - 9 / 4 * μ ≤ grd T x 0 := by
   have hℓ0 := hT.ℓ_pos

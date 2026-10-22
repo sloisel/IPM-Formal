@@ -4,7 +4,7 @@ public import Formal.CentralBasics
 public import Formal.Projections
 
 /-!
-# Lemmas for Proposition 2.3 (the central path)
+# Lemmas for Proposition `p:path` (the central path)
 
 Stationary points of `φ(·; μ)` are central and central points are unique (convexity); the dual
 `λ(μ)` is strictly feasible with gap `ϑ̄ μ`; and the lower bounds behind the existence of central

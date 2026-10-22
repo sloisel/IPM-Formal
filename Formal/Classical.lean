@@ -3,7 +3,7 @@ module
 public import Formal.PerNodeLemmas
 
 /-!
-# The classical bounds (Section 3)
+# The classical bounds (Section `s:classical`)
 -/
 
 @[expose] public section
@@ -236,7 +236,7 @@ lemma central_distance (hP : P.Standing) {μ : ℝ} {x d xc : X} (hx : P.Interio
 
 end ClassicalHelpers
 
-/-- Theorem 3.1 in the normalized units of `F_θ / θ_min`. -/
+/-- Theorem `t:classical` in the normalized units of `F_θ / θ_min`. -/
 theorem classical_bound_n (P : ConicProgram X) (hP : P.Standing) {μ₀ ε : ℝ} (hμ₀ : 0 < μ₀)
     (hε : 0 < ε) (hεμ : ε ≤ (1 + 1 / 25) * P.ϑbar * μ₀) {s₀ : P.State} (hs₀μ : s₀.μ = μ₀)
     (hs₀ : P.InNbhd2n (1 / 25) μ₀ s₀.x s₀.l) :
@@ -354,7 +354,7 @@ theorem classical_bound_n (P : ConicProgram X) (hP : P.Standing) {μ₀ ε : ℝ
   push_cast at h1
   linarith
 
-/-- Proposition 3.2 in the normalized units of `F_θ / θ_min`. -/
+/-- Proposition `p:start` in the normalized units of `F_θ / θ_min`. -/
 theorem starting_pair_n (P : ConicProgram X) (hP : P.Standing) {x₀ d : X} {μ₀ : ℝ}
     (hx₀ : P.Interior x₀) (hμ₀ : 0 < μ₀) (hd : P.IsNewtonStep μ₀ x₀ d) :
     P.DualEq (P.newtonDual μ₀ x₀ d) ∧
@@ -799,7 +799,7 @@ lemma quadratic_on (hP : P.Standing) {V : Submodule ℝ X} {μ : ℝ} {x d d' : 
       _ = (δ / (1 - δ)) ^ 2 := by field_simp
   · rw [← hzero]; positivity
 
-/-! ### Counting the steps of Algorithm 2 -/
+/-! ### Counting the steps of Algorithm `alg:start` -/
 
 /-- `1 ≤ log(1/βc)` for `βc ≤ 1/4`. -/
 lemma one_le_log_inv {βc : ℝ} (hβc : 0 < βc) (hβc4 : βc ≤ 1 / 4) :
@@ -845,7 +845,7 @@ lemma sq_div_one_add_mono {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) :
   rw [div_le_div_iff₀ (by positivity) (by nlinarith)]
   nlinarith [mul_nonneg (mul_nonneg ha (by linarith : (0 : ℝ) ≤ b)) (sub_nonneg.2 hab)]
 
-/-- **The counting invariant of Algorithm 2.** -/
+/-- **The counting invariant of Algorithm `alg:start`.** -/
 lemma alg2_inv (hP : P.Standing) {V : ℕ → Submodule ℝ X} {J : ℕ} (hV : IsHierarchy V J)
     {βc β μ₀ : ℝ} (hβc : 0 < βc) (hβcβ : βc ≤ β) (hβ : β ≤ 1 / 4) {x₀ : X}
     (hx₀ : P.Interior x₀) :
@@ -943,9 +943,71 @@ lemma alg2_inv (hP : P.Standing) {V : ℕ → Submodule ℝ X} {J : ℕ} (hV : I
     push_cast
     linarith
 
+/-! ### Algorithm `alg:start` along stages -/
+
+/-- The points that Algorithm `alg:start` reaches along any stages are strictly feasible. -/
+lemma alg2S_interior {V : ℕ → Submodule ℝ X} {lev : ℕ → ℕ} {mu : ℕ → ℝ} {S : ℕ} {βc β : ℝ}
+    {x₀ : X} (hx₀ : P.Interior x₀) :
+    ∀ m t, P.Alg2SReach V lev mu S βc β x₀ m t → P.Interior t.2.2 := by
+  intro m t ht
+  induction ht with
+  | start => exact hx₀
+  | step _ hstep _ =>
+    obtain ⟨d, -, -, m', hArm, -, rfl⟩ := hstep
+    exact hArm.1
+  | next _ _ _ ih => exact ih
+
+/-- The default stages `(1, μ₀), …, (J, μ₀)` are stages. -/
+lemma isStages_default {J : ℕ} (hJ : 1 ≤ J) {μ₀ : ℝ} (hμ₀ : 0 < μ₀) :
+    IsStages (fun i => i) (fun _ => μ₀) J J :=
+  ⟨hJ, rfl, fun _ hs1 hsJ => ⟨hs1, hsJ, hμ₀⟩, fun s _ _ => ⟨Nat.le_succ s, le_rfl⟩⟩
+
+/-- Algorithm `alg:start` with the default stages runs along these stages. -/
+lemma alg2Reach_stages {V : ℕ → Submodule ℝ X} {J : ℕ} {βc β μ₀ : ℝ} {x₀ : X} :
+    ∀ m t, P.Alg2Reach V J βc β μ₀ x₀ m t →
+      P.Alg2SReach V (fun i => i) (fun _ => μ₀) J βc β x₀ m t := by
+  intro m t ht
+  induction ht with
+  | start => exact Alg2SReach.start
+  | step _ hstep ih => exact Alg2SReach.step ih hstep
+  | next _ hdone hlt ih => exact Alg2SReach.next ih hdone hlt
+
+/-- An output of Algorithm `alg:start` with the default stages is an output along stages that end at
+`(J, μ₀)`. -/
+lemma Alg2Out.anyOut {V : ℕ → Submodule ℝ X} {J : ℕ} (hV : IsHierarchy V J) {βc β μ₀ : ℝ}
+    (hμ₀ : 0 < μ₀) {x₀ : X} {m : ℕ} {s : P.State} (h : P.Alg2Out V J βc β μ₀ x₀ m s) :
+    P.Alg2AnyOut V J βc β μ₀ x₀ m s := by
+  obtain ⟨mi, d, hr, hd, hdec, hl, hμ⟩ := h
+  exact ⟨fun i => i, fun _ => μ₀, J, isStages_default hV.1 hμ₀, rfl,
+    mi, d, alg2Reach_stages m _ hr, hd, hdec, hl, hμ⟩
+
+/-- The final state of an output along stages that end at `(J, μ₀)`: the decrement of the
+Newton step of the last stage, on the level `J`, is at most `θ_min^{1/2} β`, and the dual is
+formed from it at `μ₀`. -/
+lemma Alg2AnyOut.final {V : ℕ → Submodule ℝ X} {J : ℕ} {βc β μ₀ : ℝ} {x₀ : X} {m : ℕ}
+    {s : P.State} (h : P.Alg2AnyOut V J βc β μ₀ x₀ m s) :
+    ∃ d, P.IsNewtonStepOn (V J) μ₀ s.x d ∧ P.decrement μ₀ s.x d ≤ Real.sqrt P.θmin * β ∧
+      s.l = P.newtonDual μ₀ s.x d ∧ s.μ = μ₀ := by
+  obtain ⟨lev, mu, S, hst, hmu, ms, d, -, hd, hdec, hl, hμ⟩ := h
+  rw [hst.2.1, hmu] at hd
+  rw [hmu] at hdec hl hμ
+  exact ⟨d, hd, hdec, hl, hμ⟩
+
+/-- The point of an output along stages is strictly feasible. -/
+lemma Alg2AnyOut.interior {V : ℕ → Submodule ℝ X} {J : ℕ} {βc β μ₀ : ℝ} {x₀ : X}
+    (hx₀ : P.Interior x₀) {m : ℕ} {s : P.State} (h : P.Alg2AnyOut V J βc β μ₀ x₀ m s) :
+    P.Interior s.x := by
+  obtain ⟨lev, mu, S, -, -, ms, d, hr, -⟩ := h
+  exact alg2S_interior hx₀ m _ hr
+
+/-- The value of `μ` at an output along stages that end at `(J, μ₀)`. -/
+lemma Alg2AnyOut.mu_eq {V : ℕ → Submodule ℝ X} {J : ℕ} {βc β μ₀ : ℝ} {x₀ : X} {m : ℕ}
+    {s : P.State} (h : P.Alg2AnyOut V J βc β μ₀ x₀ m s) : s.μ = μ₀ :=
+  h.final.choose_spec.2.2.2
+
 end Levels
 
-/-- Proposition 3.3 in the normalized units of `F_θ / θ_min`. -/
+/-- Proposition `p:output` in the normalized units of `F_θ / θ_min`. -/
 theorem initial_phase_output_n (P : ConicProgram X) (hP : P.Standing) {V : ℕ → Submodule ℝ X}
     {J : ℕ} (hV : IsHierarchy V J) {βc β μ₀ : ℝ} (hβc : 0 < βc) (hβcβ : βc ≤ β) (hβ : β ≤ 1 / 4)
     (hμ₀ : 0 < μ₀) {x₀ xc : X} (hx₀ : P.Interior x₀) (hxc : P.IsCentral μ₀ xc) :
@@ -953,7 +1015,7 @@ theorem initial_phase_output_n (P : ConicProgram X) (hP : P.Standing) {V : ℕ �
       (m : ℝ) ≤ 8 * (1 + β) / β ^ 2 * (P.φn μ₀ x₀ - P.φn μ₀ xc) +
         ((J : ℝ) - 1) * (2 + Real.logb 2 (Real.log (1 / βc)))) ∧
       (∃ m s, P.Alg2Outn V J βc β μ₀ x₀ m s) ∧
-      ∀ m s, P.Alg2Outn V J βc β μ₀ x₀ m s →
+      ∀ m s, P.Alg2AnyOut V J βc β μ₀ x₀ m s →
         P.StrictlyFeasible s.x s.l ∧ P.proxTwon s.x s.l μ₀ ≤ β ∧
         P.norm2n (P.u xc) (P.u s.x - P.u xc) ≤ β / (1 - 2 * β) ∧
         ∀ Λbar : ℝ, 1 ≤ Λbar → β ≤ 1 / (150 * Λbar ^ 2) →
@@ -1032,9 +1094,10 @@ theorem initial_phase_output_n (P : ConicProgram X) (hP : P.Standing) {V : ℕ �
           omega
     exact key _ 0 1 0 x₀ Alg2Reachn.start le_rfl
   refine ⟨hcount, hexists, fun m s hs => ?_⟩
-  obtain ⟨mi, d, hr, hd, hdec, hl, hμ⟩ := hs
-  obtain ⟨hx, -⟩ := alg2_inv hP hV hβc hβcβ hβ hx₀ m _ hr
-  simp only at hx
+  have hx := hs.interior hx₀
+  obtain ⟨d, hd, hdec', hl, -⟩ := hs.final
+  have hdec : P.decrementn μ₀ s.x d ≤ β :=
+    (sqrt_θmin_mul_le_iff hP).1 (by rw [← decrement_eq hP]; exact hdec')
   rw [hV.2.2] at hd
   have hd' := isNewtonStepOn_top_iff.1 hd
   obtain ⟨-, hPi, h1, h2⟩ := starting_pair_n P hP hx hμ₀ hd'
@@ -1056,13 +1119,12 @@ theorem initial_phase_output_n (P : ConicProgram X) (hP : P.Standing) {V : ℕ �
 
 /-! ### The statements in the units of the paper -/
 
-/-- **Theorem 3.1: the classical bound.**  With `β = 1/25` and `α = (θ_min / ϑ̄)^{1/2} / 25`,
-Algorithm 1 run with `A = {α}` from a pair in `N_2(θ_min^{1/2} β; μ₀)` never fails; its iterates
-satisfy `μ_j = (1 - α)^j μ₀` and `(x_j, λ_j) ∈ N_2(θ_min^{1/2} β; μ_j)`, and
-`cᵀx_j - c_opt ≤ cᵀx_j + ⟨a, λ_j⟩ = ⟨λ_j, u_j⟩ ≤ (1 + β) ϑ̄ μ₀ (1 - α)^j`; in particular it stops
-after at most `25 (ϑ̄ / θ_min)^{1/2} log((1 + β) ϑ̄ μ₀ / ε) + 1` iterations.  (For
-`ε ≥ (1 + β) ϑ̄ μ₀` the algorithm stops at once; the hypothesis `ε ≤ (1 + β) ϑ̄ μ₀` keeps the
-logarithm nonnegative.) -/
+/-- **Theorem `t:classical`: the classical bound.** With `β = 1/25` and `α = (θ_min / ϑ̄)^{1/2} /
+25`, Algorithm `alg:main` run with `A = {α}` from a pair in `N_2(θ_min^{1/2} β; μ₀)` never fails;
+its iterates satisfy `μ_j = (1 - α)^j μ₀` and `(x_j, λ_j) ∈ N_2(θ_min^{1/2} β; μ_j)`, and `cᵀx_j -
+c_opt ≤ cᵀx_j + ⟨a, λ_j⟩ = ⟨λ_j, u_j⟩ ≤ (1 + β) ϑ̄ μ₀ (1 - α)^j`; in particular it stops after at
+most `25 (ϑ̄ / θ_min)^{1/2} log((1 + β) ϑ̄ μ₀ / ε) + 1` iterations. (For `ε ≥ (1 + β) ϑ̄ μ₀` the
+algorithm stops at once; the hypothesis `ε ≤ (1 + β) ϑ̄ μ₀` keeps the logarithm nonnegative.) -/
 theorem classical_bound (P : ConicProgram X) (hP : P.Standing) {μ₀ ε : ℝ} (hμ₀ : 0 < μ₀)
     (hε : 0 < ε) (hεμ : ε ≤ (1 + 1 / 25) * P.ϑbar * μ₀) {s₀ : P.State} (hs₀μ : s₀.μ = μ₀)
     (hs₀ : P.InNbhd2 (Real.sqrt P.θmin * (1 / 25)) μ₀ s₀.x s₀.l) :
@@ -1090,12 +1152,12 @@ theorem classical_bound (P : ConicProgram X) (hP : P.Standing) {μ₀ ε : ℝ} 
   obtain ⟨a1, a2, a3, a4, a5, a6, a7⟩ := h1 j s hr
   exact ⟨a1, a2, (inNbhd2_iff hP).2 a3, a4, a5, a6, a7⟩
 
-/-- **Proposition 3.2: the starting pair.**  Let `x₀` be strictly feasible, `μ₀ > 0`, `d` the
+/-- **Proposition `p:start`: the starting pair.**  Let `x₀` be strictly feasible, `μ₀ > 0`, `d` the
 Newton step for `φ(·; μ₀)` at `x₀`, `δ` its Newton decrement, which is
 `‖∇φ(x₀; μ₀)‖_{M(u₀)⁻¹}`, and `λ₀ = -μ₀ Θ (∇F(u₀) + H(u₀) G d)`, which is
 `-μ₀ Θ ∇F(u₀) + μ₀ Θ H(u₀) G M(u₀)⁻¹ ∇φ(x₀; μ₀)`.  Then `Gᵀλ₀ = c` and `Π_2(x₀, λ₀; μ₀) = δ`;
 if `δ < θ_min^{1/2}`, the pair is strictly feasible and lies in `N_2(δ; μ₀)`; and if
-`δ < θ_min^{1/2} / 2`, `‖u₀ - u(μ₀)‖_{u(μ₀),2} ≤ δ / (1 - 2 θ_min^{-1/2} δ)` (18). -/
+`δ < θ_min^{1/2} / 2`, `‖u₀ - u(μ₀)‖_{u(μ₀),2} ≤ δ / (1 - 2 θ_min^{-1/2} δ)` (e:startdist). -/
 theorem starting_pair (P : ConicProgram X) (hP : P.Standing) {x₀ d : X} {μ₀ : ℝ}
     (hx₀ : P.Interior x₀) (hμ₀ : 0 < μ₀) (hd : P.IsNewtonStep μ₀ x₀ d) :
     P.DualEq (P.newtonDual μ₀ x₀ d) ∧
@@ -1125,13 +1187,13 @@ theorem starting_pair (P : ConicProgram X) (hP : P.Standing) {x₀ d : X} {μ₀
     rw [norm2_eq hP, e, hδ, mul_div_assoc]
     exact mul_le_mul_of_nonneg_left hb hs.le
 
-/-- **Proposition 3.3: the output of the initial phase.**  Algorithm 2, run from a strictly
-feasible `x₀` with radii `0 < β_c ≤ β ≤ 1/4`, any levels and any `μ₀ > 0` (given or computed),
-stops after at most `8(1 + β)/(θ_min β²) (φ(x₀; μ₀) - φ(x(μ₀); μ₀)) + (J - 1)(2 + log₂ log(1/β_c))`
-Newton steps in all, and its output `(x, λ)` is a strictly feasible pair with
-`Π_2(x, λ; μ₀) ≤ θ_min^{1/2} β` and `‖u - u(μ₀)‖_{u(μ₀),2} ≤ θ_min^{1/2} β / (1 - 2β)`.  In
-particular, if `β ≤ 1/(150 Λ̄²)` with `Λ̄ ≥ 1`, then `max_k π_k ≤ β` and
-`max_k ‖u_k - u_k(μ₀)‖_{u_k(μ₀)} ≤ β / (1 - 2β) ≤ 1/(20 Λ̄)`. -/
+/-- **Proposition `p:output`: the output of the initial phase.** Algorithm `alg:start`, run from a
+strictly feasible `x₀` with radii `0 < β_c ≤ β ≤ 1/4`, any levels, the default stages and any `μ₀ >
+0` (given or computed), stops after at most `8(1 + β)/(θ_min β²) (φ(x₀; μ₀) - φ(x(μ₀); μ₀)) + (J -
+1)(2 + log₂ log(1/β_c))` Newton steps in all, and returns. Along any stages that end at `(J, μ₀)`,
+its output `(x, λ)` is a strictly feasible pair with `Π_2(x, λ; μ₀) ≤ θ_min^{1/2} β` and `‖u -
+u(μ₀)‖_{u(μ₀),2} ≤ θ_min^{1/2} β / (1 - 2β)`. In particular, if `β ≤ 1/(150 Λ̄²)` with `Λ̄ ≥ 1`,
+then `max_k π_k ≤ β` and `max_k ‖u_k - u_k(μ₀)‖_{u_k(μ₀)} ≤ β / (1 - 2β) ≤ 1/(20 Λ̄)`. -/
 theorem initial_phase_output (P : ConicProgram X) (hP : P.Standing) {V : ℕ → Submodule ℝ X}
     {J : ℕ} (hV : IsHierarchy V J) {βc β μ₀ : ℝ} (hβc : 0 < βc) (hβcβ : βc ≤ β) (hβ : β ≤ 1 / 4)
     (hμ₀ : 0 < μ₀) {x₀ xc : X} (hx₀ : P.Interior x₀) (hxc : P.IsCentral μ₀ xc) :
@@ -1139,7 +1201,7 @@ theorem initial_phase_output (P : ConicProgram X) (hP : P.Standing) {V : ℕ →
       (m : ℝ) ≤ 8 * (1 + β) / (P.θmin * β ^ 2) * (P.φ μ₀ x₀ - P.φ μ₀ xc) +
         ((J : ℝ) - 1) * (2 + Real.logb 2 (Real.log (1 / βc)))) ∧
       (∃ m s, P.Alg2Out V J βc β μ₀ x₀ m s) ∧
-      ∀ m s, P.Alg2Out V J βc β μ₀ x₀ m s →
+      ∀ m s, P.Alg2AnyOut V J βc β μ₀ x₀ m s →
         P.StrictlyFeasible s.x s.l ∧ P.proxTwo s.x s.l μ₀ ≤ Real.sqrt P.θmin * β ∧
         P.norm2 (P.u xc) (P.u s.x - P.u xc) ≤ Real.sqrt P.θmin * β / (1 - 2 * β) ∧
         ∀ Λbar : ℝ, 1 ≤ Λbar → β ≤ 1 / (150 * Λbar ^ 2) →
@@ -1158,7 +1220,7 @@ theorem initial_phase_output (P : ConicProgram X) (hP : P.Standing) {V : ℕ →
     exact h1 m t ((alg2Reach_iff hP).1 ht)
   · obtain ⟨m, s, hs'⟩ := h2
     exact ⟨m, s, (alg2Out_iff hP).2 hs'⟩
-  · obtain ⟨a1, a2, a3, a4⟩ := h3 m s ((alg2Out_iff hP).1 hs')
+  · obtain ⟨a1, a2, a3, a4⟩ := h3 m s hs'
     refine ⟨a1, ?_, ?_, a4⟩
     · rw [proxTwo_eq hP]
       exact mul_le_mul_of_nonneg_left a2 hs.le

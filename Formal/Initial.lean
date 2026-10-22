@@ -3,7 +3,7 @@ module
 public import Formal.Classical
 
 /-!
-# The multigrid initial phase (Section 4.4)
+# The multigrid initial phase (Section `s:initial`)
 -/
 
 @[expose] public section
@@ -351,9 +351,10 @@ lemma quadratic_on_k (hP : P.Standing) {V : Submodule ℝ X} {μ : ℝ} {x d d' 
 
 end KappaSteps
 
-/-- **Lemma 4.12, with the two kinds of steps counted apart:** the `m` Newton steps of the loop
+/-- **Lemma `l:level`, with the two kinds of steps counted apart:** the `m` Newton steps of the loop
 split as `m = a + p`, with `a ≤ 160 κ² Δ_i` damped steps and `p ≤ 2 + log₂ log(1/(κ β_i))` full
-steps (the integer count `a` is used in the proof of Theorem 4.14). -/
+steps (the integer count `a` is used in the proofs of Theorem `t:initial` and of
+`multigrid_initial_phase_euclid`). -/
 theorem one_level_split (P : ConicProgram X) (hP : P.Standing) {V : Submodule ℝ X}
     {μ₀ βi κ : ℝ} (hμ₀ : 0 < μ₀) (hβi : 0 < βi) (hβi4 : βi ≤ 1 / 4) (hκ : 0 < κ) (hκ1 : κ ≤ 1)
     {xs : X} (hxs : P.Interior xs)
@@ -469,7 +470,7 @@ theorem one_level_split (P : ConicProgram X) (hP : P.Standing) {V : Submodule �
     nlinarith [mul_pos hκ hκ]
   exact ⟨a, p, hm, ha', hpK⟩
 
-/-- Lemma 4.12 in the normalized units of `F_θ / θ_min`. -/
+/-- Lemma `l:level` in the normalized units of `F_θ / θ_min`. -/
 theorem one_level_n (P : ConicProgram X) (hP : P.Standing) {V : Submodule ℝ X} {μ₀ βi κ : ℝ}
     (hμ₀ : 0 < μ₀) (hβi : 0 < βi) (hβi4 : βi ≤ 1 / 4) (hκ : 0 < κ) (hκ1 : κ ≤ 1) {xs : X}
     (hxs : P.Interior xs) (hS : ∀ m x, P.LevelRunn V μ₀ βi xs m x → P.KappaBoundn V (P.u x) κ) :
@@ -482,9 +483,10 @@ theorem one_level_n (P : ConicProgram X) (hP : P.Standing) {V : Submodule ℝ X}
   push_cast
   linarith
 
-/-- **Lemma 4.12: one level.**  Let `0 < β_i ≤ 1/4` be the radius of the loop on the level `V`
-of Algorithm 2, started at `x^{(i)}`, and let `κ ≤ θ_min^{-1/2}` bound `κ_i(Gx + a)` at every
-iterate `x` of the loop.  Then the loop takes at most
+/-- **Lemma `l:level`: one stage.**  Let `0 < β_i ≤ 1/4` be the radius of the loop of a stage of
+Algorithm `alg:start` on the level `V`, at the value `μ₀` of `μ`, started at `x^{(i)}`, and let
+`κ ≤ θ_min^{-1/2}` bound `κ_i(Gx + a)` at every iterate `x` of the loop.  Then the loop takes at
+most
 `160 κ² Δ_i + 2 + log₂ log(1/(θ_min^{1/2} κ β_i))` Newton steps, where
 `Δ_i = φ(x^{(i)}; μ₀) - φ(x̂_i; μ₀)` and `x̂_i` minimizes `φ(·; μ₀)` over `x^{(i)} + V`. -/
 theorem one_level (P : ConicProgram X) (hP : P.Standing) {V : Submodule ℝ X} {μ₀ βi κ : ℝ}
@@ -640,7 +642,7 @@ lemma mForm_le_norm2 (hP : P.Standing) {x : X} (hx : P.Interior x) (a b : X) :
       _ = _ := by rw [Real.mul_self_sqrt hθ.le]
   linarith
 
-/-- The lower bound of Theorem 2.1 (e) summed over the nodes:
+/-- The lower bound of Theorem `t:facts` (e) summed over the nodes:
 `θ_min (φn(y) - φn(x)) = φ(y) - φ(x) ≥ ∇φ(x)ᵀ(y - x) + ∑_k θ_k ϖ(‖G_k(y - x)‖_{u_k})`. -/
 lemma level_lower (hP : P.Standing) (μ : ℝ) {x y : X} (hx : P.Interior x) (hy : P.Interior y) :
     P.gradPhi μ x (y - x) + ∑ k, P.θ k * varpi (localNorm (P.F k) (P.u x k) (P.G k (y - x))) ≤
@@ -803,7 +805,7 @@ lemma newton_lower (hP : P.Standing) {V : Submodule ℝ X} {μ : ℝ} {x d y : X
 
 end LevelBounds
 
-/-! ### Runs of Algorithm 2: the affine spaces and the ends of the levels -/
+/-! ### Runs of Algorithm `alg:start`: the affine spaces and the ends of the levels -/
 
 section Runs
 
@@ -839,7 +841,7 @@ lemma alg2_level_start {V : ℕ → Submodule ℝ X} {J : ℕ} (hV : IsHierarchy
 
 end Runs
 
-/-- Lemma 4.13 in the normalized units of `F_θ / θ_min`. -/
+/-- Lemma `l:levelstart` in the normalized units of `F_θ / θ_min`. -/
 theorem level_starts_n (P : ConicProgram X) (hP : P.Standing) {μ₀ : ℝ} (hμ₀ : 0 < μ₀) {xc : X}
     (hxc : P.IsCentral μ₀ xc) :
     (∀ x, P.Interior x → P.φn μ₀ x - P.φn μ₀ xc = P.bbarn xc x) ∧
@@ -965,13 +967,14 @@ theorem level_starts_n (P : ConicProgram X) (hP : P.Standing) {μ₀ : ℝ} (hμ
     · rw [← hMzero, varpi_zero]
       positivity
 
-/-! ### Tools for Theorem 4.14 -/
+/-! ### Tools for Theorem `t:initial` -/
 
-/-- **Lemma 4.13: the starting points of the levels.**  Let `u° = u(μ₀)` and
+/-- **Lemma `l:levelstart`: the starting points of the stages**, with (b) for the default stages
+(`stage_starts` in `Formal/Stages.lean` is (b) for any stages).  Let `u° = u(μ₀)` and
 `b̄(x) = ∑_k θ_k b_k(x)`, with `b_k` the Bregman distance of `F_k` from `u°_k`.
 (a) `φ(x; μ₀) - φ(x(μ₀); μ₀) = b̄(x)` for every strictly feasible `x`.
-(b) In a run of Algorithm 2 with `0 < β_c ≤ 1/4`, the point `x^{(i)}` at which the level `i ≥ 2`
-starts satisfies `φ(x^{(i)}; μ₀) ≤ φ(x̂_{i-1}; μ₀) + θ_min β_c²`; hence `Δ_1 ≤ b̄(x₀)`, and
+(b) In a run of Algorithm `alg:start` with `0 < β_c ≤ 1/4`, the point `x^{(i)}` at which the level
+`i ≥ 2` starts satisfies `φ(x^{(i)}; μ₀) ≤ φ(x̂_{i-1}; μ₀) + θ_min β_c²`; hence `Δ_1 ≤ b̄(x₀)`, and
 `Δ_i ≤ b̄(w) + θ_min β_c²` for every strictly feasible `w ∈ x₀ + V (i - 1)`.
 (c) If `x̂` minimizes `φ(·; μ₀)` on `x₀ + V`, `û = Gx̂ + a`, then every strictly feasible
 `x ∈ x₀ + V` with `φ(x; μ₀) ≤ φ(x̂; μ₀) + Δ` satisfies `‖G(x - x̂)‖_{û,∞} ≤ ϖ⁻¹(κ(û)² Δ)`, that is,
@@ -1056,8 +1059,8 @@ lemma levelRun_bot {V : Submodule ℝ X} (hV : V = ⊥) {μ βi : ℝ} (hβi : 0
     have h0 : P.decrementn μ y 0 = 0 := by simp [decrementn, gradPhi]
     linarith
 
-/-- Every state of a run of Algorithm 2 is reached by the loop on its level, run from the point
-at which the level starts. -/
+/-- Every state of a run of Algorithm `alg:start` is reached by the loop on its level, run from the
+point at which the level starts. -/
 lemma alg2_levelRun {V : ℕ → Submodule ℝ X} {J : ℕ} {βc β μ₀ : ℝ} {x₀ : X} :
     ∀ m t, P.Alg2Reachn V J βc β μ₀ x₀ m t → ∃ m' xs,
       P.Alg2Reachn V J βc β μ₀ x₀ m' (t.1, 0, xs) ∧
@@ -1158,10 +1161,10 @@ lemma KappaBoundn.sqrt_θmin_le (hP : P.Standing) {V : Submodule ℝ X} (hV : V 
       _ = κ * P.maxNorm y (P.Gv d) := by field_simp
   nlinarith
 
-/-- **The bound on `κ_i` from a norm equivalence and an inverse inequality**, as in the proof of
-Theorem 4.14: if `c |w| ≤ ‖w‖_{y_k} ≤ C |w|` at every node and
-`|v_k| ≤ C_I m^{1/2} (∑_j θ_j |v_j|²)^{1/2}` on the level, then
-`κ_i(y) ≤ (C/c) C_I (m θ_min)^{1/2}`. -/
+/-- **The bound on `κ_i` from a norm equivalence and an inverse inequality**, as in the discussion
+of the hypotheses of Theorem `t:initial` (Section `s:initial`): if `c |w| ≤ ‖w‖_{y_k} ≤ C |w|` at
+every node and `|v_k| ≤ C_I m^{1/2} (∑_j θ_j |v_j|²)^{1/2}` on the level, then `κ_i(y) ≤ (C/c) C_I
+(m θ_min)^{1/2}`. -/
 lemma kappaBound_of_equiv (hP : P.Standing) {V : Submodule ℝ X} {y : P.Y} {c C CI m : ℝ}
     (hc : 0 < c) (hm : 0 ≤ m)
     (hy : ∀ k w, c * ‖w‖ ≤ localNorm (P.F k) (y k) w ∧ localNorm (P.F k) (y k) w ≤ C * ‖w‖)
@@ -1228,7 +1231,7 @@ lemma kappaBound_of_equiv (hP : P.Standing) {V : Submodule ℝ X} {y : P.Y} {c C
       _ = C / c * CI * (Real.sqrt m * Real.sqrt P.θmin) * P.norm2n y (P.Gv d) := by ring
 
 /-- **Moving the point within `1/4` in the per-node local norm costs at most the factor `16/9`
-in `κ_i`** (Theorem 2.1(a) at each node). -/
+in `κ_i`** (Theorem `t:facts`(a) at each node). -/
 lemma KappaBoundn.near (hP : P.Standing) {V : Submodule ℝ X} {y y' : P.Y}
     (hy : ∀ k, y k ∈ interior (P.K k)) {κ : ℝ} (hκ : 0 ≤ κ) (h : P.KappaBoundn V y κ)
     (hρ : P.maxNorm y (y' - y) < 1 / 4) : P.KappaBoundn V y' (16 / 9 * κ) := by
@@ -1286,7 +1289,7 @@ end InitialTools
 
 end ConicProgram
 
-/-! ### Barrier facts on compact sets (for Theorem 4.14) -/
+/-! ### Barrier facts on compact sets (for `multigrid_initial_phase_euclid`) -/
 
 section BarrierTools
 
@@ -1317,7 +1320,8 @@ lemma bregman_nonneg (hK : IsRegularCone K) (hF : IsLHSCBarrier K F ϑ) {y₀ y 
   unfold localNorm at h
   linarith
 
-/-- If `‖y - y₀‖_{y₀} ≤ 1/2`, then `y ∈ int K` and `b(y) ≤ ‖y - y₀‖²_{y₀}` (Theorem 2.1(a), (e)). -/
+/-- If `‖y - y₀‖_{y₀} ≤ 1/2`, then `y ∈ int K` and `b(y) ≤ ‖y - y₀‖²_{y₀}` (Theorem `t:facts`(a),
+(e)). -/
 lemma bregman_le_sq (hK : IsRegularCone K) (hF : IsLHSCBarrier K F ϑ) {y₀ y : E}
     (hy₀ : y₀ ∈ interior K) (hr : localNorm F y₀ (y - y₀) ≤ 1 / 2) :
     y ∈ interior K ∧ bregman F y₀ y ≤ localNorm F y₀ (y - y₀) ^ 2 := by
@@ -1409,8 +1413,8 @@ theorem exists_bregman_bound (hF : IsLHSCBarrier K F ϑ) {S₀ S₁ : Set E} (hS
 end BarrierTools
 
 set_option maxHeartbeats 400000 in
-/-- Theorem 4.14 in the normalized units of `F_θ / θ_min`. -/
-theorem multigrid_initial_phase_n {N₀ : ℕ} (K0 : Set (EuclideanSpace ℝ (Fin N₀)))
+/-- `multigrid_initial_phase_euclid` in the normalized units of `F_θ / θ_min`. -/
+theorem multigrid_initial_phase_euclid_n {N₀ : ℕ} (K0 : Set (EuclideanSpace ℝ (Fin N₀)))
     (F0 : EuclideanSpace ℝ (Fin N₀) → ℝ) (ϑ0 : ℝ) (Kc Kc' : Set (EuclideanSpace ℝ (Fin N₀)))
     (hKc : IsCompact Kc) (hKc' : IsCompact Kc') (hKcK : Kc ⊆ interior K0)
     (hKc'K : Kc' ⊆ interior K0) {cK CK CI CA ρ : ℝ} (hcK : 0 < cK)
@@ -1540,7 +1544,7 @@ theorem multigrid_initial_phase_n {N₀ : ℕ} (K0 : Set (EuclideanSpace ℝ (Fi
     obtain ⟨a', p', hmi, ha', hp'⟩ := one_level_split P hP hμ₀ (lt_of_lt_of_le hβc hβi.1)
       hβi.2 hκpos (min_le_left _ _) hxs hS mi x hrun
     rw [hxh.affMin_eq hxsV] at ha'
-    -- the gap `Δ_i ≤ B/θ_min + β_c²`, with `w = x₀` in Lemma 4.13(b)
+    -- the gap `Δ_i ≤ B/θ_min + β_c²`, with `w = x₀` in Lemma `l:levelstart`(b)
     have hΔ : P.φn μ₀ xs - P.φn μ₀ xh ≤ max B 0 / P.θmin + βc ^ 2 := by
       have hb : P.bbarn xc x₀ ≤ max B 0 / P.θmin := by
         unfold bbarn
@@ -1794,23 +1798,23 @@ theorem multigrid_initial_phase_n {N₀ : ℕ} (K0 : Set (EuclideanSpace ℝ (Fi
     push_cast at hmj
     linarith
 
-/-- **Theorem 4.14: the multigrid initial phase.**  Consider the conic programs with the same cone
-`K₀ ⊆ ℝ^N` and barrier `F₀` at every node, with levels `V 1 ⊆ ⋯ ⊆ V J = X` of dimensions `m i`
-that increase with `i`, depend only on `i` and satisfy `m (i + 1) ≤ ρ m i`, and suppose, with
-constants independent of the problem:
+/-- **The default stages under Euclidean conditions at a fixed `μ₀`**, as discussed after Theorem
+`t:initial` in Section `s:initial` (Theorem `t:initial` itself is formalized in
+`Formal/Stages.lean`). Consider the conic programs with the same cone `K₀ ⊆ ℝ^N` and barrier `F₀` at
+every node, with levels `V 1 ⊆ ⋯ ⊆ V J = X` of dimensions `m i` that increase with `i`, depend only
+on `i` and satisfy `m (i + 1) ≤ ρ m i`, and suppose, with constants independent of the problem:
 (H1) the nodal values of `u° = u(μ₀)` and of every `û_i = Gx̂_i + a` lie in a compact set
 `𝒦 ⊆ int K₀`, on which `c_𝒦 |w| ≤ ‖w‖_u ≤ C_𝒦 |w|`;
 (H2) `|v_k| ≤ C_I m_i^{1/2} (∑_j θ_j |v_j|²)^{1/2}` for every node `k`, level `i` and `v ∈ G V i`;
 (H3) every level `i` contains a `w ∈ x₀ + V i` with `|(Gw + a - u°)_k| ≤ C_A / m_i` at every node;
 (H4) on the levels `i ≤ i₀`, where `C̄ ρ / m_{i₀} ≤ 1/100` and `C_𝒦 C_A / m_{i₀} ≤ 1/2` with
-`C̄ = (C_𝒦² C_I C_A / c_𝒦)²`, the nodal values of every iterate of Algorithm 2 lie in a compact
-set `𝒦' ⊆ int K₀`.
-Let `0 < β_c ≤ β ≤ 1/4` and `β_c ≤ 1/10`.  Then the loop on each level `i > i₀` takes at most
-`12 + log₂ log(θ_min^{-1/2} / β_c)` Newton steps, the loop on each level `i ≤ i₀` at most
-`C + log₂ log(θ_min^{-1/2} / β_c)`, with `C` independent of the problem, and Algorithm 2 stops
-after at most `i₀ C + J (12 + log₂ log(θ_min^{-1/2} / β_c))` Newton steps.  (The paper takes for
-`i₀` the first such level; any such level `i₀ ≥ 1` will do, the levels being numbered from `1`.) -/
-theorem multigrid_initial_phase {N₀ : ℕ} (K0 : Set (EuclideanSpace ℝ (Fin N₀)))
+`C̄ = (C_𝒦² C_I C_A / c_𝒦)²`, the nodal values of every iterate of Algorithm `alg:start` lie in a
+compact set `𝒦' ⊆ int K₀`. Let `0 < β_c ≤ β ≤ 1/4` and `β_c ≤ 1/10`. Then the loop on each level `i
+> i₀` takes at most `12 + log₂ log(θ_min^{-1/2} / β_c)` Newton steps, the loop on each level `i ≤
+i₀` at most `C + log₂ log(θ_min^{-1/2} / β_c)`, with `C` independent of the problem, and Algorithm
+`alg:start` stops after at most `i₀ C + J (12 + log₂ log(θ_min^{-1/2} / β_c))` Newton steps, for any
+level `i₀ ≥ 1` that satisfies the two inequalities (the levels are numbered from `1`). -/
+theorem multigrid_initial_phase_euclid {N₀ : ℕ} (K0 : Set (EuclideanSpace ℝ (Fin N₀)))
     (F0 : EuclideanSpace ℝ (Fin N₀) → ℝ) (ϑ0 : ℝ) (Kc Kc' : Set (EuclideanSpace ℝ (Fin N₀)))
     (hKc : IsCompact Kc) (hKc' : IsCompact Kc') (hKcK : Kc ⊆ interior K0)
     (hKc'K : Kc' ⊆ interior K0) {cK CK CI CA ρ : ℝ} (hcK : 0 < cK)
@@ -1843,8 +1847,8 @@ theorem multigrid_initial_phase {N₀ : ℕ} (K0 : Set (EuclideanSpace ℝ (Fin 
         (mi : ℝ) ≤ C + Real.logb 2 (Real.log (1 / Real.sqrt P.θmin / βc))) ∧
       ∀ m t, P.Alg2Reach V J βc β μ₀ x₀ m t →
         (m : ℝ) ≤ i₀ * C + J * (12 + Real.logb 2 (Real.log (1 / Real.sqrt P.θmin / βc))) := by
-  obtain ⟨C, hC⟩ := multigrid_initial_phase_n K0 F0 ϑ0 Kc Kc' hKc hKc' hKcK hKc'K hcK hnorm mdim
-    hm hρ i₀ hi₀1 hi₀
+  obtain ⟨C, hC⟩ := multigrid_initial_phase_euclid_n K0 F0 ϑ0 Kc Kc' hKc hKc' hKcK hKc'K hcK hnorm
+    mdim hm hρ i₀ hi₀1 hi₀
   refine ⟨C, fun dX n θ G a c => ?_⟩
   intro P hP V J hV hdim x₀ xc μ₀ βc β hμ₀ hx₀ hxc hβc hβcβ hβ hβc10 hH1a hH1b hH2 hH3 hH4
   obtain ⟨r1, r2, r3⟩ := hC dX n θ G a c hP V J hV hdim x₀ xc μ₀ βc β hμ₀ hx₀ hxc hβc hβcβ hβ

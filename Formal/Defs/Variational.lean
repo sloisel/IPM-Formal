@@ -3,7 +3,7 @@ module
 public import Formal.Defs.Conic
 
 /-!
-# Discretized variational problems (Section 6)
+# Discretized variational problems (Section `s:varprob`)
 
 The node space is `ℝ × ℝ × ℝ^d = ℝ^{d+2}`, with the coordinates `(s, t, q)`: `s` is the slack,
 `t` is held at `1` by the offset, and `q` is the gradient.
@@ -42,13 +42,13 @@ def energy (K0 : Set (EuclideanSpace ℝ (Fin (d + 2)))) (q : EuclideanSpace ℝ
   sInf {s | stq s 1 q ∈ K0}
 
 /-- The smoothed integrand `g(q; μ) = min {s + μ F₀(s, 1, q) : (s, 1, q) ∈ int K₀}` of
-Lemma 6.3. -/
+Lemma `l:slack`. -/
 def smoothedEnergy (K0 : Set (EuclideanSpace ℝ (Fin (d + 2))))
     (F0 : EuclideanSpace ℝ (Fin (d + 2)) → ℝ) (μ : ℝ) (q : EuclideanSpace ℝ (Fin d)) : ℝ :=
   sInf ((fun s => s + μ * F0 (stq s 1 q)) '' {s | stq s 1 q ∈ interior K0})
 
-/-- `q` is a regular gradient (Section 6.1): `(ℰ(q), 1, q)` is a regular boundary point of
-`K₀` for `F₀` at which `∂_s ρ ≠ 0`, with `ρ` and `F̃₀` three times continuously differentiable,
+/-- `q` is a regular gradient (Section `s:varproblems`): `(ℰ(q), 1, q)` is a regular boundary point
+of `K₀` for `F₀` at which `∂_s ρ ≠ 0`, with `ρ` and `F̃₀` three times continuously differentiable,
 and `∇²ℰ(q)` is positive definite. -/
 def IsRegularGradient (K0 : Set (EuclideanSpace ℝ (Fin (d + 2))))
     (F0 : EuclideanSpace ℝ (Fin (d + 2)) → ℝ) (q : EuclideanSpace ℝ (Fin d)) : Prop :=
@@ -57,14 +57,14 @@ def IsRegularGradient (K0 : Set (EuclideanSpace ℝ (Fin (d + 2))))
     fderiv ℝ ρ (stq (energy K0 q) 1 q) (stq 1 0 0) ≠ 0) ∧
   ∀ v : EuclideanSpace ℝ (Fin d), v ≠ 0 → 0 < hess (energy K0) q v
 
-/-- The quadratic form `qᵀ S q` of the Schur complement `S = H_qq - H_qs H_ss⁻¹ H_sq` onto the
-`q` coordinates of the `(s, q)` block of `∇²F₀(y)` (Section 6.2), written as the minimum over
+/-- The quadratic form `qᵀ S q` of the Schur complement `S = H_qq - H_qs H_ss⁻¹ H_sq` onto the `q`
+coordinates of the `(s, q)` block of `∇²F₀(y)` (Section `s:reduction`), written as the minimum over
 `s` of the quadratic form at `(s, 0, q)`. -/
 def schur (F0 : EuclideanSpace ℝ (Fin (d + 2)) → ℝ) (y : EuclideanSpace ℝ (Fin (d + 2)))
     (q : EuclideanSpace ℝ (Fin d)) : ℝ :=
   sInf (Set.range fun s : ℝ => hess F0 y (stq s 0 q))
 
-/-- A finite element discretization of a convex variational problem (Section 6.1), in
+/-- A finite element discretization of a convex variational problem (Section `s:varproblems`), in
 coordinates: the space `V_h⁰ ≅ ℝ^m` of the unknowns, the nodal gradients
 `z ↦ ∇z_h(ξ_k)`, the nodal gradients `∇y_h^∂(ξ_k)` of the boundary data, the linear part
 `z ↦ ∑_k ω_k f(ξ_k) z_h(ξ_k)` of the objective, the quadrature weights `ω_k`, and the
@@ -110,10 +110,10 @@ node: `G_k x = (s_k, 0, ∇z_h(ξ_k))`, `a_k = (0, 1, ∇y_h^∂(ξ_k))`, and th
 def nodalGrad (x : D.Var) (k : Fin D.n) : EuclideanSpace ℝ (Fin d) :=
   D.gradBd k + D.grad k x.1
 
-/-- `ω_θ = min_k ω_k / θ_k` (31). -/
+/-- `ω_θ = min_k ω_k / θ_k` (e:wtheta). -/
 def ωθ : ℝ := ⨅ k, D.ω k / D.θ k
 
-/-- `r_θ = max_k (ω_k / θ_k) / ω_θ` (31). -/
+/-- `r_θ = max_k (ω_k / θ_k) / ω_θ` (e:wtheta). -/
 def rθ : ℝ := (⨆ k, D.ω k / D.θ k) / D.ωθ
 
 /-- `Gz` with `G z = 𝒫_W q`: the nodal gradient field of `z` is the projection of `q` onto the
@@ -124,22 +124,22 @@ def IsGradProj (W : Fin D.n → EuclideanSpace ℝ (Fin d) → ℝ) (q : Fin D.n
   ∀ z', ∑ k, D.θ k * W k (D.grad k z - q k) ≤ ∑ k, D.θ k * W k (D.grad k z' - q k)
 
 /-- `L` bounds the stability constant `Λ_{∞,𝒬}(W)` of `𝒫_W` in the maximum over the nodes of
-the norms `W_k(·)^{1/2}` (Section 6.2). -/
+the norms `W_k(·)^{1/2}` (Section `s:reduction`). -/
 def GradStabBound (W : Fin D.n → EuclideanSpace ℝ (Fin d) → ℝ) (L : ℝ) : Prop :=
   ∀ q z, D.IsGradProj W q z →
     (⨆ k, Real.sqrt (W k (D.grad k z))) ≤ L * ⨆ k, Real.sqrt (W k (q k))
 
-/-- The stability constant `Λ_{∞,𝒬}(W)` (Section 6.2). -/
+/-- The stability constant `Λ_{∞,𝒬}(W)` (Section `s:reduction`). -/
 def gradStab (W : Fin D.n → EuclideanSpace ℝ (Fin d) → ℝ) : ℝ :=
   sInf {L | 0 ≤ L ∧ D.GradStabBound W L}
 
-/-- The weights `W*_k = (ω_k / θ_k) ∇²ℰ(q*_k)` of Lemma 6.2 at the solution `xs`, so that
+/-- The weights `W*_k = (ω_k / θ_k) ∇²ℰ(q*_k)` of Lemma `l:limitreg` at the solution `xs`, so that
 `Λ* = Λ_{∞,𝒬}(W*)`. -/
 def wStar (K0 : Set (EuclideanSpace ℝ (Fin (d + 2)))) (xs : D.Var) :
     Fin D.n → EuclideanSpace ℝ (Fin d) → ℝ :=
   fun k v => D.ω k / D.θ k * hess (energy K0) (D.nodalGrad xs k) v
 
-/-- The reduced objective `∑_k ω_k g(∇y_h(ξ_k); μ_k) + ∑_k ω_k f(ξ_k) z_h(ξ_k)` of Lemma 6.3,
+/-- The reduced objective `∑_k ω_k g(∇y_h(ξ_k); μ_k) + ∑_k ω_k f(ξ_k) z_h(ξ_k)` of Lemma `l:slack`,
 with `μ_k = μ θ_k / ω_k`, up to the constant `∑_k ω_k f(ξ_k) y_h^∂(ξ_k)`. -/
 def reduced (K0 : Set (EuclideanSpace ℝ (Fin (d + 2)))) (F0 : EuclideanSpace ℝ (Fin (d + 2)) → ℝ)
     (μ : ℝ) (z : EuclideanSpace ℝ (Fin D.m)) : ℝ :=
@@ -147,10 +147,10 @@ def reduced (K0 : Set (EuclideanSpace ℝ (Fin (d + 2)))) (F0 : EuclideanSpace �
 
 end Discretization
 
-/-- The constants of Theorem 6.5 for the set `R` of regular gradients: `δ`, `μ̄`, `L₁`, `L₂` as
-in Lemma 6.4 (on the closed `δ`-neighborhood `R_δ` of `R`, which consists of regular
-gradients), a lower bound `λ₋ > 0` on the eigenvalues of `∇²ℰ` on `R_δ`, and `L₃` with
-`(1 - L₃|q' - q|) ∇²ℰ(q) ⪯ ∇²ℰ(q') ⪯ (1 + L₃|q' - q|) ∇²ℰ(q)` for `q ∈ R`, `|q' - q| ≤ δ`. -/
+/-- The constants of Theorem `t:endpath` for the set `R` of regular gradients: `δ`, `μ̄`, `L₁`, `L₂`
+as in Lemma `l:smoothing` (on the closed `δ`-neighborhood `R_δ` of `R`, which consists of regular
+gradients), a lower bound `λ₋ > 0` on the eigenvalues of `∇²ℰ` on `R_δ`, and `L₃` with `(1 - L₃|q' -
+q|) ∇²ℰ(q) ⪯ ∇²ℰ(q') ⪯ (1 + L₃|q' - q|) ∇²ℰ(q)` for `q ∈ R`, `|q' - q| ≤ δ`. -/
 structure EndConstants (K0 : Set (EuclideanSpace ℝ (Fin (d + 2))))
     (F0 : EuclideanSpace ℝ (Fin (d + 2)) → ℝ) (R : Set (EuclideanSpace ℝ (Fin d)))
     (δ μbar L1 L2 lam L3 : ℝ) : Prop where

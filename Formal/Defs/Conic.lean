@@ -3,8 +3,9 @@ module
 public import Formal.Defs.Barriers
 
 /-!
-# The conic program, its central path and the per-node quantities (Sections 2.2, 2.3 and 4)
+# The conic program, its central path and the per-node quantities
 
+Sections `s:problem`, `s:newton` and `s:nbhd` of the paper.
 A node space `ℝ^{N_k}` is `EuclideanSpace ℝ (Fin (N k))`.  The free variables of the program live
 in a finite-dimensional real normed space `X`, and the objective `x ↦ cᵀx` is a continuous linear
 functional on it.  The paper's suprema over nonzero vectors are written as least admissible
@@ -22,7 +23,7 @@ open Filter Topology
 
 namespace IPM
 
-/-- The data of the conic program (P) of Section 2.2: `n` nodes, at each node `k` a cone
+/-- The data of the conic program (P) of Section `s:problem`: `n` nodes, at each node `k` a cone
 `K k ⊆ ℝ^{N k}` with a barrier `F k` of parameter `ϑ k`, the averaging weights `θ k`, the
 blocks `G k` of the linear map `G` and the components `a k` of the offset, so that the
 constraint reads `G k x + a k ∈ K k` at every node, and the objective `c`. -/
@@ -46,16 +47,16 @@ structure ConicProgram (X : Type*) [NormedAddCommGroup X] [NormedSpace ℝ X] wh
   /-- The objective `x ↦ cᵀx`. -/
   c : X →L[ℝ] ℝ
 
-/-- A hierarchy of levels for Algorithm 2: the ranges `V i = range R_i`, `i = 1, …, J`, nested
-and with `V J = X`. -/
+/-- A hierarchy of levels for Algorithm `alg:start`: the ranges `V i = range R_i`, `i = 1, …, J`,
+nested and with `V J = X`. -/
 def IsHierarchy {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
     (V : ℕ → Submodule ℝ X) (J : ℕ) : Prop :=
   1 ≤ J ∧ (∀ i, 1 ≤ i → i < J → V i ≤ V (i + 1)) ∧ V J = ⊤
 
 namespace ConicProgram
 
-/-- The conic program with the same cone `K₀ ⊆ ℝ^N`, barrier `F₀` and parameter `ϑ₀` at every
-node, as in the example of Section 2.2 and in Sections 4.4, 6 and 7. -/
+/-- The conic program with the same cone `K₀ ⊆ ℝ^N`, barrier `F₀` and parameter `ϑ₀` at every node,
+as in the example of Section `s:problem` and in Sections `s:initial`, `s:varprob` and `s:mesh`. -/
 @[reducible] def uniform (X : Type*) [NormedAddCommGroup X] [NormedSpace ℝ X] (n N : ℕ)
     (K0 : Set (EuclideanSpace ℝ (Fin N))) (F0 : EuclideanSpace ℝ (Fin N) → ℝ) (ϑ0 : ℝ)
     (θ : Fin n → ℝ) (G : Fin n → X →L[ℝ] EuclideanSpace ℝ (Fin N))
@@ -121,7 +122,7 @@ def StrictlyFeasible (x : X) (l : P.Y) : Prop :=
   P.Interior x ∧ (∀ k, l k ∈ interior (dualCone (P.K k))) ∧ P.DualEq l
 
 /-- The standing hypotheses: the cones and their barriers, the averaging weights
-(`θ_k > 0`, `∑ θ_k = 1`), and Assumption 2.2 (`G` injective, (P) and (D) strictly
+(`θ_k > 0`, `∑ θ_k = 1`), and Assumption `a:standing` (`G` injective, (P) and (D) strictly
 feasible). -/
 structure Standing : Prop where
   pos : 0 < P.n
@@ -144,7 +145,7 @@ def φ (μ : ℝ) (x : X) : ℝ := P.c x / μ + ∑ k, P.θ k * P.F k (P.u x k)
 def IsCentral (μ : ℝ) (x : X) : Prop :=
   P.Interior x ∧ ∀ x', P.Interior x' → P.φ μ x ≤ P.φ μ x'
 
-/-- The dual `λ(μ) = -μ Θ ∇F(u)` of the central point (Proposition 2.3). -/
+/-- The dual `λ(μ) = -μ Θ ∇F(u)` of the central point (Proposition `p:path`). -/
 def centralDual (μ : ℝ) (x : X) : P.Y := fun k => -(μ * P.θ k) • gradient (P.F k) (P.u x k)
 
 /-! ### Norms -/
@@ -158,14 +159,14 @@ def wMax (W : P.Weight) (v : P.Y) : ℝ := ⨆ k, wNorm (W k) (v k)
 /-- `‖w‖*_{W,∞} = max_k ⟨W_k⁻¹ w_k, w_k⟩^{1/2}`. -/
 def wDualMax (W : P.Weight) (w : P.Y) : ℝ := ⨆ k, wDualNorm (W k) (w k)
 
-/-- The per-node local maximum norm `‖v‖_{y,∞} = max_k ‖v_k‖_{y_k}` (Section 4.1). -/
+/-- The per-node local maximum norm `‖v‖_{y,∞} = max_k ‖v_k‖_{y_k}` (Section `s:pernbhd`). -/
 def maxNorm (y v : P.Y) : ℝ := P.wMax (P.H y) v
 
 /-- Its dual `‖w‖*_{y,∞} = max_k ‖w_k‖*_{y_k}`. -/
 def dualMaxNorm (y w : P.Y) : ℝ := P.wDualMax (P.H y) w
 
 /-- The weighted norm `‖v‖_{y,2} = (∑_k θ_k ‖v_k‖²_{y_k})^{1/2}`, the local norm of `F_θ`
-(Section 2.2). -/
+(Section `s:problem`). -/
 def norm2 (y v : P.Y) : ℝ :=
   Real.sqrt (∑ k, P.θ k * localNorm (P.F k) (y k) (v k) ^ 2)
 
@@ -173,7 +174,7 @@ def norm2 (y v : P.Y) : ℝ :=
 def dualNorm2 (y w : P.Y) : ℝ :=
   Real.sqrt (∑ k, P.θ k * dualLocalNorm (P.F k) (y k) (w k) ^ 2)
 
-/-! ### Proximity and neighborhoods (Definitions 2.4 and 4.1) -/
+/-! ### Proximity and neighborhoods (Definitions `d:nbhd` and `d:nbhdinf`) -/
 
 /-- The centrality residual `ψ(x, λ; μ) = Θ⁻¹λ / μ + ∇F(u)`. -/
 def resid (x : X) (l : P.Y) (μ : ℝ) : P.Y :=
@@ -189,15 +190,15 @@ def proxTwo (x : X) (l : P.Y) (μ : ℝ) : ℝ := P.dualNorm2 (P.u x) (P.resid x
 /-- The per-node proximity `Π_∞ = max_k π_k`. -/
 def proxInf (x : X) (l : P.Y) (μ : ℝ) : ℝ := ⨆ k, P.prox x l μ k
 
-/-- The `ℓ²` neighborhood `N_2(β; μ)` (Definition 2.4). -/
+/-- The `ℓ²` neighborhood `N_2(β; μ)` (Definition `d:nbhd`). -/
 def InNbhd2 (β μ : ℝ) (x : X) (l : P.Y) : Prop :=
   P.StrictlyFeasible x l ∧ P.proxTwo x l μ ≤ β
 
-/-- The per-node neighborhood `N_∞(β; μ)` (Definition 4.1). -/
+/-- The per-node neighborhood `N_∞(β; μ)` (Definition `d:nbhdinf`). -/
 def InNbhd (β μ : ℝ) (x : X) (l : P.Y) : Prop :=
   P.StrictlyFeasible x l ∧ ∀ k, P.prox x l μ k ≤ β
 
-/-! ### The Newton step (Section 2.3) -/
+/-! ### The Newton step (Section `s:newton`) -/
 
 /-- `∇φ(x; μ)ᵀ d = cᵀd / μ + ⟨Θ∇F(u), Gd⟩`, the derivative of `φ(·; μ)` at `x` in the
 direction `d`. -/
@@ -222,11 +223,12 @@ def IsNewtonStep (μ : ℝ) (x d : X) : Prop := ∀ d', P.newtonModel μ x d ≤
 /-- The Newton decrement `δ = (-gᵀd)^{1/2}` of the step `d`, `g = ∇φ(x; μ)`. -/
 def decrement (μ : ℝ) (x d : X) : ℝ := Real.sqrt (-P.gradPhi μ x d)
 
-/-- The dual of the Newton step `d` towards `μ`: `λ + Δλ = -μ Θ (∇F(u) + H(u) G d)` (14). -/
+/-- The dual of the Newton step `d` towards `μ`: `λ + Δλ = -μ Θ (∇F(u) + H(u) G d)` (e:newton). -/
 def newtonDual (μ : ℝ) (x d : X) : P.Y :=
   fun k => -(μ * P.θ k) • (gradient (P.F k) (P.u x k) + hessOp (P.F k) (P.u x k) (P.G k d))
 
-/-! ### The stability constant and the speed (Definition 4.5 and Section 4.2) -/
+/-! ### The stability constant and the speed (Definition `d:constants` and Section `s:continuation`)
+-/
 
 /-- The quadratic form `vᵀ Θ W v`. -/
 def wForm (W : P.Weight) (v : P.Y) : ℝ := ∑ k, P.θ k * inner ℝ (W k (v k)) (v k)
@@ -239,39 +241,39 @@ def IsProjW (W : P.Weight) (v : P.Y) (z : X) : Prop :=
 def StabBoundW (W : P.Weight) (L : ℝ) : Prop :=
   ∀ v z, P.IsProjW W v z → P.wMax W (P.Gv z) ≤ L * P.wMax W v
 
-/-- The stability constant `Λ_∞(W)` (Section 4.2). -/
+/-- The stability constant `Λ_∞(W)` (Section `s:continuation`). -/
 def stabW (W : P.Weight) : ℝ := sInf {L | 0 ≤ L ∧ P.StabBoundW W L}
 
 /-- `Gz = Q_y v`, the `Θ H(y)`-orthogonal projection of `v` onto the range of `G`. -/
 def IsProj (y v : P.Y) (z : X) : Prop := P.IsProjW (P.H y) v z
 
-/-- `L` bounds the stability constant `Λ_∞(y) = Λ_∞(H(y))` (Definition 4.5). -/
+/-- `L` bounds the stability constant `Λ_∞(y) = Λ_∞(H(y))` (Definition `d:constants`). -/
 def StabBound (y : P.Y) (L : ℝ) : Prop := P.StabBoundW (P.H y) L
 
-/-- The stability constant `Λ_∞(y)` (Definition 4.5). -/
+/-- The stability constant `Λ_∞(y)` (Definition `d:constants`). -/
 def stab (y : P.Y) : ℝ := P.stabW (P.H y)
 
-/-- `s` bounds the speed `σ_∞(y) = ‖Q_y y‖_{y,∞}` (Definition 4.5). -/
+/-- `s` bounds the speed `σ_∞(y) = ‖Q_y y‖_{y,∞}` (Definition `d:constants`). -/
 def SpeedBound (y : P.Y) (s : ℝ) : Prop := ∀ z, P.IsProj y y z → P.maxNorm y (P.Gv z) ≤ s
 
-/-- The speed `σ_∞(y)` (Definition 4.5). -/
+/-- The speed `σ_∞(y)` (Definition `d:constants`). -/
 def speed (y : P.Y) : ℝ := sInf {s | 0 ≤ s ∧ P.SpeedBound y s}
 
 /-- `κ` bounds `κ_i(y) = max {‖v‖_{y,∞} / ‖v‖_{y,2} : v ∈ G V \ {0}}` for the level `V`
-(Section 4.4). -/
+(Section `s:initial`). -/
 def KappaBound (V : Submodule ℝ X) (y : P.Y) (κ : ℝ) : Prop :=
   ∀ d ∈ V, P.maxNorm y (P.Gv d) ≤ κ * P.norm2 y (P.Gv d)
 
-/-- `κ_i(y)` for the level `V` (Section 4.4). -/
+/-- `κ_i(y)` for the level `V` (Section `s:initial`). -/
 def kappa (V : Submodule ℝ X) (y : P.Y) : ℝ := sInf {κ | 0 ≤ κ ∧ P.KappaBound V y κ}
 
-/-- The weighted Bregman distance `b̄(x) = ∑_k θ_k b_k(x)` of Lemma 4.13, from the central
+/-- The weighted Bregman distance `b̄(x) = ∑_k θ_k b_k(x)` of Lemma `l:levelstart`, from the central
 point `xc` to `x`. -/
 def bbar (xc x : X) : ℝ :=
   ∑ k, P.θ k * bregman (P.F k) (P.u xc k) (P.u x k)
 
 /-- `x̂` minimizes `φ(·; μ₀)` over the strictly feasible points of the affine space `x₀ + V`, as
-the `x̂_i` of (15). -/
+the `x̂_i` of (e:sweep). -/
 def IsLevelMin (μ₀ : ℝ) (x₀ : X) (V : Submodule ℝ X) (xh : X) : Prop :=
   P.Interior xh ∧ xh - x₀ ∈ V ∧ ∀ x, P.Interior x → x - x₀ ∈ V → P.φ μ₀ xh ≤ P.φ μ₀ x
 

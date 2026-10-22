@@ -4,7 +4,7 @@ public import Formal.RegGrad
 public import Formal.Lib.Implicit
 
 /-!
-# Smoothing near regular gradients (Lemma 6.4)
+# Smoothing near regular gradients (Lemma `l:smoothing`)
 
 The coefficient `ν` of the logarithm is determined by the barrier, the regular gradients form an
 open set, and near a regular gradient the minimizer in the slack is `s = ℰ(q) + μ σ*(q, μ)` with
@@ -294,8 +294,8 @@ def gradLift (K0 : Set (EuclideanSpace ℝ (Fin (d + 2)))) (q : EuclideanSpace �
 lemma gradLift_apply (q w : EuclideanSpace ℝ (Fin d)) :
     gradLift K0 q w = inner ℝ (gradient (energy K0) q) w • eS + shiftQ w := rfl
 
-/-- **The local representation at a regular gradient** (proof of Lemma 6.4): near `(q₀, 0)`,
-`g(q; μ) = ℰ(q) - νμ log μ + μ χ(q, μ)` for `μ > 0`, where `χ` is continuous and has the
+/-- **The local representation at a regular gradient** (proof of Lemma `l:smoothing`): near `(q₀,
+0)`, `g(q; μ) = ℰ(q) - νμ log μ + μ χ(q, μ)` for `μ > 0`, where `χ` is continuous and has the
 partial derivative `Γ` in `q`, of class `C¹` in `(q, μ)`. -/
 theorem EnergyHyp.local_rep (h : EnergyHyp K0) (hK0 : IsRegularCone K0)
     (hF0 : IsLHSCBarrier K0 F0 ϑ0) {q₀ : EuclideanSpace ℝ (Fin d)}
@@ -492,7 +492,8 @@ def chiPos (K0 : Set (EuclideanSpace ℝ (Fin (d + 2)))) (F0 : EuclideanSpace �
     (q : EuclideanSpace ℝ (Fin d)) (μ : ℝ) : ℝ :=
   (smoothedEnergy K0 F0 μ q - energy K0 q + nuE K0 F0 q * μ * Real.log μ) / μ
 
-/-- The function `χ` of Lemma 6.4: `chiPos` for `μ > 0`, extended by its limit at `μ = 0`. -/
+/-- The function `χ` of Lemma `l:smoothing`: `chiPos` for `μ > 0`, extended by its limit at `μ = 0`.
+-/
 def chiE (K0 : Set (EuclideanSpace ℝ (Fin (d + 2)))) (F0 : EuclideanSpace ℝ (Fin (d + 2)) → ℝ)
     (q : EuclideanSpace ℝ (Fin d)) (μ : ℝ) : ℝ :=
   if 0 < μ then chiPos K0 F0 q μ else limUnder (𝓝[>] 0) (chiPos K0 F0 q)
@@ -718,7 +719,7 @@ lemma continuousOn_of_local {X α : Type*} [TopologicalSpace X] [TopologicalSpac
   filter_upwards [nhdsWithin_le_nhds hU, self_mem_nhdsWithin] with p hpU hpS
   exact heq p ⟨hpU, hpS⟩
 
-/-- **Lemma 6.4: smoothing near regular gradients.** -/
+/-- **Lemma `l:smoothing`: smoothing near regular gradients.** -/
 theorem smoothing_main (K0 : Set (EuclideanSpace ℝ (Fin (d + 2))))
     (F0 : EuclideanSpace ℝ (Fin (d + 2)) → ℝ) (ϑ0 : ℝ) (hK0 : IsRegularCone K0)
     (hF0 : IsLHSCBarrier K0 F0 ϑ0) (hneg : stq (-1) 0 0 ∉ K0)

@@ -18,20 +18,20 @@ paper's notation, with the differences flagged, for checking faithfulness withou
 
 | file                                | contents                                                     |
 | ----------------------------------- | ------------------------------------------------------------ |
-| `Formal/Defs/Barriers.lean`         | cones, self-concordant barriers, local norms (Section 2.1)   |
+| `Formal/Defs/Barriers.lean`         | cones, self-concordant barriers, local norms (Section `s:barriers`)   |
 | `Formal/Defs/Conic.lean`            | the program, the central path, proximities, Newton steps, stability constants |
-| `Formal/Defs/Algorithms.lean`       | Algorithms 1, 2 and 3                                        |
-| `Formal/Defs/GeneralCones.lean`     | Assumption 5.1, `Λ*` and `Λ₀`                                |
-| `Formal/Defs/Variational.lean`      | discretized variational problems (Section 6)                 |
-| `Formal/Defs/Mesh.lean`             | the one-dimensional meshes, the discrete Green's function, the family of Section 7.3 |
-| `Formal/Defs/PredictorCorrector.lean` | Algorithm 4                                                |
+| `Formal/Defs/Algorithms.lean`       | Algorithms `alg:main`, `alg:start` and `alg:refine`                                        |
+| `Formal/Defs/GeneralCones.lean`     | Assumption `a:nondeg`, `Λ*` and `Λ₀`                                |
+| `Formal/Defs/Variational.lean`      | discretized variational problems (Section `s:varprob`)                 |
+| `Formal/Defs/Mesh.lean`             | the one-dimensional meshes, the discrete Green's function, the family of Section `s:sharp` |
+| `Formal/Defs/PredictorCorrector.lean` | Algorithm `alg:pc`                                                |
 
 The Lean identifiers `θ`, `θmin`, `ωθ`, `rθ` are the paper's averaging weights `ν_k`, `ν_min`,
 `ω_ν`, `r_ν`, and `ν` (in `Nondeg`, `IsRegularChart`) is the paper's coefficient `κ` of `-log ρ` at
 a regular boundary point.
 
 The definitions are in the paper's units of the averaged barrier `F_θ`. The classical arguments
-of Sections 3 and 4.4 are carried out in the normalized units of `F_θ / θ_min`, through the
+of Sections `s:classical` and `s:initial` are carried out in the normalized units of `F_θ / θ_min`, through the
 internal definitions and the dictionary of `Formal/Normalized.lean`; the theorems with the suffix
 `_n` are these normalized forms, and the theorems below state the paper's results.
 
@@ -40,49 +40,53 @@ pseudocode line by line; the statements about an algorithm quantify over its run
 
 | paper                                                    | Lean (namespace `IPM`)                                   |
 | -------------------------------------------------------- | -------------------------------------------------------- |
-| Algorithm 1                                              | `ConicProgram.Step`, `Reach`, `Fails`                    |
-| Algorithm 2                                              | `ConicProgram.LevelStep`, `LevelRun`, `Alg2Reach`, `Alg2Out`, `DefaultMu` |
-| Algorithm 3                                              | `ConicProgram.truncA`, `Alg3Reach`                       |
-| Algorithm 4                                              | `ConicProgram.IsPCDirs`, `pcSearch`, `PCCertificate`, `PCStep`, `PCReach` |
-| Assumption 2.2                                           | `ConicProgram.Standing`                                  |
-| Definitions 2.4 and 4.1                                  | `ConicProgram.prox`, `proxTwo`, `proxInf`, `InNbhd2`, `InNbhd` |
-| Definition 4.5                                           | `ConicProgram.StabBound`, `stab`, `SpeedBound`, `speed`  |
-| Assumption 5.1                                           | `ConicProgram.Nondeg`, `IsNondeg`                        |
-| Theorem 2.1 (a) to (e): facts on barriers                | `barrier_dikin`, `barrier_homogeneity`, `barrier_dual_interior`, `barrier_gradient_remainder`, `barrier_value_bounds`, `varpiStar_le` |
-| Proposition 2.3: the central path                        | `ConicProgram.central_path`                              |
-| Theorem 3.1: the classical bound                         | `ConicProgram.classical_bound`                           |
-| Proposition 3.2: the starting pair                       | `ConicProgram.starting_pair`                             |
-| Proposition 3.3: the output of the initial phase         | `ConicProgram.initial_phase_output`                      |
-| Lemma 4.2: duality gap                                   | `ConicProgram.duality_gap`                               |
-| Lemma 4.3: reducing the target                           | `ConicProgram.reducing_target`                           |
-| Lemma 4.4: one Newton step                               | `ConicProgram.one_newton_step`                           |
-| Lemma 4.6: elementary properties                         | `ConicProgram.stability_elementary`, `speed_on_path`     |
-| Corollary 4.7: the two sources of the Newton step        | `ConicProgram.two_sources`                               |
-| Lemma 4.8: continuation of `Λ_∞`                          | `ConicProgram.continuation_stab`, `continuation_stab_point` |
-| Lemma 4.9: distance from proximity                      | `ConicProgram.distance_from_proximity`                   |
-| Theorem 4.10 (a), (b), (c): the per-node bound           | `ConicProgram.per_node_bound_a`, `_b`, `_c`              |
-| Lemma 4.12: one level                                    | `ConicProgram.one_level`                                 |
-| Lemma 4.13: the starting points of the levels            | `ConicProgram.level_starts`                              |
-| Theorem 4.14: the multigrid initial phase                | `multigrid_initial_phase`                                |
-| Lemma 5.2: the solution and the path                     | `ConicProgram.solution_and_path`                         |
-| Theorem 5.3: the limit                                   | `ConicProgram.limit_of_stability`                        |
-| Lemma 6.1: reduction to gradient fields                  | `reduction_to_gradients`                                 |
-| Lemma 6.2: the limit                                     | `limit_regular`                                          |
-| Lemma 6.3: eliminating the slack                         | `eliminating_slack`                                      |
-| Lemma 6.4: smoothing near regular gradients              | `smoothing`                                              |
-| Theorem 6.5: the end of the path                         | `end_of_path`                                            |
-| Proposition 7.1: one dimension                           | `one_dimension`                                          |
-| Lemma 7.2: discrete gradients                            | `discrete_gradients_1d`                                  |
-| Theorem 7.3: one dimension                               | `one_dimension_mesh`                                     |
-| Lemma 7.4: stability from the Green's function           | `green_stability`                                        |
-| Theorem 7.5: higher dimensions                           | `higher_dimensions`                                      |
-| Theorem 7.9: the bound is attained                       | `bound_attained`                                         |
-| The support bound (41) and the certificate of Algorithm 4 | `support_bound`, `ConicProgram.pc_certificate`, `pc_sound` |
+| Algorithm `alg:main`                                              | `ConicProgram.Step`, `Reach`, `Fails`                    |
+| Algorithm `alg:start`                                              | `ConicProgram.LevelStep`, `LevelRun`, `Alg2Reach`, `Alg2Out`, `DefaultMu`; along stages: `IsStages`, `ConicProgram.Alg2SReach`, `Alg2SOut`, `Alg2AnyOut` |
+| Algorithm `alg:refine`                                              | `ConicProgram.truncA`, `Alg3Reach`                       |
+| Algorithm `alg:pc`                                              | `ConicProgram.IsPCDirs`, `pcSearch`, `PCCertificate`, `PCStep`, `PCReach` |
+| Assumption `a:standing`                                           | `ConicProgram.Standing`                                  |
+| Definitions `d:nbhd` and `d:nbhdinf`                                  | `ConicProgram.prox`, `proxTwo`, `proxInf`, `InNbhd2`, `InNbhd` |
+| Definition `d:constants`                                           | `ConicProgram.StabBound`, `stab`, `SpeedBound`, `speed`  |
+| Assumption `a:nondeg`                                           | `ConicProgram.Nondeg`, `IsNondeg`                        |
+| Theorem `t:facts` (a) to (e): facts on barriers                | `barrier_dikin`, `barrier_homogeneity`, `barrier_dual_interior`, `barrier_gradient_remainder`, `barrier_value_bounds`, `varpiStar_le` |
+| Proposition `p:path`: the central path                        | `ConicProgram.central_path`                              |
+| Theorem `t:classical`: the classical bound                         | `ConicProgram.classical_bound`                           |
+| Proposition `p:start`: the starting pair                       | `ConicProgram.starting_pair`                             |
+| Proposition `p:output`: the output of the initial phase         | `ConicProgram.initial_phase_output`                      |
+| Lemma `l:gapinf`: duality gap                                   | `ConicProgram.duality_gap`                               |
+| Lemma `l:targetinf`: reducing the target                           | `ConicProgram.reducing_target`                           |
+| Lemma `l:newtoninf`: one Newton step                               | `ConicProgram.one_newton_step`                           |
+| Lemma `l:constants`: elementary properties                         | `ConicProgram.stability_elementary`, `speed_on_path`     |
+| Corollary `c:step`: the two sources of the Newton step        | `ConicProgram.two_sources`                               |
+| Lemma `l:propagation`: continuation of `Λ_∞`                          | `ConicProgram.continuation_stab`, `continuation_stab_point` |
+| Lemma `l:distance`: distance from proximity                      | `ConicProgram.distance_from_proximity`                   |
+| Theorem `t:main` (a), (b), (c): the per-node bound           | `ConicProgram.per_node_bound_a`, `_b`, `_c`              |
+| Lemma `l:level`: one stage                                    | `ConicProgram.one_level`                                 |
+| Lemma `l:levelstart`: the starting points of the stages            | `ConicProgram.level_starts`, `stage_starts`              |
+| Theorem `t:initial` (a), (b), (c): the multigrid initial phase  | `ConicProgram.multigrid_initial_phase_a`, `_b`, `_c` (with `ConicProgram.Resolved`, `resLevel`, `descMu`, `descK`, `descLev`) |
+| Section `s:initial`, after Theorem `t:initial`: Euclidean conditions    | `multigrid_initial_phase_euclid`                         |
+| Lemma `l:nondeg`: the solution and the path                     | `ConicProgram.solution_and_path`                         |
+| Theorem `t:layered`: the limit                                   | `ConicProgram.limit_of_stability`                        |
+| Lemma `l:reduction`: reduction to gradient fields                  | `reduction_to_gradients`                                 |
+| Lemma `l:limitreg`: the limit                                     | `limit_regular`                                          |
+| Lemma `l:slack`: eliminating the slack                         | `eliminating_slack`                                      |
+| Lemma `l:smoothing`: smoothing near regular gradients              | `smoothing`                                              |
+| Theorem `t:endpath`: the end of the path                         | `end_of_path`                                            |
+| Proposition `p:1d`: one dimension                           | `one_dimension`                                          |
+| Lemma `l:grad1d`: discrete gradients                            | `discrete_gradients_1d`                                  |
+| Theorem `t:mesh1d`: one dimension                               | `one_dimension_mesh`                                     |
+| Lemma `l:green`: stability from the Green's function           | `green_stability`                                        |
+| Theorem `t:mesh2d`: higher dimensions                           | `higher_dimensions`                                      |
+| Theorem `t:sharp`: the bound is attained                       | `bound_attained`                                         |
+| The support bound (e:support) and the certificate of Algorithm `alg:pc` | `support_bound`, `ConicProgram.pc_certificate`, `pc_sound` |
 
+The paper's results are cited, here and in the Lean sources, by their LaTeX labels; `paper-labels.md`,
+generated from the paper's sources by `scripts/paper-labels.py`, gives their numbers in the current
+version of the paper (`paper-labels.tex` does the same for `statements.tex` and `formalization.tex`).
 Each will be proved in the development and checked to rest on Lean's standard axioms alone.
 
 `Challenge.lean` is the Palomar challenge file: it imports only Mathlib and states the main
-theorems (Theorems 4.10, 5.3, 6.5 and 7.5 and Proposition 7.1) with `sorry` bodies.  It is
+theorems (Theorems `t:main`, `t:layered`, `t:endpath` and `t:mesh2d` and Proposition `p:1d`) with `sorry` bodies.  It is
 generated by `scripts/make-challenge.py`, which copies the statements and every definition they
 use verbatim from the development, so that the two cannot drift apart; edit the development and
 rerun the script, never the challenge file.
@@ -124,6 +128,7 @@ or, once `.lake/` exists and is marked:
     lake exe cache get
     lake build                            # the development (no sorry)
     python3 scripts/make-challenge.py     # regenerate Challenge.lean (--check: verify it is current)
+    python3 scripts/paper-labels.py       # regenerate paper-labels.md/.tex from ../focm.{tex,aux} (--check)
     lake build Challenge                  # the challenge (sorry warnings expected)
 
 ## Palomar

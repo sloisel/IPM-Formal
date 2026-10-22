@@ -6,10 +6,11 @@ public import Mathlib
 # Polarization of symmetric trilinear forms
 
 If a symmetric trilinear form `T` satisfies `|T(v, v, v)| ≤ 2 q(v)^{3/2}` for a positive definite
-quadratic form `q`, then `|T(v, z, z)| ≤ 2 q(v)^{1/2} q(z)`.  This is the case of Banach's theorem on
-symmetric multilinear forms that self-concordance needs (see `formalization.tex`, Section 2).  The
-proof reduces to a plane and uses the three-point identity `three_point`, which writes
-`A cos φ + B sin φ` as a convex combination of values of a binary cubic form on the unit circle.
+quadratic form `q`, then `|T(v, z, z)| ≤ 2 q(v)^{1/2} q(z)`. This is the case of Banach's theorem on
+symmetric multilinear forms that self-concordance needs (see `formalization.tex`, Section
+`s:algorithm`). The proof reduces to a plane and uses the three-point identity `three_point`, which
+writes `A cos φ + B sin φ` as a convex combination of values of a binary cubic form on the unit
+circle.
 -/
 
 @[expose] public section

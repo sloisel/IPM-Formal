@@ -3,7 +3,7 @@ module
 public import Formal.Defs.Algorithms
 
 /-!
-# Algorithm 4: predictor-corrector path following (Section 8.1)
+# Algorithm `alg:pc`: predictor-corrector path following (Section `s:pc`)
 
 The combined stepper of Hypatia without the homogeneous self-dual embedding, as in
 `pd_solve` of MultiGridBarrier.jl.  Its iterates satisfy `Gᵀλ = c - r` with a residual `r`, and
@@ -34,7 +34,7 @@ section Support
 variable {N : ℕ}
 
 /-- `v` is the Newton step `Δȳ` at `ȳ` of `ȳ ↦ ⟨λ̄, ȳ⟩ / μ + F̄(ȳ)` on the slice `t = 1`, where
-`μ > 0` is the parameter of the node, `θ_k μ` in line 9 of Algorithm 4: it minimizes
+`μ > 0` is the parameter of the node, `θ_k μ` in line 9 of Algorithm `alg:pc`: it minimizes
 `⟨g, v⟩ + D²F(ȳ)[v, v] / 2` over the `v` with `v_t = 0`, where `g = λ̄ / μ + ∇F(ȳ)`. -/
 def SliceNewton (F : EuclideanSpace ℝ (Fin N) → ℝ) (t : Fin N) (w : EuclideanSpace ℝ (Fin N))
     (μ : ℝ) (y v : EuclideanSpace ℝ (Fin N)) : Prop :=
@@ -65,10 +65,10 @@ inductive SupportRun (K : Set (EuclideanSpace ℝ (Fin N))) (F : EuclideanSpace 
   | step {s : ℕ} {y y' : EuclideanSpace ℝ (Fin N)} :
       SupportRun K F t w μ y₀ s y → SupportStep K F t w μ y y' → SupportRun K F t w μ y₀ (s + 1) y'
 
-/-- The support iteration at a node (lines 7 to 17), started at `ȳ₀ = ū_k`, stops within its
-`100` iterations at a point `ȳ` with decrement `δ < 10⁻³` (line 10), and `b` is the bound (41),
-`b = -⟨λ̄, ȳ⟩ + μ (ϑ + (δ + √ϑ) δ / (1 - δ))` with the parameter `μ` of the node (`θ_k μ` in
-Algorithm 4), which line 17 takes as the `t`-component. -/
+/-- The support iteration at a node (lines 7 to 17), started at `ȳ₀ = ū_k`, stops within its `100`
+iterations at a point `ȳ` with decrement `δ < 10⁻³` (line 10), and `b` is the bound (e:support), `b
+= -⟨λ̄, ȳ⟩ + μ (ϑ + (δ + √ϑ) δ / (1 - δ))` with the parameter `μ` of the node (`θ_k μ` in Algorithm
+`alg:pc`), which line 17 takes as the `t`-component. -/
 def SupportBound (K : Set (EuclideanSpace ℝ (Fin N))) (F : EuclideanSpace ℝ (Fin N) → ℝ)
     (t : Fin N) (w : EuclideanSpace ℝ (Fin N)) (μ : ℝ) (y₀ : EuclideanSpace ℝ (Fin N))
     (ϑ b : ℝ) : Prop :=
@@ -83,8 +83,8 @@ namespace ConicProgram
 
 variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
 
-/-- A state `(x, λ, i)` of Algorithm 4: the pair and the entry of `A₄`, indexed from `0`, at which
-the next search starts. -/
+/-- A state `(x, λ, i)` of Algorithm `alg:pc`: the pair and the entry of `A₄`, indexed from `0`, at
+which the next search starts. -/
 structure PCState (P : ConicProgram X) where
   /-- The primal point. -/
   x : X
@@ -101,13 +101,13 @@ def pcMu (x : X) (l : P.Y) : ℝ := P.gap x l / P.ϑbar
 /-- The residual `r = c - Gᵀλ`, as a functional on `X`. -/
 def dualResid (l : P.Y) : X →L[ℝ] ℝ := P.c - ∑ k, (innerSL ℝ (l k)).comp (P.G k)
 
-/-- `p = (Δx, Δλ)` is the direction `d(ρ, r̂)` of (38) at `x` with the parameter `μ`:
+/-- `p = (Δx, Δλ)` is the direction `d(ρ, r̂)` of (e:pcdir) at `x` with the parameter `μ`:
 `Δλ + μ Θ H(u) Δu = ρ`, `GᵀΔλ = r̂` and `Δu = GΔx`. -/
 def IsPCDir (μ : ℝ) (x : X) (ρ : P.Y) (rh : X →L[ℝ] ℝ) (p : X × P.Y) : Prop :=
   (∀ k, p.2 k + (μ * P.θ k) • hessOp (P.F k) (P.u x k) (P.G k p.1) = ρ k) ∧
     ∀ x', ∑ k, inner ℝ (p.2 k) (P.G k x') = rh x'
 
-/-- The four directions (39) at `(x, λ)`: the centering direction `d_c`, the prediction `d_p`,
+/-- The four directions (e:pcdirs) at `(x, λ)`: the centering direction `d_c`, the prediction `d_p`,
 and their second-order adjustments `d'_c` and `d'_p`. -/
 def IsPCDirs (x : X) (l : P.Y) (dc dc' dp dp' : X × P.Y) : Prop :=
   P.IsPCDir (P.pcMu x l) x
@@ -131,8 +131,8 @@ open Classical in
 def firstAdm (C : ℝ → X × P.Y) (i : ℕ) : Option ℕ :=
   if h : ∃ j, i ≤ j ∧ j < 18 ∧ P.PCAdmissible (C (pcAlpha j)) then some (Nat.find h) else none
 
-/-- The function `Search(C, C', i)` of Algorithm 4: the first admissible entry `α_j`, `j ≥ i`, for
-`C`; if it is less than `1/2` (or there is none), also the first admissible entry `α_{j'}`,
+/-- The function `Search(C, C', i)` of Algorithm `alg:pc`: the first admissible entry `α_j`, `j ≥
+i`, for `C`; if it is less than `1/2` (or there is none), also the first admissible entry `α_{j'}`,
 `j' ≥ i`, for `C'`; the point of the curve with the longer step, and its entry. -/
 def pcSearch (C C' : ℝ → X × P.Y) (i : ℕ) : Option ((X × P.Y) × ℕ) :=
   match P.firstAdm C i with
@@ -148,11 +148,11 @@ def pcSearch (C C' : ℝ → X × P.Y) (i : ℕ) : Option ((X × P.Y) × ℕ) :=
       | some j' => some (C' (pcAlpha j'), j')
       | none => none
 
-/-- The certificate of lines 4 to 19 of Algorithm 4 at `(x, λ)`, with the coordinates `t` of the
-nodes: the duality gap is at most `ε`; `λ̃ = λ + Θ H(u) G M(u)⁻¹ r` (line 5); at every node `k` the
-support iteration from `ū_k`, with the parameter `θ_k μ` of the node, succeeds and its bound (41)
-replaces the `t`-component of `λ̃_k` (lines 6 to 18); and the duality gap of the resulting `λ̂` is
-at most `ε` (line 19). -/
+/-- The certificate of lines 4 to 19 of Algorithm `alg:pc` at `(x, λ)`, with the coordinates `t` of
+the nodes: the duality gap is at most `ε`; `λ̃ = λ + Θ H(u) G M(u)⁻¹ r` (line 5); at every node `k`
+the support iteration from `ū_k`, with the parameter `θ_k μ` of the node, succeeds and its bound
+(e:support) replaces the `t`-component of `λ̃_k` (lines 6 to 18); and the duality gap of the
+resulting `λ̂` is at most `ε` (line 19). -/
 def PCCertificate (ε : ℝ) (tc : (k : Fin P.n) → Fin (P.N k)) (x : X) (l lhat : P.Y) : Prop :=
   P.gap x l ≤ ε ∧
   ∃ z : X, (∀ d, P.mForm (P.u x) z d = P.dualResid l d) ∧
@@ -163,7 +163,7 @@ def PCCertificate (ε : ℝ) (tc : (k : Fin P.n) → Fin (P.N k)) (x : X) (l lha
         lhat k = lbar + b • EuclideanSpace.single (tc k) 1) ∧
     P.gap x lhat ≤ ε
 
-/-- One iteration of Algorithm 4 that does not return (lines 20 to 23): the four directions,
+/-- One iteration of Algorithm `alg:pc` that does not return (lines 20 to 23): the four directions,
 the search on `𝒞₁` and `𝒞₂` from the entry `i`, the next entry two above the accepted one, and,
 if that search finds nothing, the search on the centering curves `𝒞₃` and `𝒞₄` from the top of
 `A₄`; the algorithm fails if neither finds a point. -/
@@ -182,9 +182,10 @@ def PCStep (ε : ℝ) (tc : (k : Fin P.n) → Fin (P.N k)) (s s' : P.PCState) : 
         | some (p, _) => s' = ⟨p.1, p.2, 0⟩
         | none => False
 
-/-- `PCReach j s`: Algorithm 4, run from `x₀` with the levels `V` and the tolerance `ε`, reaches
-the state `s` after `j` iterations.  It starts (line 1) from the output of Algorithm 2 with
-`β_c = β = 1/4` and the value (17) of `μ₀`, with `λ = -μ₀ Θ ∇F(u)` and the first entry. -/
+/-- `PCReach j s`: Algorithm `alg:pc`, run from `x₀` with the levels `V` and the tolerance `ε`,
+reaches the state `s` after `j` iterations. It starts (line 1) from the output of Algorithm
+`alg:start` with `β_c = β = 1/4` and the value (e:mu0) of `μ₀`, with `λ = -μ₀ Θ ∇F(u)` and the first
+entry. -/
 inductive PCReach (V : ℕ → Submodule ℝ X) (J : ℕ) (ε : ℝ) (tc : (k : Fin P.n) → Fin (P.N k))
     (x₀ : X) : ℕ → P.PCState → Prop
   | start {m : ℕ} {μ₀ : ℝ} {s : P.State} : P.DefaultMu x₀ μ₀ →

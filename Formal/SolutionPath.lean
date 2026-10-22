@@ -5,11 +5,11 @@ public import Formal.Lib.SecondOrder
 public import Formal.Defs.GeneralCones
 
 /-!
-# The solution and the path (Lemma 5.2)
+# The solution and the path (Lemma `l:nondeg`)
 
 Duality facts (the gap of solutions vanishes, complementarity), the multipliers at interior and
 at regular boundary points, the sign of the curvature form on the tangent space, the uniqueness
-of the solutions under Assumption 5.1, and the convergence of the central path.
+of the solutions under Assumption `a:nondeg`, and the convergence of the central path.
 -/
 
 @[expose] public section
@@ -337,7 +337,7 @@ lemma central_c_mono [FiniteDimensional ℝ X] (hP : P.Standing) {μ₁ μ₂ : 
   · subst heq
     rw [isCentral_unique hP hx₁ hx₂]
 
-/-! ### Uniqueness of the solutions under Assumption 5.1 -/
+/-! ### Uniqueness of the solutions under Assumption `a:nondeg` -/
 
 section Nondeg
 
@@ -349,7 +349,7 @@ lemma IsNondeg.ls_inactive (hP : P.Standing) {D : P.Nondeg} (hD : P.IsNondeg D) 
   exact dual_eq_zero_of_interior (hls.1.2 k) (hint k hk)
     (complementarity hxs.1 hls.1 (solutions_gap hP hxs hls) k)
 
-/-- Under Assumption 5.1, `λ*` is the unique solution of (D). -/
+/-- Under Assumption `a:nondeg`, `λ*` is the unique solution of (D). -/
 lemma IsNondeg.dual_unique (hP : P.Standing) {D : P.Nondeg} (hD : P.IsNondeg D) {l : P.Y}
     (hl : P.IsDualSolution l) : l = D.ls := by
   have hin' : ∀ k, k ∉ D.act → D.ls k = 0 := fun k hk => hD.ls_inactive hP hk
@@ -385,7 +385,7 @@ lemma IsNondeg.dual_unique (hP : P.Standing) {D : P.Nondeg} (hD : P.IsNondeg D) 
     rw [hτ' k hk, (hmult k hk).1, h2]
   · rw [hin k hk, hin' k hk]
 
-/-- Under Assumption 5.1, `x*` is the unique solution of (P). -/
+/-- Under Assumption `a:nondeg`, `x*` is the unique solution of (P). -/
 lemma IsNondeg.primal_unique (hP : P.Standing) {D : P.Nondeg} (hD : P.IsNondeg D) {x : X}
     (hx : P.IsSolution x) : x = D.xs := by
   obtain ⟨hxs, hls, hint, hchart, hmult, hlin, hsec⟩ := hD

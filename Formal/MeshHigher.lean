@@ -5,10 +5,10 @@ public import Formal.PerNode
 public import Formal.Green
 
 /-!
-# Theorem 7.5: higher dimensions
+# Theorem `t:mesh2d`: higher dimensions
 
-The assembly of Lemma 7.4 (the stability constant from the Green's function), Theorem 6.5 and
-Lemma 6.6 (the end of the path) and Theorem 4.10 (c) (radius refinement).
+The assembly of Lemma `l:green` (the stability constant from the Green's function), Theorem
+`t:endpath` (the end of the path) and Theorem `t:main` (c) (radius refinement).
 -/
 
 @[expose] public section
@@ -132,7 +132,7 @@ lemma succ_le_n (ED : ElemDisc d) (hVR : ED.IsVertexRule) (τ : Fin ED.nel) : d 
   omega
 
 set_option maxHeartbeats 800000 in
-/-- **Theorem 7.5: higher dimensions** (see `higher_dimensions`). -/
+/-- **Theorem `t:mesh2d`: higher dimensions** (see `higher_dimensions`). -/
 theorem higher_dimensions_main (hd : 2 ≤ d) (δ μbar L1 L2 lam L3 r CG ϑ0 : ℝ) :
     ∃ c₀ > 0, ∃ C : ℝ, ∀ (K0 : Set (EuclideanSpace ℝ (Fin (d + 2))))
       (F0 : EuclideanSpace ℝ (Fin (d + 2)) → ℝ) (R : Set (EuclideanSpace ℝ (Fin d))),
@@ -192,7 +192,7 @@ theorem higher_dimensions_main (hd : 2 ≤ d) (δ μbar L1 L2 lam L3 r CG ϑ0 : 
     rw [hΛsdef, ← hWsq]
     exact Discretization.one_le_of_gradStabBound hθ hWsPD hk₀
       (Discretization.gradStabBound_gradStab hθ hWsPD)
-  -- (A): Lemma 7.4 with the bound (33)
+  -- (A): Lemma `l:green` with the bound (e:green)
   obtain ⟨Dτ, hDτ⟩ : ∃ Dτ : Fin ED.nel → EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d),
       Dτ = fun τ => hessOp (energy K0) (ED.elemGrad xs τ) := ⟨_, rfl⟩
   rw [← hDτ] at hGB
@@ -266,7 +266,7 @@ theorem higher_dimensions_main (hd : 2 ≤ d) (δ μbar L1 L2 lam L3 r CG ϑ0 : 
       have h0 : 0 ≤ Λs := by linarith
       nlinarith [mul_le_mul hΛle hΛle h0 (by linarith)]
     exact div_le_div_of_nonneg_left (by positivity) hpos hle
-  -- (C): Algorithm 3
+  -- (C): Algorithm `alg:refine`
   intro x₀ μ₀ βc ε V J A hx₀ hμ₀ hμ₀₁ hV hβc hε hεμ hA01 hAfin
   choose! xc hxc using fun μ (hμ : 0 < μ) =>
     ((ConicProgram.central_path (ED.toConic K0 F0 ϑ0) hP).1 μ hμ).exists

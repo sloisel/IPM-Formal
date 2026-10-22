@@ -1,6 +1,7 @@
 \documentclass[11pt]{article}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage[margin=1in]{geometry}
+\input{paper-labels}
 \newtheorem{lemma}{Lemma}[section]
 \newtheorem{theorem}[lemma]{Theorem}
 \theoremstyle{remark}
@@ -26,29 +27,29 @@ lemmas that do not mention the paper's objects are in \texttt{Formal/Lib/}.
 
 The dependencies are, roughly,
 \[
-\text{Lib}\to\text{Thm 2.1}\to\{\text{Prop 2.3},\ \text{Lemmas 4.2--4.9}\}\to\{\text{Sec.~3},\ \text{Thm 4.10}\}
+\text{Lib}\to\text{Thm 2.1}\to\{\text{Prop 2.3},\ \text{Lemmas \pref{l:gapinf}--\pref{l:distance}}\}\to\{\text{Sec.~3},\ \text{Thm 4.10}\}
 \to\text{Sec.~4.4}\to\text{Sec.~5}\to\text{Sec.~6}\to\text{Sec.~7},
 \]
-with Section~8.1 depending only on Theorem~2.1.  Status (updated as the work proceeds):
+with Section~\pref{s:pc} depending only on Theorem~\pref{t:facts}.  Status (updated as the work proceeds):
 
 \begin{center}
 \begin{tabular}{ll}
 Lib: three-point identity, polarization, PD weights, calculus, comparison, Riesz & done\\
-Theorem 2.1, Proposition 2.3 (central path: existence, uniqueness, $C^1$, $\mu\dot u=Q_uu$) & done\\
-Section 3: Theorem 3.1, Propositions 3.2, 3.3 (Algorithm 2: counting, termination) & done\\
-Lemmas 4.2--4.9, Corollary 4.7, Theorem 4.10(a,b) & done\\
-Algorithm 4: support bound (41), certificate, soundness & done\\
-Theorem 4.10(c): counts, termination, output & done\\
-Theorem 4.10, the $\bar\sigma$ count & deleted (last section)\\
-Section 4.4 (Lemmas 4.12, 4.13, Theorem 4.14) & done\\
-Lemma 5.2, Theorem 5.3 (with $X\ne0$) & done\\
-Section 6 (Lemma 6.1 with $L\ge0$; Lemmas 6.2--6.4; Theorem 6.5; Lemma 6.6 deleted) & done\\
-Proposition 7.1, Lemma 7.4 & done\\
-Theorem 7.5 (with $m\ge1$) & done\\
-Lemmas 7.6--7.8, Theorem 7.9 (the bound is attained; \texttt{Sharp*.lean}) & done\\
-Theorem 7.3(a,b) (with $K\ge1$ in (b)) & done\\
-Lemma 7.2 (\texttt{Lib/Argmin.lean}, \texttt{MeshGrad.lean}) & done\\
-Theorem 7.3(c) (\texttt{MeshLineC.lean}) & done
+Theorem \pref{t:facts}, Proposition \pref{p:path} (central path: existence, uniqueness, $C^1$, $\mu\dot u=Q_uu$) & done\\
+Section \pref{s:classical}: Theorem \pref{t:classical}, Propositions \pref{p:start}, \pref{p:output} (Algorithm \pref{alg:start}: counting, termination) & done\\
+Lemmas \pref{l:gapinf}--\pref{l:distance}, Corollary \pref{c:step}, Theorem \pref{t:main}(a,b) & done\\
+Algorithm \pref{alg:pc}: support bound (\pref{e:support}), certificate, soundness & done\\
+Theorem \pref{t:main}(c): counts, termination, output & done\\
+Theorem \pref{t:main}, the $\bar\sigma$ count & deleted (last section)\\
+Section \pref{s:initial} (Lemmas \pref{l:level}, \pref{l:levelstart}, Theorem \pref{t:initial} along stages, Euclidean conditions) & done\\
+Lemma \pref{l:nondeg}, Theorem \pref{t:layered} (with $X\ne0$) & done\\
+Section \pref{s:varprob} (Lemma \pref{l:reduction} with $L\ge0$; Lemmas \pref{l:limitreg}--\pref{l:smoothing}; Theorem \pref{t:endpath}; Lemma 6.6 deleted) & done\\
+Proposition \pref{p:1d}, Lemma \pref{l:green} & done\\
+Theorem \pref{t:mesh2d} (with $m\ge1$) & done\\
+Lemmas \pref{l:sharpnode}--\pref{l:sharprun}, Theorem \pref{t:sharp} (the bound is attained; \texttt{Sharp*.lean}) & done\\
+Theorem \pref{t:mesh1d}(a,b) (with $K\ge1$ in (b)) & done\\
+Lemma \pref{l:grad1d} (\texttt{Lib/Argmin.lean}, \texttt{MeshGrad.lean}) & done\\
+Theorem \pref{t:mesh1d}(c) (\texttt{MeshLineC.lean}) & done
 \end{tabular}
 \end{center}
 
@@ -60,9 +61,9 @@ for the coefficient of $-\log\rho$ at a regular boundary point, which the Lean c
 The paper states its $\ell^2$ results in the units of the averaged barrier $F_\nu=\sum_k\nu_kF_k$, which is
 self-concordant with the parameter $\nu_{\min}$ (in the sense of Nesterov and Nemirovskii, Definition 2.1.1): the barrier function is
 $\phi(x;\mu)=c^\top x/\mu+F_\nu(Gx+a)$, the norms $\|\cdot\|_{u,2}$ and the proximity $\Pi_2$ are means with the weights
-$\nu_k$, and Algorithm~2 stops when its decrement is at most $\nu_{\min}^{1/2}\beta_i$.  The definitions of
-\texttt{Formal/Defs} are in these units.  The classical arguments behind Theorem~3.1, Propositions 3.2 and 3.3
-and Section~4.4 are carried out for the standard self-concordant function $\phi/\nu_{\min}$, with the norms, the
+$\nu_k$, and Algorithm~\pref{alg:start} stops when its decrement is at most $\nu_{\min}^{1/2}\beta_i$.  The definitions of
+\texttt{Formal/Defs} are in these units.  The classical arguments behind Theorem~\pref{t:classical}, Propositions \pref{p:start} and \pref{p:output}
+and Section~\pref{s:initial} are carried out for the standard self-concordant function $\phi/\nu_{\min}$, with the norms, the
 proximity and the decrement divided by $\nu_{\min}^{1/2}$; \texttt{Formal/Normalized.lean} defines these normalized
 quantities and the corresponding algorithm predicates, and proves the dictionary (for instance
 \texttt{decrement\_eq}, \texttt{levelStep\_iff}, \texttt{alg2Out\_iff}, \texttt{kappa\_eq}).  The normalized theorems carry
@@ -70,7 +71,7 @@ the suffix \texttt{\_n}; the theorems without it state the paper's results in th
 
 \section{The polarization of the third derivative}
 
-Theorem 2.1 compares Hessians in every direction, which needs
+Theorem \pref{t:facts} compares Hessians in every direction, which needs
 $|D^3F(u)[v,z,z]|\le2\|v\|_u\|z\|_u^2$, while the definition of self-concordance only bounds
 $D^3F(u)[v,v,v]$.  The passage is the classical theorem of Banach on symmetric multilinear forms,
 for which we use the following elementary argument.
@@ -115,7 +116,7 @@ $q(h(\gamma))=1$, so $|p(\gamma)|\le2$.  Lemma~\ref{l:threepoint} gives
 $|T(v',e_1,e_1)|\le\sum_m\mu(\beta_m)|p(\beta_m)|\le2$.
 \end{proof}
 
-\section{Theorem 2.1}
+\section{Theorem \pref{t:facts}}
 
 Throughout, $K$ is a regular cone, $F$ a $\vartheta$-logarithmically homogeneous self-concordant
 barrier, $u\in\operatorname{int}K$, $H(y)=\nabla^2F(y)$, $\|v\|_y=\inner{H(y)v}v^{1/2}$, and
@@ -141,7 +142,7 @@ $\varphi(t)=\|v\|_{u+tv}^2\le r^2/(1-tr)^2$, and
 $\Psi(t)=F(u+tv)-F(u)-t\inner{\nabla F(u)}v-\varpi_*(tr)$ has $\Psi(0)=0$, $\Psi'(0)=0$ and
 $\Psi''=\varphi-r^2/(1-tr)^2\le0$, so $\Psi\le0$: $F(u+tv)$ stays bounded as $t\to t^*$.  But
 $u+t^*v$ is in the frontier of $K$, where $F\to+\infty$ within $\operatorname{int}K$; hence the set
-is empty and $u+v\in\operatorname{int}K$, with Theorem~2.1(e) upper bound at $t=1$.  For $z\ne0$,
+is empty and $u+v\in\operatorname{int}K$, with Theorem~\pref{t:facts}(e) upper bound at $t=1$.  For $z\ne0$,
 $\psi(t)=\|z\|_{u+tv}^2>0$ has $|\psi'|=|T_{u+tv}(v,z,z)|\le2\|v\|_{u+tv}\psi\le2r\psi/(1-tr)$ by
 Lemma~\ref{l:polar}, so $\psi(t)(1-tr)^{-2}$ is nondecreasing and $\psi(t)(1-tr)^{2}$
 nonincreasing, which at $t=1$ is the two-sided Hessian bound.  The norm comparisons follow, and
@@ -172,13 +173,13 @@ $\operatorname{int}K$, $\varphi(t)\ge r^2/(1+tr)^2$, and
 $F(u+tv)-F(u)-t\inner{\nabla F(u)}v-\varpi(tr)$ has a nondecreasing derivative vanishing at $0$.
 Finally $\varpi_*(r)=\sum_{j\ge2}r^j/j\le r^2/2+r^3/(3(1-r))$.
 
-\section{Lemmas 4.8 and 4.9 without matrix square roots}
+\section{Lemmas \pref{l:propagation} and \pref{l:distance} without matrix square roots}
 
 The Lean development works with the normal equations of the projections rather than with the
 matrices $Q_W=G(G^\top\Theta WG)^{-1}G^\top\Theta W$, and with the following replacements for the
 two places where the paper uses $\widetilde W^{1/2}$.
 
-\paragraph{Hypotheses.}  Lemma 4.8 assumes only $\nu_k>0$ and $G$ injective (no barrier), so
+\paragraph{Hypotheses.}  Lemma \pref{l:propagation} assumes only $\nu_k>0$ and $G$ injective (no barrier), so
 the projections are developed under these hypotheses; the per-node maximum norm needs no
 nonemptiness ($\sup\emptyset=0$ in Lean's reals).  A finite stability bound always exists:
 $\nu_k\|(Gz)_k\|_{W_k}^2\le\|Gz\|_{\Theta W}^2\le\|v\|_{\Theta W}^2\le(\sum_j\nu_j)\|v\|_{W,\infty}^2$, so
@@ -190,7 +191,7 @@ $\inner{\widetilde W_kv}v\le a^2\inner{W_kv}v$ and $\inner{W_kv}v\le a^2\inner{\
 $|\inner{(\widetilde W_k-W_k)x}x|\le(a^2-1)\inner{\widetilde W_kx}x$ (for $p\le sw$, $w\le sp$, $s\ge1$:
 $p-w\le(1-1/s)p\le(s-1)p$).  If $\widetilde W_kq=(\widetilde W_k-W_k)r$ then
 $\|q\|_{\widetilde W_k}^2=\inner{(\widetilde W_k-W_k)r}q\le(a^2-1)\|r\|_{\widetilde W_k}\|q\|_{\widetilde W_k}$ by the
-symmetric-form bound already used for Theorem~2.1(d), so $\|q\|_{\widetilde W_k}\le\zeta\|r\|_{\widetilde W_k}$
+symmetric-form bound already used for Theorem~\pref{t:facts}(d), so $\|q\|_{\widetilde W_k}\le\zeta\|r\|_{\widetilde W_k}$
 with $\zeta=a^2-1$.
 
 \paragraph{The identity.}  If $Gz=Q_Wv$, $Gz'=Q_{\widetilde W}v$, $r=v-Gz$ and $\widetilde Wb=(\widetilde W-W)r$,
@@ -204,13 +205,13 @@ $s=a^2\le400/361$ this gives $\Lambda'(1-s^2/5)\le sL\le\frac32(1-s^2/5)L$ becau
 $0.3s^2+s\le1.5$.  If $X=0$ every projection vanishes and the claim reduces to $L\ge0$ when some
 $\|v\|_{W,\infty}>0$.
 
-\section{Proposition 2.3}
+\section{Proposition \pref{p:path}}
 
 \paragraph{Existence.}  Fix $e_k\in\operatorname{int}K_k$.  Convexity along the segment from $e_k$ and
 $\inner{\nabla F_k(e_k)}{e_k}=-\vartheta_k$ give $F_k(v)\ge F_k(e_k)+\vartheta_k-|\nabla F_k(e_k)|$ for $|v|=1$,
 hence $F_k(u)\ge C_k-\vartheta_k\log|u|$ on $\operatorname{int}K_k$ by homogeneity ($u\ne0$ there, since a
 pointed cone with $0$ interior is $\{0\}$, on which no barrier with $\vartheta\ge1$ exists).  A strictly
-feasible dual $\tilde\lambda$ (Assumption 2.2) has a ball $\tilde\lambda_k+B(0,2\gamma_k)\subset K_k^*$, so
+feasible dual $\tilde\lambda$ (Assumption \pref{a:standing}) has a ball $\tilde\lambda_k+B(0,2\gamma_k)\subset K_k^*$, so
 $\inner{\tilde\lambda_k}{v}\ge\gamma_k|v|$ on $K_k$, and $c^\top x=\sum_k\inner{\tilde\lambda_k}{u_k}-\sum_k\inner{\tilde\lambda_k}{a_k}$.  Thus
 $\phi(x)\ge\sum_k h_k(|u_k|)-C$ with $h_k(t)=\gamma_kt/\mu-\nu_k\vartheta_k\log t+\nu_kC_k$, each
 bounded below and tending to $+\infty$.  The sublevel set $T=\{x\in S:\phi(x)\le\phi(x_0)\}$ is
@@ -230,7 +231,7 @@ $x(\mu_0)$ lie in $S$, so $y=x(\cdot)$ near $\mu_0$.  Differentiating
 $c^\top d/\mu+\inner{\Theta\nabla F(u(\mu))}{Gd}=0$ gives $M(u)\dot x=c/\mu^2$; with $c/\mu=-G^\top\Theta\nabla F(u)=G^\top\Theta H(u)u$
 this is the normal equation of $G(\mu\dot x)=Q_uu$.
 
-\section{Proposition 3.3 (Algorithm 2)}
+\section{Proposition \pref{p:output} (Algorithm \pref{alg:start})}
 
 This section and the next are written in the normalized units of \texttt{Formal/Normalized.lean}: $\phi$,
 $\delta$ and $\|\cdot\|_{u,2}$ below are the paper's $\phi/\nu_{\min}$, $\nu_{\min}^{-1/2}\delta$ and $\nu_{\min}^{-1/2}\|\cdot\|_{u,2}$, in which
@@ -240,7 +241,7 @@ follow by the dictionary of that file.
 Write $\delta$ for the decrement of the Newton step $d$ on the level $V$ at $x$; the $V$-normal
 equations $M(u)d\cdot w=-\nabla\phi\cdot w$ ($w\in V$) give $\delta=\|Gd\|_{u,2}$.
 
-\paragraph{Descent.}  Theorem 2.1(e) at each node, $\varpi_*(s)/s^2$ increasing and
+\paragraph{Descent.}  Theorem \pref{t:facts}(e) at each node, $\varpi_*(s)/s^2$ increasing and
 $\sum_k(\nu_k/\nu_{\min})r_k^2=\delta^2$ ($r_k=\|G_kd\|_{u_k}\le\delta$) give, for $s=\gamma\delta<1$,
 $\phi(x+\gamma d)-\phi(x)\le-\gamma\delta^2+\varpi_*(s)$, and $\varpi_*(s)\le s^2/2+s^3/(3(1-s))$.  Armijo
 ($-\gamma\delta^2/4$) holds when $s/2+s^2/(3(1-s))\le\frac34\delta$: for every $\gamma\le1/(1+\delta)$ (then
@@ -250,7 +251,7 @@ with $\delta>\beta$ decreases $\phi$ by at least $\delta^2/(8(1+\delta))\ge\beta
 
 \paragraph{Quadratic convergence.}  After the full step, for $w\in V$,
 $\nabla\phi(x^+)\cdot w=\sum_k\nu_k\inner{e_k}{G_kw}$ with $e_k=\nabla F_k(u_k+v_k)-\nabla F_k(u_k)-H_kv_k$,
-$\|e_k\|^*_{u^+_k}\le r_k^2/(1-r_k)^2\le r_k\delta/(1-\delta)^2$ (Theorem 2.1(d), then (a)); weighted
+$\|e_k\|^*_{u^+_k}\le r_k^2/(1-r_k)^2\le r_k\delta/(1-\delta)^2$ (Theorem \pref{t:facts}(d), then (a)); weighted
 Cauchy--Schwarz at $w=d^+$ gives $\delta^+\le(\delta/(1-\delta))^2\le\frac{16}9\delta^2$ for $\delta\le\frac14$.
 
 \paragraph{Counting.}  Along a run keep $m=a+b$ with $a\,\beta^2/(8(1+\beta))\le\phi(x_0)-\phi(x)$ (steps
@@ -260,8 +261,62 @@ A step with $\delta\in(\beta_c,\beta]$ and $p>0$ forces $\beta_c<(4/9)^{2^p}$, i
 Termination: from a reachable state either the level is done or a step exists (Newton step on $V$,
 Armijo at small powers of $\frac12$, the least such power), and $(B-m)(J+1)+(J-i)$ decreases.
 
-\section{Theorem 4.14}
+\paragraph{Stages.}  The count is that of the default stages.  The bounds on the output use only the
+last stage, whose loop on $V_J=X$ stops at $\mu_0$ with $\delta\le\beta$, so they hold along any stages that end at
+$(J,\mu_0)$ (\texttt{Alg2AnyOut}); so do Theorem \pref{t:main}, whose Algorithm~\pref{alg:main} starts from such an output, and
+Algorithm~\pref{alg:refine}, whose line~1 runs Algorithm~\pref{alg:start} along any such stages.
 
+\section{Theorem \pref{t:initial}}
+
+The stage version is in \texttt{Formal/Stages.lean}, in the normalized units.  A resolved stage $(i,\mu)$
+gives $c=\nu_{\min}^{1/2}C_Im_i^{1/2}$ as a bound for the normalized $\kappa_i(u(\mu))$ and
+$M=\nu_{\min}^{-1/2}\|Gw+a-u(\mu)\|_{u(\mu),2}$ with $\rho^{1/2}cM\le\frac1{100}$, from $C_R\le\mu m_i^{1/2}$ and
+$C_R\ge100\rho^{1/2}C_IC_A$ (\texttt{resolved\_n}).  The local norms at two points within per-node distance
+$\frac14$ agree up to the factor $\frac43$ (\texttt{localNorm\_near}), so that every transfer of a bound for
+$\kappa_i$ costs the factor $\frac{16}9$ (\texttt{KappaBoundn.near}); the constants of the paper's proof are chosen so
+that no other factor occurs.
+
+\emph{Resolved stages} (\texttt{resolved\_center\_n}).  With the Newton step $d$ on the level at $w$,
+$\nabla\phi(w)^\top d$ is the sum of the $\nu_k\inner{\nabla F_k(u_{w,k})-\nabla F_k(u_k)}{G_kd}/\nu_{\min}$, each at most
+$\frac{16}9r_k\|G_kd\|_{u_{w,k}}$ in absolute value (Theorem \pref{t:facts}(d) and (a), $r_k\le\frac1{10}$), so that $\delta\le\frac{16}9M$; the lower
+bound of (\pref{e:twosided}) at $w$ towards $\hat x_i(\mu)$ gives $\varpi(t)\le\frac{16}9c\,\delta\,t\le t/30$, and $t^2/(1+t)\le2\varpi(t)$ gives
+$t\le\frac1{14}$.
+
+\emph{The stage that follows} (\texttt{transition\_gap\_n}, \texttt{transition\_num}, \texttt{transition\_n}): a change of
+level, a short reduction $\mu=(1-\alpha)\mu'$, or both, in one argument through the central path.  The loop of the stage $s$
+stops at $x$ with $\delta\le\beta_c$, so that the gap to the minimizer of the stage $s$ is at most $\beta_c^2$ and $x$ lies within
+per-node distance $\frac14$ of it (\texttt{stage\_end\_n}), hence within $\frac7{12}$ of $u(\mu')$; with $b$ the gap from $x$ to
+$x(\mu')$, $b\le\beta_c^2+M'^2$, and $s^2=\|u-u(\mu')\|_{u(\mu'),2}^2\le\frac{19}6b$ by $r^2\le2(1+r)\varpi(r)$ and $\varpi(r_k)\le b_k$
+(\texttt{varpi\_le\_bregman}).  The gap at the start of the stage $s+1$ is at most the gap to $x(\mu)$, which is $b$, plus
+the cross term $(\frac1\mu-\frac1{\mu'})c^\top(x-x(\mu'))\le\frac\alpha{1-\alpha}\hat\vartheta^{1/2}s$ (\texttt{abs\_sum\_grad\_le}, with
+$\hat\vartheta=\bar\vartheta/\nu_{\min}$ the parameter of $F_\nu/\nu_{\min}$), plus the path term
+$\phi(x(\mu');\mu)-\phi(x(\mu);\mu)\le\hat\vartheta\alpha^2/(1-\alpha)$ (\texttt{central\_path\_gap}).  The path term uses the optimality
+of $x(\mu')$ and $c^\top x(\mu')-c^\top x(\mu)\le\bar\vartheta(\mu'-\mu)$ (\texttt{central\_cost\_le}): along the central path
+$\frac d{d\mu}c^\top x(\mu)=\|Q_uu\|_{u,2}^2\in[0,\bar\vartheta]$ (\texttt{central\_cost\_deriv}, from \texttt{central\_path}, the normal
+equations of $Q_u$ and $\|Q_uu\|_{u,2}^2\le\|u\|_{u,2}^2=\bar\vartheta$), and \texttt{monotoneOn\_of\_deriv\_nonneg}.  With
+$\kappa=\min(1,\frac{16}9c)$, $c\le\rho^{1/2}c'$, $cM'\le\frac1{100}$ and $c\alpha\hat\vartheta^{1/2}\le\frac1{160}$ (\texttt{short\_reduction\_params}),
+$\kappa^2b<0.0104$, $\kappa s<\frac15$, $\kappa\alpha\hat\vartheta^{1/2}\le\frac1{90}$ and the total is below $\frac1{50}$.
+
+\emph{One stage} (\texttt{stage\_steps\_n}), as on the levels above $i_0$ in the next section: the iterates stay within
+$\frac14$ of the minimizer, and the split form of Lemma \pref{l:level} with $\kappa=\min(1,\frac{16}9\hat\kappa)$ bounds the damped steps by an
+integer below $11$ and the full steps by $2+\ell$.
+
+\emph{The counts} (\texttt{alg2S\_total}) use the invariant $m\le N_0+(s-1-s_0)B+m_s$ for the states in a stage
+$s>s_0$, where $N_0$ bounds the runs in the stages $s\le s_0$ and $B$ the loop of every later stage.  In (c) the stages are
+given by formulas: $1/\mu_s=\min(1/\mu^\circ+(s-1)\delta,1/\mu_0)$ (\texttt{descMu}), $K=\lceil(1/\mu_0-1/\mu^\circ)/\delta\rceil$
+(\texttt{descK}), and the level $i(\mu_s)+\max(0,s-1-K)$ (\texttt{descLev}), where $i(\mu)$, the coarsest level that resolves $\mu$,
+is the infimum of a set of naturals (\texttt{resLevel}, \texttt{resLevel\_spec}).  It does not decrease as $\mu$ decreases
+(\texttt{resLevel\_anti}), and $\mu^2m_{i(\mu)}\le\rho C_R^2$ for $\mu\le\mu^\circ$, since the level below does not resolve $\mu$, or
+$i(\mu)=1$ and $\mu^{\circ2}m_1\le C_R^2$ (\texttt{resLevel\_le}).  This gives the two conditions of (a) for consecutive stages: the
+dimension condition directly, and the short step from $1/\mu_{s+1}\le1/\mu_s+\delta$ and $\mu_{s+1}m_{i_{s+1}}^{1/2}\le\rho^{1/2}C_R$
+(\texttt{short\_step\_of}); after the stage $K+1$, $\mu=\mu_0$ and the stages are changes of level.  The count is
+$S-1=K+J-i(\mu_0)\le J+1/(\delta\mu_0)$, from $\lceil x\rceil<x+1$.
+
+\section{Euclidean conditions (Section \pref{s:initial})}
+
+\texttt{multigrid\_initial\_phase\_euclid} is the form of Theorem \pref{t:initial} that preceded the stages: the default
+stages at a fixed $\mu_0$, under the Euclidean conditions (H1)--(H4) that the paper describes after
+Theorem \pref{t:initial} (``at a fixed $\mu$, (I) and (A) follow from Euclidean conditions'').
 The constant $C$ of the theorem comes before the problems, so the compactness constants are taken
 first: if $K_0$ is a regular cone with barrier $F_0$ (otherwise no problem satisfies the standing
 hypotheses and there is nothing to prove), $\mathcal K'$ gives $c'\le C'$ with
@@ -269,7 +324,7 @@ $c'|w|\le\|w\|_u\le C'|w|$ (minimum and maximum of $\langle\nabla^2F_0(u)w,w\ran
 $\mathcal K'\times S^{N-1}$), and $\mathcal K\times\mathcal K'$ a bound $B$ of the Bregman distance;
 $C=160((C'/c')^2C_I^2m_{i_0}\max(B,0)+1/100)+2$.
 
-Lemma 4.12 is used in a split form: the $m$ steps of a level are $a+p$ with $a\le160\kappa^2\Delta_i$
+Lemma \pref{l:level} is used in a split form: the $m$ steps of a level are $a+p$ with $a\le160\kappa^2\Delta_i$
 damped steps and $p\le2+\log_2\log(1/(\kappa\beta_i))$ full ones; on the levels $i>i_0$ the integer
 $a\le160\cdot\frac{256}{81}\cdot\frac1{50}<11$ is at most $10$.  The bound for $\kappa$ is always
 $\min(1,\cdot)$ of the paper's, and every bound for $\kappa_i$ on a nonzero level is at least
@@ -278,11 +333,11 @@ which gives $\log(1/(\kappa\beta_i))\le\log(\nu_{\min}^{-1/2}/\beta_c)$; a zero 
 The signs of $C_{\mathcal K}$, $C_I$, $C_A$, which the statement does not fix, come from a nonzero
 level: a field with $v_k\ne0$ gives $C_{\mathcal K}\ge c_{\mathcal K}>0$ and $C_I>0$, and (H3) gives $C_A\ge0$.
 The iterates of a level are the points of the loop's run from the start of the level (a state
-$(i,m_i,x)$ of Algorithm 2 is reached by such a run and conversely), so (H4) applies to them; the
+$(i,m_i,x)$ of Algorithm \pref{alg:start} is reached by such a run and conversely), so (H4) applies to them; the
 first level starts at $x_0$.  The total count uses the invariant
 $m\le\min(i-1,i_0)\,C+(i-1)(12+L)+m_i$ with $L=\log_2\log(\nu_{\min}^{-1/2}/\beta_c)\ge0$.
 
-\section{Lemma 5.2}
+\section{Lemma \pref{l:nondeg}}
 
 Strong duality is not assumed: for solutions $x'$, $\lambda'$ and every $\mu>0$,
 $c^\top x'+\langle a,\lambda'\rangle\le c^\top x(\mu)+\langle a,\lambda(\mu)\rangle=\bar\vartheta\mu$, so the gap of a pair of
@@ -295,14 +350,14 @@ Convergence of the path: $c^\top x(\mu)$ is nondecreasing (compare $\phi$ at two
 sublevel sets are bounded because the minimizer is unique (a recession direction would give another
 minimizer), and every cluster point is a solution; the same for the dual with $\langle a,\cdot\rangle$.
 
-\section{Theorem 5.3}
+\section{Theorem \pref{t:layered}}
 
-\emph{The definition.} The paper defines $\Lambda_0$ as the limit superior (24) of $\Lambda_\infty(u(\mu))$ along the
-central path, and Theorem~5.3 identifies it with the norm of $(\zeta,w)\mapsto(\zeta,\mathcal P_Bw)$. The formal
-\lean{lamZero} is that norm with the normal components optimized out, $\zeta_k^2=\nu_k-\|w_k\|_{B_k}^2$, and
-\lean{limit\_of\_stability} proves that $\Lambda_\infty(u(\mu))$ converges to it, which identifies the two.
+\emph{The definition.} The paper defines $\Lambda_0$ as the limit superior (\pref{e:lzero}) of $\Lambda_\infty(u(\mu))$ along the
+central path, and Theorem~\pref{t:layered} identifies it with the norm of $(\zeta,w)\mapsto(\zeta,\mathcal P_Bw)$. The formal
+\texttt{lamZero} is that norm with the normal components optimized out, $\zeta_k^2=\nu_k-\|w_k\|_{B_k}^2$, and
+\texttt{limit\_of\_stability} proves that $\Lambda_\infty(u(\mu))$ converges to it, which identifies the two.
 
-\emph{Edge case.} If $\mathcal A=\emptyset$, (c) forces $X=0$, and then \lean{lamZero} (a maximum over $\mathcal A$) is
+\emph{Edge case.} If $\mathcal A=\emptyset$, (c) forces $X=0$, and then \texttt{lamZero} (a maximum over $\mathcal A$) is
 $0$ in the formal definitions while the paper claims $\Lambda_0\ge1$; the statement gets the hypothesis
 that $X$ is nontrivial (equivalently $\mathcal A\ne\emptyset$).
 
@@ -329,14 +384,14 @@ bound: for admissible $(w,z)$, $\xi_k=\zeta_kx_k^*+\eta_k$ with $\zeta_k^2=\nu_k
 $b_k(\eta_k,\cdot)=B_k(w_k,G_k\cdot)$ has $\tilde M_k^*(\xi_k)\le\nu_k$ and value exactly that of $w$; the
 fields $v_k=G_kS(\mu)((1-\varepsilon)\xi_k)$ give it in the limit.
 
-\section{Lemma 6.3}
+\section{Lemma \pref{l:slack}}
 
 The minimizer in the slack is the central point of the one-node conic program
 $\min s$ over $(s,1,q)\in K_0$, with $X=\R$, $G s=s\,e_s$ and $a=(0,1,q)$.  Its standing hypotheses
 come from those of the discretization: the dual equation at the direction $(0,e_k)$ gives
 $\inner{\lambda_k}{e_s}=\omega_k>0$, so that $\lambda_k/\omega_k\in\interior K_0^*$ is a strictly feasible
 dual.  Existence, uniqueness, and the equivalence of minimality with
-$1+\mu\,\partial_sF_0(s,1,q)=0$ are then Theorem 2.1 and Proposition 2.3.  Strict convexity of $g$
+$1+\mu\,\partial_sF_0(s,1,q)=0$ are then Theorem \pref{t:facts} and Proposition \pref{p:path}.  Strict convexity of $g$
 is the partial minimum argument with the strict convexity of $F_0$, since $(s,1,q)$ determines $q$.
 
 For smoothness, apply the inverse function theorem to
@@ -353,7 +408,7 @@ $(\omega_k/\nu_k)\nabla^2g(q_k;\mu_k)=\mu S_k(u_k)$, and $\Lambda_{\infty,\mathc
 $\mu$.  Minimality of the reduced objective: for $z$ with every node feasible, take the slack
 minimizers $s'_k$ at $q'_k$ and compare $\varphi(x;\mu)\le\varphi((z,s');\mu)$, multiplied by $\mu$.
 
-\section{Lemma 6.2 and regular gradients}
+\section{Lemma \pref{l:limitreg} and regular gradients}
 
 \emph{Slices.}  The dual $\lambda\in\interior K_0^*$ with $\inner{\lambda}{e_s}=1$ (from the standing
 hypotheses) gives $s\ge-\inner{\lambda}{(0,1,q)}$ on $\{s:(s,1,q)\in K_0\}$, so the slices are bounded below;
@@ -372,7 +427,7 @@ $h\in C^2$ by differentiation under the integral, $h(u_0)=\partial_s\rho(u_0)>0$
 $(V,\kappa,\rho_E,\tilde F-\kappa\log h)$.  Derivatives: $D\rho_E(w)v=v_s-v_t\mathcal E(q')-\nabla\mathcal E(q')\cdot(v_q-v_tq')$ and, at
 $t=1$, $D^2\rho_E(u)[v,v]=-\nabla^2\mathcal E(q)[v_q-v_tq]$.
 
-\emph{Lemma 6.2.}  The slacks of the solution are $\mathcal E(q^*_k)$ (otherwise lowering one decreases the
+\emph{Lemma \pref{l:limitreg}.}  The slacks of the solution are $\mathcal E(q^*_k)$ (otherwise lowering one decreases the
 objective).  A dual solution exists (the central duals are bounded since $\inner{\lambda_k}{u_k(x_0)}\ge\gamma_k|\lambda_k|$,
 and a cluster point is optimal), and by the multiplier lemma it is $\tau'_k\nabla\rho_E(u^*_k)$, with
 $\tau'_k=\inner{\lambda^*_k}{e_s}=\omega_k$ from the dual equation at $(0,e_k)$.  Linear independence: the functionals
@@ -380,13 +435,13 @@ take the value $\delta_{jk}$ at $(0,e_j)$.  Second order: $B_k(G_kx)=\omega_k\na
 all nodal gradients vanish then $x\in X_0$ forces $s=0$ and $Gx=0$.  Finally
 $B_k(v)/\nu_k=W^*_k(v_q-v_tq^*_k)$, under which tangent fields and $\mathcal P_B$ correspond to fields $q$ and $\mathcal P_{W^*}$
 (take $w_k=(\nabla\mathcal E\cdot q_k,0,q_k)$ and $x=(z,(\nabla\mathcal E\cdot\nabla z_h(\xi_k))_k)$), so the admissible constants of
-$\Lambda^*$ and $\Lambda_{\infty,\mathcal Q}(W^*)$ coincide; Theorem 5.3 gives the limit.
+$\Lambda^*$ and $\Lambda_{\infty,\mathcal Q}(W^*)$ coincide; Theorem \pref{t:layered} gives the limit.
 
-\section{Lemma 6.4}
+\section{Lemma \pref{l:smoothing}}
 
 The hypotheses are only that $K_0$ is a regular cone with $(-1,0,0)\notin K_0$; the slices are then bounded
 below by $-|(0,1,q)|/\varepsilon$, where the ball of radius $\varepsilon$ around $(-1,0,0)$ misses $K_0$ (scale $(s,1,q)$ by
-$1/|s|$), and the chart lemma of Lemma 6.2 applies.  A stationary slack is the minimizer by the tangent
+$1/|s|$), and the chart lemma of Lemma \pref{l:limitreg} applies.  A stationary slack is the minimizer by the tangent
 inequality of $F_0$, so no existence argument is needed.  In a $\rho_E$-chart $(V,\kappa,\tilde F)$ at a regular gradient
 $q_0$, the implicit function theorem for $G(q,\mu,\sigma)=\sigma(1+\mu\partial_s\tilde F(\mathcal E(q)+\mu\sigma,1,q))-\kappa$, of class $C^1$ with
 $G=\sigma-\kappa$ at $\mu=0$, gives $\sigma(q,\mu)$ of class $C^1$ near $(q_0,0)$; for $\mu>0$, $\mathcal E(q)+\mu\sigma$ is the minimizer and
@@ -399,10 +454,10 @@ finite cover of $\mathcal R$ gives $\delta$ and $\bar\mu$ (half the smallest rad
 continuous $\nabla\chi$, $\partial_\mu\nabla\chi$, $\nabla^2\chi$ on the compact $\mathcal R_\delta\times[0,\bar\mu]$ and a uniform lower bound
 $\lambda>0$ of $\nabla^2\mathcal E$ there ($L_2=\max(M_3,0)/\lambda$).
 
-\section{Theorem 6.5}
+\section{Theorem \pref{t:endpath}}
 
 $\Lambda_{\infty,\mathcal Q}(W)$ for $W_k=\langle\mathcal W_k\cdot,\cdot\rangle$ is literally $\Lambda_\infty(\mathcal W)$ of the conic program with $X=V_h^0$,
-node spaces $\R^d$ and $G=(\nabla z_h(\xi_k))_k$ (injective by the standing hypotheses), so Lemma 4.8, attainment of the
+node spaces $\R^d$ and $G=(\nabla z_h(\xi_k))_k$ (injective by the standing hypotheses), so Lemma \pref{l:propagation}, attainment of the
 infimum and $\Lambda\in\{0\}\cup[1,\infty)$ transfer.  If $\Lambda^*=0$ then $\mu_1=0$ and the statement is empty.  Otherwise, at a fixed
 $\mu$ with $\eta\le\delta$, $\mu\le\bar\mu\omega_\nu$, $\Lambda^*\rho\le1/20$ ($\rho=L_2^+\mu/\omega_\nu+L_3^+\eta$, $L^+=\max(L,0)$): the factors
 $(1\pm L_2\mu_k)(1\pm L_3\eta)$ lie in $[(1-\rho)^2,(1-\rho)^{-2}]$, both for $W(\mu)$ and for the averaged Hessians
@@ -411,7 +466,7 @@ comes from the dual solution $\lambda^*_k=\omega_k\nabla\rho_E(u^*_k)$, the redu
 the direction $(z,0)$ and the envelope identity $\nabla g(q)\cdot w=\mu_k\langle\nabla F_0,(0,0,w)\rangle$.  Their difference is the normal
 equation of $\mathcal P_{\bar W}$ for $-\bar W^{-1}\delta$, and $\bar W_k\succeq\lambda_-(\omega_k/\nu_k)I$ gives the motion bound.  The constant
 $c_0=\min(2\bar\mu,\,2\lambda_-\delta/(3(L_1^++1)),\,1/(40(L_2^++3L_3^+(L_1^++1)/\lambda_-+1)))$ makes the bounds improve to
-$\eta\le\delta/2$, $\Lambda^*\rho\le1/40$; with $g=\max(\eta/\delta,20\Lambda^*\rho)$, continuous on $(0,\infty)$ and tending to $0$ (Lemma 5.2), the
+$\eta\le\delta/2$, $\Lambda^*\rho\le1/40$; with $g=\max(\eta/\delta,20\Lambda^*\rho)$, continuous on $(0,\infty)$ and tending to $0$ (Lemma \pref{l:nondeg}), the
 step $g\le1\Rightarrow g\le\frac12$ and the intermediate value theorem give $g\le\frac12$ on $(0,\mu_1]$.
 
 \section{Lemma 6.6 (deleted)}
@@ -419,7 +474,7 @@ step $g\le1\Rightarrow g\le\frac12$ and the intermediate value theorem give $g\l
 Deleted from the paper and the Lean on 2026-10-15, together with the $\bar\sigma$ count that
 used it (the author's decision); the notes are kept for the record.
 
-With $z=\mu\dot x$ (so $Gz=Q_uu$ by Proposition 2.3, and every projection of $u$ has the same image),
+With $z=\mu\dot x$ (so $Gz=Q_uu$ by Proposition \pref{p:path}, and every projection of $u$ has the same image),
 $G_kz=(\tilde s,0,\tilde q)$ and $\|G_kz\|^2_{u_k}=a\tilde s^2+2\tilde sb+c=(a\tilde s+b)^2/a+S_k(\tilde q)$.  Differentiating
 $\langle\nabla F_0(u_k(\mu)),e_s\rangle=-\omega_k/(\nu_k\mu)$ along the path gives $a\tilde s+b=\omega_k/(\nu_k\mu)=-\partial_sF_0$, and
 $(\partial_sF_0)^2\le\vartheta_0a$ ($\nabla F_0=-\nabla^2F_0u$ and Cauchy--Schwarz), so the slack part is at most $\vartheta_0$.  Differentiating
@@ -430,9 +485,9 @@ fixed $q$, and the envelope identity), so $|d_k|\le L_1$.  With $W_k=\mu S_k$ (p
 core estimate's $\Lambda_{\infty,\mathcal Q}(W)\le\frac32\Lambda^*$, $W_k\succeq\frac{19}{20}\lambda_-(\omega_k/\nu_k)$ give
 $S_k(\tilde q_k)\le\frac{45}{19}\mu\Lambda^{*2}L_1^2/(\omega_\nu\lambda_-)\le3c_0L_1^2/\lambda_-$.
 
-\section{The $\bar\sigma$ count of Theorem 4.10 (deleted)}
+\section{The $\bar\sigma$ count of Theorem \pref{t:main} (deleted)}
 
-The last claim of Theorem~4.10(c) read: if $A$ contains every power of $\frac12$, the number of
+The last claim of Theorem~\pref{t:main}(c) read: if $A$ contains every power of $\frac12$, the number of
 iterations is also at most $1600\bar\sigma_\infty\bar\Lambda_\infty L+\Gamma$.  The proof says that
 the reductions accepted in the call with the radius $\beta_\ell$ are at least
 $\bar\Lambda_\infty\beta_\ell/(2\bar\sigma_\infty)$ ``by the proof of (a)''.  The proof of (a) needs
@@ -442,24 +497,24 @@ return).  The other calls are bounded only by (b), $\sqrt{\vartheta_{\max}}\beta
 the failing calls ($\beta_\ell>1/(150\bar\Lambda_\infty^2)$) together give up to about
 $200\sqrt{\vartheta_{\max}}\bar\Lambda_\infty^2L$, which is not $O(\bar\sigma_\infty\bar\Lambda_\infty L)$ when
 $\bar\sigma_\infty\ll\sqrt{\vartheta_{\max}}\bar\Lambda_\infty$.  Nothing in the hypotheses prevents a failing call
-from running that long with the smallest reduction.  The second count of Theorem~7.5
+from running that long with the smallest reduction.  The second count of Theorem~\pref{t:mesh2d}
 ($C\log n\cdot L+\Gamma$ when $A$ contains every power of $\frac12$) inherits the gap.
 What the argument does prove: a call with a radius $\beta\le1/(150\bar\Lambda_\infty^2)$ and every power
 of $\frac12$ in $A$ makes at most $2\bar\sigma_\infty\bar\Lambda_\infty^{-1}\beta^{-1}L+1$ iterations.
 Resolution (2026-10-15): the claim was replaced in the paper by part (d) below, the second count of
-Theorem~7.5 was restated for Algorithm~3 started with the radius $1/(150\bar\Lambda^2)$, and the
+Theorem~\pref{t:mesh2d} was restated for Algorithm~\pref{alg:refine} started with the radius $1/(150\bar\Lambda^2)$, and the
 abstract, introduction and conclusion were qualified accordingly (radius of the order of
-$1/\log^2n$); Remark~4.11 says why the refinement does not preserve the gain.  What is proved
+$1/\log^2n$); the paragraph after the proof of Theorem~\pref{t:main} says why the refinement does not preserve the gain.  What is proved
 (\texttt{per\_node\_bound\_speed\_run}, \texttt{per\_node\_bound\_d}): with every power of
-$\frac12$ in $A$ and a starting radius $\beta\le1/(150\bar\Lambda_\infty^2)$, Algorithm~3 makes one call,
+$\frac12$ in $A$ and a starting radius $\beta\le1/(150\bar\Lambda_\infty^2)$, Algorithm~\pref{alg:refine} makes one call,
 whose accepted reductions are all at least $\bar\Lambda_\infty\beta/(2\bar\sigma_\infty)$ (the largest power of
 $\frac12$ below $\bar\Lambda_\infty\beta/\bar\sigma_\infty$ passes, and if it is not above $\alpha_{\min}$ then
 $\alpha_{\min}$, which passes, is at least it; $\bar\sigma_\infty$ is first replaced by
 $\min(\bar\sigma_\infty,\sqrt{\vartheta_{\max}}\bar\Lambda_\infty)$ so that $\alpha_{\min}\le\bar\Lambda_\infty\beta/\bar\sigma_\infty$), hence at most
 $2\bar\sigma_\infty\bar\Lambda_\infty^{-1}\beta^{-1}L+1$ iterations.  The paper now states this as
-Theorem~4.10(d) and restates the second count of Theorem~7.5 for Algorithm~3 started with the
+Theorem~\pref{t:main}(d) and restates the second count of Theorem~\pref{t:mesh2d} for Algorithm~\pref{alg:refine} started with the
 radius $1/(150\bar\Lambda^2)$, $\bar\Lambda=1+\frac32r_\nu^{1/2}C_G\log n$: one call, at most $C\log n\cdot L+1$
-iterations (\texttt{higher\_dimensions}; $C_G>0$ follows from $\Lambda^*\ge1$ and Lemma~7.4, so no
+iterations (\texttt{higher\_dimensions}; $C_G>0$ follows from $\Lambda^*\ge1$ and Lemma~\pref{l:green}, so no
 hypothesis on the sign of $C_G$ is needed).
 
 \section{Statements that carry an extra hypothesis}
@@ -470,15 +525,15 @@ algorithm returns, the Lean also states the existence of the returned pair (Theo
 4.10(c) and 7.5).
 
 Final resolution (2026-10-15, S.L.): the $\bar\sigma$ count, its restatement (d) and Lemma~6.6
-were deleted from the paper and from the Lean; Theorem~7.5 states only the $O(\log^2n)$ count,
+were deleted from the paper and from the Lean; Theorem~\pref{t:mesh2d} states only the $O(\log^2n)$ count,
 whose proof never used them.  The abstract, the introduction and the conclusion claim
 $O(\log^2n\log(1/\varepsilon))$.
 
 The Lean statements differ from the paper's only by the following hypotheses, now also written in
-the paper: Theorem~3.1, $\varepsilon\le(1+\beta)\bar\vartheta\mu_0$; Theorem~4.10(b,c) and 7.5,
-$\varepsilon\le5\bar\vartheta\mu_0/4$ ($L\ge0$); Lemma~4.6(a) (its lower bound only, in the Lean) and
-Theorem~5.3, $X\ne0$; Theorems~7.3(b) and 7.5, at least one
-interior vertex ($V_h^0\ne0$).  Lemma~6.1(ii) carries $0\le L$ in its bound form, which the paper's
+the paper: Theorem~\pref{t:classical}, $\varepsilon\le(1+\beta)\bar\vartheta\mu_0$; Theorem~\pref{t:main}(b,c) and 7.5,
+$\varepsilon\le5\bar\vartheta\mu_0/4$ ($L\ge0$); Lemma~\pref{l:constants}(a) (its lower bound only, in the Lean) and
+Theorem~\pref{t:layered}, $X\ne0$; Theorems~7.3(b) and 7.5, at least one
+interior vertex ($V_h^0\ne0$).  Lemma~\pref{l:reduction}(ii) carries $0\le L$ in its bound form, which the paper's
 formulation with $\Lambda_{\infty,\mathcal Q}\ge0$ does not need.  Status: no \texttt{sorry}; every constant of
 the namespace \texttt{IPM} depends on \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound} only
 (1356 constants audited with \texttt{collectAxioms}).  In Lean the claim was
@@ -486,11 +541,11 @@ isolated in \texttt{per\_node\_bound\_c\_speed}, the only \texttt{sorry} of
 \texttt{Formal/PerNode.lean}; the other parts of (c) are \texttt{per\_node\_bound\_c\_counts} and
 \texttt{per\_node\_bound\_c\_output}.
 
-\section{Theorem 4.10(c): counts and output}
+\section{Theorem \pref{t:main}(c): counts and output}
 
-The invariant (\texttt{alg3\_inv}) at a state of Algorithm~3 after $c$ calls, $i$ iterations and
+The invariant (\texttt{alg3\_inv}) at a state of Algorithm~\pref{alg:refine} after $c$ calls, $i$ iterations and
 $r$ re-centering steps: the radius is $\beta_c=4^{1-c}\beta_0$ ($\beta_c4^c=4\beta_0$); the current call
-starts from an output of Algorithm~2 with the radius $\beta_c$ at $\mu_0$ (a hierarchy for the first
+starts from an output of Algorithm~\pref{alg:start} with the radius $\beta_c$ at $\mu_0$ (a hierarchy for the first
 call, the single level $X$ afterwards), so that (a) and (b) apply to it with the reductions $A_{\beta_c}$
 (finite by the hypothesis on $A$, smallest element $\beta_c/\sqrt{\vartheta_{\max}}$); the current pair is
 reached by that call after $j$ iterations, with
@@ -507,14 +562,14 @@ Counts: $c\le\Gamma$ from $4^{c-1}<600\bar\Lambda_\infty^2\beta_0$ and $\log_4$;
 and $1\le600\bar\Lambda_\infty^2\beta_c$ (by $\beta_0\ge1/600$ if $c=1$, by the failure otherwise) give
 $i\le800\sqrt{\vartheta_{\max}}\bar\Lambda_\infty^2L+\Gamma$.  Output: if every reachable state had a gap above
 $\varepsilon$, every reachable state would have a successor (a step if the search succeeds, else a
-re-centering, which exists by Proposition~3.3), so states with every $i$ would be reachable, contrary
+re-centering, which exists by Proposition~\pref{p:output}), so states with every $i$ would be reachable, contrary
 to the count.  The returned pair lies in $\N_\infty(\beta_c;\mu)$ (\texttt{reach\_inNbhd}), so it is
-strictly feasible and its gap bounds the suboptimality (Lemma~4.9).
+strictly feasible and its gap bounds the suboptimality (Lemma~\pref{l:distance}).
 
-\section{Theorem 7.5}
+\section{Theorem \pref{t:mesh2d}}
 
-An assembly (\texttt{Formal/MeshHigher.lean}).  The constant $c_0$ is that of Theorem~6.5,
-$C=800\sqrt{\vartheta_0}A^2$ with $A=1+\frac32\sqrt r|C_G|$.  Lemma~7.4 with
+An assembly (\texttt{Formal/MeshHigher.lean}).  The constant $c_0$ is that of Theorem~\pref{t:endpath},
+$C=800\sqrt{\vartheta_0}A^2$ with $A=1+\frac32\sqrt r|C_G|$.  Lemma~\pref{l:green} with
 $D_\tau=\nabla^2\mathcal E(\nabla y^*_h|_\tau)$ and $\Gamma=C_G\log n/\max_\tau\|D_\tau\|$ gives
 $\Lambda^*\le r_\nu^{1/2}C_G\log n$ (the nodal gradients of the vertex rule are the element
 gradients, so these weights are $W^*$); a nonzero field of $\mathcal Q$ is its own projection, so
@@ -522,17 +577,17 @@ every bound, and $\Lambda^*$ itself, is at least $1$; this needs $V_h^0\ne0$, a 
 to the statement ($m=0$ gives $\Lambda^*=0$, $\mu_1=0$ in Lean, and the inequality for $\mu_1$
 fails).  Then $\Lambda^*(1+\Lambda^*)\le2\Lambda^{*2}\le2r_\nu C_G^2\log^2n$.  The vertex rule puts
 $d+1\ge3$ nodes on an element, so $\log n\ge\log3>1$ and $\bar\Lambda=1+\frac32\Lambda^*\le A\log n$.
-Theorem~4.10(c) with $\beta_0=\frac14$ (counts and output), with (26) from Theorem~6.5 at the central
+Theorem~\pref{t:main}(c) with $\beta_0=\frac14$ (counts and output), with (\pref{e:hyp}) from Theorem~\pref{t:endpath} at the central
 points (unique), gives the count; $\Gamma$ matches since $600\bar\Lambda^2/4=150\bar\Lambda^2$.  Finally $\bar\vartheta=\vartheta_0$,
 $\mu_0\le\mu_1\le c_0\omega_\nu/2$ and $\omega_\nu\le\sum_k\nu_k(\omega_k/\nu_k)=\sum_k\omega_k$ bound $L$.
 
-\section{Theorem 7.3(a,b)}
+\section{Theorem \pref{t:mesh1d}(a,b)}
 
 \texttt{Formal/MeshLine.lean}.  The discretization $T$ has the element slopes
 $\zeta_e(z)=(z_{e+1}-z_e)/|e|$ with $z_0=z_{K+1}=0$; they satisfy $\sum_e|e|\zeta_e=0$ (telescoping,
 \texttt{fin\_telescope}), and every such family is the slope family of some $z$ (the vertex values
 $Y_i=\sum_{e<i}|e|\zeta_e$, \texttt{exists\_slope}).  So the projection onto $\mathcal Q$ for
-$W^*$ is the projection of Proposition~7.1 with $S_k=(\omega_k/\nu_k)\mathcal E''(\zeta^*_e)$ and two nodes
+$W^*$ is the projection of Proposition~\pref{p:1d} with $S_k=(\omega_k/\nu_k)\mathcal E''(\zeta^*_e)$ and two nodes
 per element ($W^*_k(v)=S_kv_0^2$ in $\mathbb R^1$), and its upper bound $\sqrt2(1+\mathrm{RH})$ applies
 (\texttt{OneDimProj.upper} and uniqueness).  \texttt{RH\_le}: with $A_e=|e|E_e/\nu_e$ and
 $m_-\le E_e\le m_+$, $b_e^2=|e|\nu_e/E_e$, $(b_e/\nu_e)^2\le X/m_-$ ($X=\max|e|/\nu_e$),
@@ -545,7 +600,7 @@ false in Lean since $\mu_1=0$), a nonzero field of $\mathcal Q$ gives $\Lambda^*
 $\Lambda^*(1+\Lambda^*)\le2\Lambda^{*2}\le4(1+\kappa_\nu^{1/2}Q)^2$.  \texttt{Mesh1.disc} was made
 \texttt{@[reducible]} (as \texttt{toConic}), so that \texttt{(T.disc …).m} is \texttt{T.K} for instances.
 
-\section{Lemma 7.2: plan (carried out)}
+\section{Lemma \pref{l:grad1d}: plan (carried out)}
 
 Write $\mathcal E(r)$ for \texttt{energy1 K0 r}: strictly convex and superlinear on $\mathbb R$ by hypothesis,
 hence continuous (\texttt{ConvexOn.continuousOn\_interior}).  No subdifferentials are used.
@@ -594,9 +649,9 @@ $\Xi_h(C)=\sum_e|e|m(C+\mathcal F(\bar\xi_e)+r_e)$ is within $\gamma/2$ of $\Psi
 $\Xi_h(C^*+\varepsilon_1)>y_+-y_-=\Xi_h(C'_h)>\Xi_h(C^*-\varepsilon_1)$, and $|C'_h-C^*|<\varepsilon_1$ by monotonicity;
 finally $|\zeta_e-y^{*\prime}(\bar\xi_e)|\le\rho$, so $\zeta_e\in R$.
 
-\section{Theorem 7.3(c)}
+\section{Theorem \pref{t:mesh1d}(c)}
 
-\texttt{Formal/MeshLineC.lean}.  As for Lemma 7.2, a standing discretization gives
+\texttt{Formal/MeshLineC.lean}.  As for Lemma \pref{l:grad1d}, a standing discretization gives
 \texttt{SlackHyp}/\texttt{EnergyHyp} before the constants are chosen (otherwise the statement is
 vacuous).  Ingredients: (P) has a solution (\texttt{exists\_solution}: $c^\top x=\sum_k\langle\lambda_k,u_k\rangle-\langle a,\lambda\rangle\ge\gamma\sum_k\|u_k\|-\langle a,\lambda\rangle$ at a strictly
 feasible dual, $G$ antilipschitz); every $\zeta$ has interior slack points (midpoint of an interior
@@ -609,16 +664,16 @@ $\sigma_e=C+P_e$ (first-order condition of the reduced problem along every direc
 parts, and orthogonality to all mean-zero slope families); \texttt{uniform\_bound}: some $\zeta_e$ lies on
 each side of $\bar\zeta=(y_+-y_-)/|\Omega|$, the tangent lines at those points bound $C$, then all $\sigma_e$,
 and the tangent at $\zeta_e$ evaluated at $0$ with the superlinear lower bound bounds $|\zeta_e|\le Z$;
-Proposition~7.1 for weights $E_e\in[m_1,m_2]$ (\texttt{gradStabBound\_of\_bounds}, the computation of
-(a) made reusable); the constants of Theorem~6.5 for $R$ (\texttt{endConstants\_exist}: Lemma~6.4 for
+Proposition~\pref{p:1d} for weights $E_e\in[m_1,m_2]$ (\texttt{gradStabBound\_of\_bounds}, the computation of
+(a) made reusable); the constants of Theorem~\pref{t:endpath} for $R$ (\texttt{endConstants\_exist}: Lemma~\pref{l:smoothing} for
 $\delta,\bar\mu,L_1,L_2$, $\lambda_-=\min_{R_\delta}\mathcal E''$, $L_3=\max_{R_\delta}|\mathcal E'''|/\lambda_-$ by the mean value
-inequality on the balls $B(q,\delta)\subset R_\delta$).  Assembly: for $K=0$, $\mathcal Q=0$ and Lemma~6.1 gives
-$\Lambda_\infty\le1$; for $K\ge1$ and $\mu\le\mu_1$, Theorem~6.5 and (a); for $\mu>\mu_1$, (b) gives
+inequality on the balls $B(q,\delta)\subset R_\delta$).  Assembly: for $K=0$, $\mathcal Q=0$ and Lemma~\pref{l:reduction} gives
+$\Lambda_\infty\le1$; for $K\ge1$ and $\mu\le\mu_1$, Theorem~\pref{t:endpath} and (a); for $\mu>\mu_1$, (b) gives
 $\mu_e=\mu\nu_e/(|e|/2)\in[\mu_-,\mu_+]$ with $\mu_-=c_0/(4r_0(1+r_0^{1/2}Q)^2)$ ($r_0\to\max(r_0,1)$), the
-gradients lie in $[-Z,Z]$, $g''\in[G_-,G_+]$ on the compact box, and \texttt{stab\_far} (Lemma~6.3's
-identity $W(\mu)=\mu S(u)$, Proposition~7.1, Lemma~6.1) gives $1+\sqrt2(1+r_0^{1/2}G_+/G_-)$.
+gradients lie in $[-Z,Z]$, $g''\in[G_-,G_+]$ on the compact box, and \texttt{stab\_far} (Lemma~\pref{l:slack}'s
+identity $W(\mu)=\mu S(u)$, Proposition~\pref{p:1d}, Lemma~\pref{l:reduction}) gives $1+\sqrt2(1+r_0^{1/2}G_+/G_-)$.
 
-\section{Lemmas 7.6--7.8 and Theorem 7.9}
+\section{Lemmas \pref{l:sharpnode}--\pref{l:sharprun} and Theorem \pref{t:sharp}}
 
 \texttt{Formal/SharpCone.lean}, \texttt{SharpMesh.lean}, \texttt{SharpPath.lean},
 \texttt{SharpBounds.lean}; the statement of the theorem is \texttt{bound\_attained} in \texttt{Formal/Mesh.lean}, and
@@ -632,33 +687,33 @@ $6cx-2x^3-\alpha^3-\beta^3$.  Three sums of squares give $4c\le x^2$, $\alpha^2\
 and the self-concordance inequality is then a scalar inequality in $x,c,\alpha,\beta$.  The derivatives along
 lines are identified with \texttt{hessOp} and \texttt{third} by the uniqueness of derivatives.
 
-\emph{The stability constant.}  For weights constant on the elements, (37) is proved in both
+\emph{The stability constant.}  For weights constant on the elements, (\pref{e:sharplambda}) is proved in both
 directions (\texttt{gradStabBound\_wElem\_iff}): the projection is computed from the one-dimensional
-formula of Proposition~7.1's proof, the supremum is attained at $\bar z_e=1$, $\bar z_j=-1$.  At a central
+formula of Proposition~\pref{p:1d}'s proof, the supremum is attained at $\bar z_e=1$, $\bar z_j=-1$.  At a central
 point the slack equation $1/\mu_e=1/\rho+1/(2s)$ holds at every node (first-order condition in the
 direction of $s_k$), the two nodes of an element carry the same $\rho$ (uniqueness of the slack
 equation), and the Schur complements are computed in closed form; with $\mu_e S_e\in[\frac43,\frac52]$,
-Lemma~6.1 gives (a).  The fluxes $\zeta_e/(\rho_e|e|)$ are equal by the first-order condition in the
-directions of the unknowns, which gives the drift $1-\zeta_1(\mu_0)\ge\delta$ of Lemma~7.7(c).
+Lemma~\pref{l:reduction} gives (a).  The fluxes $\zeta_e/(\rho_e|e|)$ are equal by the first-order condition in the
+directions of the unknowns, which gives the drift $1-\zeta_1(\mu_0)\ge\delta$ of Lemma~\pref{l:sharppath}(c).
 
 \emph{The counts.}  The upper bounds of the remark after the theorem (\texttt{alg1\_upper}, \texttt{alg3\_upper})
-are Theorem~4.10(a), (b), (c) with $\vartheta_{\max}=\bar\vartheta=3$ and $\bar\Lambda\le\frac{23}8\Lambda^*$; the existence of a returning
-run of Algorithm~1 follows from ``never fails'' and the count.  For (b), the proximity bounds $\rho$ through the direction $(1,0,0)$: every dual point has the
+are Theorem~\pref{t:main}(a), (b), (c) with $\vartheta_{\max}=\bar\vartheta=3$ and $\bar\Lambda\le\frac{23}8\Lambda^*$; the existence of a returning
+run of Algorithm~\pref{alg:main} follows from ``never fails'' and the count.  For (b), the proximity bounds $\rho$ through the direction $(1,0,0)$: every dual point has the
 $s$-component $\omega_k$ (the dual equation in the direction of $s_k$), so that $|\langle\psi_k,(1,0,0)\rangle|\le\pi_k\|(1,0,0)\|_{u_k}$
-gives (35), Lemma~7.6(b).  The run invariant (\texttt{run\_inv}) carries $\mu_j\le(1-a)^j\mu_0$ for reductions $\ge a$, the bound
+gives (\pref{e:sharpgap}), Lemma~\pref{l:sharpnode}(b).  The run invariant (\texttt{run\_inv}) carries $\mu_j\le(1-a)^j\mu_0$ for reductions $\ge a$, the bound
 $2\sqrt{\beta\mu_0/(m\ell)}\sum_{i<j}(1-a)^{i/2}$ on the movement of $\zeta_1$, and $\rho_k(x_j)\ge(1-\bar r-\bar r^2/2)^j\rho_k(x_0)$, with $a=0$
-for Algorithm~1 and $a=\beta/\sqrt3$ for the last call of Algorithm~3; \texttt{step\_factor} gives
+for Algorithm~\pref{alg:main} and $a=\beta/\sqrt3$ for the last call of Algorithm~\pref{alg:refine}; \texttt{step\_factor} gives
 $1-\bar r-\bar r^2/2\ge e^{-(10/3)\sqrt\beta}$ for $\beta\le\frac14$ (with $y=2\sqrt\beta$, the inverse of the factor is $1+x\le e^x$, and
 $x\le5y/3$ reduces to $y(1-y)(4+5y)\ge0$).  \texttt{alg1\_lower} is the count for every radius,
 $N\ge\max\{\eta,L-\frac32\}/(4\sqrt\beta)$, for a run whose returned pair has $\zeta_1\ge1-\delta/2$: the speed limit and
 $N\ge3(L-\frac32)/(10\sqrt\beta)$ from the slack.  That end bound comes from the objective, $\ell(\zeta_1-1)^2\le\varepsilon\le\ell\delta^2/4$
-(\texttt{end\_obj}, \texttt{end\_obj\_run}), or, in the setting of Theorem~4.10(a) with $\varepsilon\le\delta/4$, from its tracking
-estimate (\texttt{end\_track}), the two cases of Lemma~7.8(c): the local norm at $u(\mu_N)$ moves $\zeta_1$ by at most $\frac1{20}\sqrt{3\mu_N/(4m\ell)}\le\delta/4$, with
-$\mu_N\le\frac49\varepsilon$ from Lemma~4.2 and $m\ell\ge\mu_0/\delta^2$ from $\eta\ge0$ (\texttt{lamS\_le}), and the central gradient is at least
+(\texttt{end\_obj}, \texttt{end\_obj\_run}), or, in the setting of Theorem~\pref{t:main}(a) with $\varepsilon\le\delta/4$, from its tracking
+estimate (\texttt{end\_track}), the two cases of Lemma~\pref{l:sharprun}(c): the local norm at $u(\mu_N)$ moves $\zeta_1$ by at most $\frac1{20}\sqrt{3\mu_N/(4m\ell)}\le\delta/4$, with
+$\mu_N\le\frac49\varepsilon$ from Lemma~\pref{l:gapinf} and $m\ell\ge\mu_0/\delta^2$ from $\eta\ge0$ (\texttt{lamS\_le}), and the central gradient is at least
 $1-\frac94\mu_N\ge1-\varepsilon$ (\texttt{grd\_central\_ge}, from the formulas $\zeta_e=Cr_e$ and $C(\ell r_0+(1-\ell)r_h)=1$ that it shares
-with the drift, \texttt{central\_ratios}).  At the radius $1/(150\bar\Lambda^2)$ of Theorem~4.10,
-$1/(4\sqrt\beta)\ge5\Lambda^*\ge\eta/56$, as $\delta\le\sqrt{\mu_0}/30$ (\texttt{delta\_le\_sqrt}) (\texttt{alg1\_lower\_b}).  For Algorithm~3 the invariant
-\texttt{alg3\_last} gives the last call, its start (an output of Algorithm~2 at $\mu_0$ with the current
+with the drift, \texttt{central\_ratios}).  At the radius $1/(150\bar\Lambda^2)$ of Theorem~\pref{t:main},
+$1/(4\sqrt\beta)\ge5\Lambda^*\ge\eta/56$, as $\delta\le\sqrt{\mu_0}/30$ (\texttt{delta\_le\_sqrt}) (\texttt{alg1\_lower\_b}).  For Algorithm~\pref{alg:refine} the invariant
+\texttt{alg3\_last} gives the last call, its start (an output of Algorithm~\pref{alg:start} at $\mu_0$ with the current
 radius) and $j\le i$; the movement over that call, at most $4\sqrt3\sigma/\sqrt\beta$ with $\sigma=\mu_0/(m\ell)^{1/2}$, has to reach
 $(\delta-\sigma)/2$, which gives $1/(4\sqrt\beta)\ge\eta/56$.  The expansion $\delta^2\Lambda^{*2}/(56\mu_0)+O(\Lambda^*)$ is
 \texttt{lower\_expansion}, an \texttt{IsBigO} along \texttt{atTop}: the maximum is $\eta$ once $\eta\ge L-\frac32$ (the explicit form

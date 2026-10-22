@@ -6,7 +6,7 @@ public import Formal.Lib.ParamIntegral
 public import Formal.Lib.Implicit
 
 /-!
-# Regular gradients (Section 6.1)
+# Regular gradients (Section `s:varproblems`)
 
 At a regular gradient `q*`, the boundary of `K₀` near `u* = (ℰ(q*), 1, q*)` is the graph
 `s = t ℰ(q / t)`: the integrand `ℰ` is `C³` near `q*`, and `K₀` has, near `u*`, the chart with the
@@ -409,9 +409,9 @@ lemma fderiv_rhoE_eS {v : EuclideanSpace ℝ (Fin (d + 2))} (hd : Differentiable
     exact (hasDerivAt_id (0 : ℝ)).const_add _
   exact h1.unique h2
 
-/-- **The chart `ρ = s - t ℰ(q / t)` at a regular gradient** (Section 6.1): the given chart's
-defining function is `ρ_E` times a positive `C²` function `h`, by Hadamard's lemma, and
-`F̃' = F̃ - ν log h`. -/
+/-- **The chart `ρ = s - t ℰ(q / t)` at a regular gradient** (Section `s:varproblems`): the given
+chart's defining function is `ρ_E` times a positive `C²` function `h`, by Hadamard's lemma, and `F̃'
+= F̃ - ν log h`. -/
 theorem EnergyHyp.chart_rhoE (h : EnergyHyp K0) {q₀ : EuclideanSpace ℝ (Fin d)}
     {U : Set (EuclideanSpace ℝ (Fin (d + 2)))} {ν : ℝ} {ρ Ft : EuclideanSpace ℝ (Fin (d + 2)) → ℝ}
     (hch : IsRegularChart K0 F0 (stq (energy K0 q₀) 1 q₀) U ν ρ Ft) (hρ3 : ContDiffOn ℝ 3 ρ U)

@@ -13,6 +13,7 @@ public import Formal.Classical
 public import Formal.PerNodeLemmas
 public import Formal.PerNode
 public import Formal.Initial
+public import Formal.Stages
 public import Formal.SolutionPath
 public import Formal.LimitBounds
 public import Formal.LimitStab

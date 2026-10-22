@@ -5,14 +5,14 @@ public import Formal.MeshLine
 public import Formal.MeshGrad
 
 /-!
-# The family of Section 7.3
+# The family of Section `s:sharp`
 
 The Laplacian `ℰ(q) = q²` on `Ω = (0, 1)` with `f = 0`, `y(0) = 0` and `y(1) = 1`, discretized with
-the vertex rule and the uniform averaging weights on a mesh whose first element has the length
-`ℓ` and whose other `K = m - 1` elements have the length `(1 - ℓ)/K`, with the cone `K₂` and the barrier
-`F₂` of `Formal.SharpCone` at every node.  This file sets up the conic program, proves
-Assumption 2.2, identifies the solution `y = ξ`, and computes the stability constant
-`Λ_{∞,𝒬}(W)` exactly for weights that are constant on the elements (`e:sharplambda`).
+the vertex rule and the uniform averaging weights on a mesh whose first element has the length `ℓ`
+and whose other `K = m - 1` elements have the length `(1 - ℓ)/K`, with the cone `K₂` and the barrier
+`F₂` of `Formal.SharpCone` at every node. This file sets up the conic program, proves Assumption
+`a:standing`, identifies the solution `y = ξ`, and computes the stability constant `Λ_{∞,𝒬}(W)`
+exactly for weights that are constant on the elements (`e:sharplambda`).
 -/
 
 @[expose] public section
@@ -29,7 +29,7 @@ namespace Sharp
 
 /-! ### The meshes -/
 
-/-- The mesh of Section 7.3 with `k` small elements. -/
+/-- The mesh of Section `s:sharp` with `k` small elements. -/
 def sharpMesh (k : ℕ) (hk : 1 ≤ k) (ℓ : ℝ) (h0 : 0 < ℓ) (h1 : ℓ < 1) : Mesh1 where
   K := k
   v i := if (i : ℕ) = 0 then 0 else ℓ + (((i : ℕ) : ℝ) - 1) * ((1 - ℓ) / k)
@@ -100,10 +100,10 @@ lemma IsSharpMesh.ℓ_lt_one (hT : IsSharpMesh T ℓ) : ℓ < 1 := by
 /-- The uniform averaging weight `1/n`, `n = 2(K + 1)`, at both nodes of every element. -/
 def θu (T : Mesh1) : Fin (T.K + 1) → ℝ := fun _ => 1 / (2 * ((T.K : ℝ) + 1))
 
-/-- The discretization of Section 7.3. -/
+/-- The discretization of Section `s:sharp`. -/
 @[reducible] def sDisc (T : Mesh1) : Discretization 1 := T.disc (fun _ => 0) 0 1 (θu T)
 
-/-- The conic program of Section 7.3. -/
+/-- The conic program of Section `s:sharp`. -/
 @[reducible] def sProg (T : Mesh1) : ConicProgram (sDisc T).Var := (sDisc T).toConic K2 F2 3
 
 /-- The gradient of the point `x` on the element `e`. -/
@@ -440,7 +440,7 @@ lemma nodes_nonempty (e : Fin (T.K + 1)) : (OneDimProj.nodes T.elemOf e).Nonempt
 theorem gradStabBound_wElem_iff (f : ℝ → ℝ) (yl yr : ℝ) {θ0 : ℝ} (hθ : 0 < θ0)
     (ha : ∀ e, 0 < a e) (L : ℝ) :
     (T.disc f yl yr (fun _ => θ0)).GradStabBound (wElem T a) L ↔ ∀ e, Φ (bElem T a) e ≤ L := by
-  -- the coordinates of Proposition 7.1
+  -- the coordinates of Proposition `p:1d`
   set S : Fin (2 * (T.K + 1)) → ℝ := fun k => a (T.elemOf k) with hSdef
   set θe : Fin (T.K + 1) → ℝ := fun _ => θ0 with hθedef
   have hS : ∀ k, 0 < S k := fun k => ha _
@@ -685,7 +685,7 @@ lemma wStar_eq (xs : (sDisc T).Var) :
 
 lemma sDisc_eq : sDisc T = T.disc (fun _ => 0) 0 1 (fun _ => 1 / (2 * ((T.K : ℝ) + 1))) := rfl
 
-/-- `Φ_e(√|·|)` on the mesh of Section 7.3. -/
+/-- `Φ_e(√|·|)` on the mesh of Section `s:sharp`. -/
 lemma Φ_sqrt_len (hT : IsSharpMesh T ℓ) (e : Fin (T.K + 1)) :
     Φ (fun j => Real.sqrt (T.len j)) e =
       1 - T.len e + Real.sqrt (T.len e) * ((∑ j, Real.sqrt (T.len j)) - Real.sqrt (T.len e)) := by
@@ -751,7 +751,7 @@ lemma Φ_sqrt_len_facts (hT : IsSharpMesh T ℓ) (hℓ : ℓ ≤ 1 / 2) (hKℓ :
   · rw [he, hΦ0]
   · exact (hsmall e he).trans hbig
 
-/-- **`Λ* = 1 - ℓ + √(Kℓ(1 - ℓ))`** (Theorem 7.9 (a)), for `Kℓ ≥ 8` and `ℓ ≤ 1/2`. -/
+/-- **`Λ* = 1 - ℓ + √(Kℓ(1 - ℓ))`** (Theorem `t:sharp` (a)), for `Kℓ ≥ 8` and `ℓ ≤ 1/2`. -/
 theorem lamStar_eq (hT : IsSharpMesh T ℓ) (hℓ : ℓ ≤ 1 / 2) (hKℓ : 8 ≤ T.K * ℓ)
     (xs : (sDisc T).Var) :
     (sDisc T).gradStab ((sDisc T).wStar K2 xs) = lamS T ℓ := by

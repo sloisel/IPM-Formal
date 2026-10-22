@@ -4,10 +4,10 @@ public import Formal.MeshHigher
 public import Formal.MeshOneDim
 
 /-!
-# Theorem 7.3: one dimension
+# Theorem `t:mesh1d`: one dimension
 
 Parts (a) and (b): the limit `Λ*` of a regular one-dimensional problem is bounded independently
-of the mesh, through Proposition 7.1 and the Cauchy–Schwarz bound on `RH_θ(b)`.
+of the mesh, through Proposition `p:1d` and the Cauchy–Schwarz bound on `RH_θ(b)`.
 -/
 
 @[expose] public section
@@ -159,8 +159,8 @@ namespace OneDimProj
 
 variable {m n : ℕ} {len : Fin m → ℝ} {elem : Fin n → Fin m} {θ : Fin m → ℝ} {S : Fin n → ℝ}
 
-/-- **The reverse Hölder bound** of the proof of Theorem 7.3 (a): if `A_e = |e| E_e / θ_e` with
-`m₋ ≤ E_e ≤ m₊`, then `RH_θ(b) ≤ (m₊/m₋) ((max_e |e|/θ_e) ∑_e θ_e / ∑_e |e|)^{1/2}`. -/
+/-- **The reverse Hölder bound** of the proof of Theorem `t:mesh1d` (a): if `A_e = |e| E_e / θ_e`
+with `m₋ ≤ E_e ≤ m₊`, then `RH_θ(b) ≤ (m₊/m₋) ((max_e |e|/θ_e) ∑_e θ_e / ∑_e |e|)^{1/2}`. -/
 lemma RH_le (hm : 0 < m) (hlen : ∀ e, 0 < len e) (hθ : ∀ e, 0 < θ e) (hS : ∀ k, 0 < S k)
     (hne : ∀ e, (nodes elem e).Nonempty) {E : Fin m → ℝ} {m₁ m₂ : ℝ} (hm₁ : 0 < m₁)
     (hE : ∀ e, m₁ ≤ E e ∧ E e ≤ m₂) (hA : ∀ e, A elem S e = len e * E e / θ e) :
@@ -262,7 +262,7 @@ lemma continuous_single_one : Continuous (fun r : ℝ => EuclideanSpace.single (
   fun_prop
 
 set_option maxHeartbeats 800000 in
-/-- **Theorem 7.3 (a) and (b).** -/
+/-- **Theorem `t:mesh1d` (a) and (b).** -/
 theorem one_dimension_mesh_ab (K0 : Set (EuclideanSpace ℝ (Fin (1 + 2))))
     (F0 : EuclideanSpace ℝ (Fin (1 + 2)) → ℝ) (ϑ0 : ℝ) (f : ℝ → ℝ)
     {ξl ξr yl yr : ℝ} {R : Set ℝ} (hR : IsCompact R)
@@ -405,7 +405,7 @@ theorem one_dimension_mesh_ab (K0 : Set (EuclideanSpace ℝ (Fin (1 + 2))))
       exact le_ciSup (f := fun k => Real.sqrt ((T.disc f yl yr θe).wStar K0 xs k (q k)))
         (Finite.bddAbove_range _) k
     have hM0 : 0 ≤ M := le_trans (mul_nonneg (Real.sqrt_nonneg _) (abs_nonneg _)) (hM 0)
-    -- the projection in the coordinates of Proposition 7.1
+    -- the projection in the coordinates of Proposition `p:1d`
     have hgk : ∀ (k : Fin (2 * (T.K + 1))) (z' : EuclideanSpace ℝ (Fin T.K)),
         ((T.disc f yl yr θe).grad k z' - q k) 0 = T.slope (T.elemOf k) z' - q k 0 := fun k z' => by
       rw [Mesh1.disc_grad]

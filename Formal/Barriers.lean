@@ -7,7 +7,7 @@ public import Formal.Lib.BarrierCalculus
 public import Formal.Lib.OneDim
 
 /-!
-# Facts on barriers (Theorem 2.1)
+# Facts on barriers (Theorem `t:facts`)
 
 The standard facts on logarithmically homogeneous self-concordant barriers that the paper uses,
 from Nesterov and Nemirovskii and from Nesterov's lectures.
@@ -316,7 +316,7 @@ lemma barrier_line_lower (hF : IsLHSCBarrier K F ϑ) {u v : E} {T : ℝ} (hv : v
   intro t ht
   simpa [localNorm_eq_sqrt_hess] using h t ht
 
-/-- The upper bound of Theorem 2.1 (e) along a segment inside `int K`. -/
+/-- The upper bound of Theorem `t:facts` (e) along a segment inside `int K`. -/
 lemma barrier_F_line_upper (hF : IsLHSCBarrier K F ϑ) {u v : E} {T : ℝ}
     (hseg : ∀ t ∈ Set.Icc 0 T, u + t • v ∈ interior K) (hrT : localNorm F u v * T < 1) :
     ∀ t ∈ Set.Icc 0 T, F (u + t • v) ≤
@@ -504,7 +504,7 @@ lemma dikin_hess (hK : IsRegularCone K) (hF : IsLHSCBarrier K F ϑ) {u v : E}
     push_cast
     linarith
 
-/-- **Theorem 2.1 (a): the Dikin ellipsoid.**  If `‖v‖_u = r < 1`, then `u + v ∈ int K` and
+/-- **Theorem `t:facts` (a): the Dikin ellipsoid.**  If `‖v‖_u = r < 1`, then `u + v ∈ int K` and
 `(1 - r)² ∇²F(u) ⪯ ∇²F(u + v) ⪯ (1 - r)⁻² ∇²F(u)`; consequently the local norms and the dual
 local norms at `u + v` are within the factors `1 - r` and `(1 - r)⁻¹` of those at `u`. -/
 theorem barrier_dikin (hK : IsRegularCone K) (hF : IsLHSCBarrier K F ϑ) {u v : E}
@@ -562,7 +562,7 @@ lemma barrier_grad_homog (hK : IsRegularCone K) (hF : IsLHSCBarrier K F ϑ) {u :
   simp only [zero_smul, add_zero, real_inner_smul_right] at this
   exact this
 
-/-- **Theorem 2.1 (b): logarithmic homogeneity.**  `∇²F(u) u = -∇F(u)` and `⟨∇F(u), u⟩ = -ϑ`;
+/-- **Theorem `t:facts` (b): logarithmic homogeneity.**  `∇²F(u) u = -∇F(u)` and `⟨∇F(u), u⟩ = -ϑ`;
 consequently `‖∇F(u)‖*_u = ‖u‖_u = √ϑ`. -/
 theorem barrier_homogeneity (hK : IsRegularCone K) (hF : IsLHSCBarrier K F ϑ) {u : E}
     (hu : u ∈ interior K) :
@@ -728,7 +728,7 @@ lemma barrier_localNorm_le (hK : IsRegularCone K) (hF : IsLHSCBarrier K F ϑ) {x
   have h3 : a / (r * (r - a)) * (r * (r - a)) = a := div_mul_cancel₀ _ (by nlinarith)
   nlinarith
 
-/-- **Theorem 2.1 (c): the dual cone.**  `-∇F(u) ∈ int K*`, and every `w` with
+/-- **Theorem `t:facts` (c): the dual cone.**  `-∇F(u) ∈ int K*`, and every `w` with
 `‖w + ∇F(u)‖*_u < 1` lies in `int K*`. -/
 theorem barrier_dual_interior (hK : IsRegularCone K) (hF : IsLHSCBarrier K F ϑ) {u : E}
     (hu : u ∈ interior K) :
@@ -774,7 +774,7 @@ theorem barrier_dual_interior (hK : IsRegularCone K) (hF : IsLHSCBarrier K F ϑ)
   rw [wDualNorm_zero hW]
   exact one_pos
 
-/-- **Theorem 2.1 (d): the gradient remainder.**  If `‖v‖_u = r < 1`, then
+/-- **Theorem `t:facts` (d): the gradient remainder.**  If `‖v‖_u = r < 1`, then
 `‖∇F(u + v) - ∇F(u) - ∇²F(u) v‖*_u ≤ r² / (1 - r)`. -/
 theorem barrier_gradient_remainder (hK : IsRegularCone K) (hF : IsLHSCBarrier K F ϑ) {u v : E}
     (hu : u ∈ interior K) (hv : localNorm F u v < 1) :
@@ -862,7 +862,7 @@ theorem barrier_gradient_remainder (hK : IsRegularCone K) (hF : IsLHSCBarrier K 
       ≤ c * (r ^ 2 / (1 - r)) := hup
     _ = r ^ 2 / (1 - r) * wNorm (hessOp F u) w := by rw [hc]; ring
 
-/-- **Theorem 2.1 (e): the values.**  If `‖v‖_u = r < 1`, then
+/-- **Theorem `t:facts` (e): the values.**  If `‖v‖_u = r < 1`, then
 `F(u + v) ≤ F(u) + ⟨∇F(u), v⟩ + ϖ_*(r)`; and if `u + v ∈ int K`, with `r = ‖v‖_u` of any size, then
 `F(u + v) ≥ F(u) + ⟨∇F(u), v⟩ + ϖ(r)`. -/
 theorem barrier_value_bounds (hK : IsRegularCone K) (hF : IsLHSCBarrier K F ϑ) {u v : E}
@@ -913,7 +913,8 @@ theorem barrier_value_bounds (hK : IsRegularCone K) (hF : IsLHSCBarrier K F ϑ) 
       1 ⟨zero_le_one, le_rfl⟩
     simpa using this
 
-/-- **Theorem 2.1 (e), the bound on `ϖ_*`:** `ϖ_*(r) ≤ r²/2 + r³/(3(1 - r))` for `0 ≤ r < 1`. -/
+/-- **Theorem `t:facts` (e), the bound on `ϖ_*`:** `ϖ_*(r) ≤ r²/2 + r³/(3(1 - r))` for `0 ≤ r < 1`.
+-/
 theorem varpiStar_le {r : ℝ} (hr : 0 ≤ r) (hr1 : r < 1) :
     varpiStar r ≤ r ^ 2 / 2 + r ^ 3 / (3 * (1 - r)) := by
   have hden : ∀ s ∈ Set.Icc 0 r, 0 < 1 - s := fun s hs => by linarith [hs.2]

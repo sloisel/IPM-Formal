@@ -3,7 +3,7 @@ module
 public import Formal.Projections
 
 /-!
-# Tools for the continuation lemmas (Lemmas 4.8 and 4.9)
+# Tools for the continuation lemmas (Lemmas `l:propagation` and `l:distance`)
 
 Comparison of weights, the correction `B = I - W̃⁻¹ W`, the identity
 `Q_{W̃} - Q_W = Q_{W̃} B (I - Q_W)` in the form of normal equations, and the numerical steps.
@@ -29,7 +29,7 @@ lemma abs_sub_le_of_cmp {p w s : ℝ} (hp : 0 ≤ p) (hs : 1 ≤ s) (h1 : p ≤ 
   · nlinarith
   · nlinarith [mul_nonneg hp (sq_nonneg (s - 1))]
 
-/-- The numerical step of Lemma 4.8. -/
+/-- The numerical step of Lemma `l:propagation`. -/
 lemma cont_numeric {ρ L Λ a : ℝ} (hρ : 0 ≤ ρ) (hL : 1 ≤ L) (hρL : ρ * L ≤ 1 / 20) (hΛ : 0 ≤ Λ)
     (ha : a * (1 - ρ) = 1) (h : Λ ≤ a ^ 2 * (L + Λ * (a ^ 2 - 1) * (1 + L))) :
     Λ ≤ 3 / 2 * L := by

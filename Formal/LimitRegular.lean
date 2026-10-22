@@ -5,10 +5,10 @@ public import Formal.DualSolution
 public import Formal.GeneralCones
 
 /-!
-# The limit at regular gradients (Lemma 6.2)
+# The limit at regular gradients (Lemma `l:limitreg`)
 
 If every nodal gradient `q*_k` of the solution is a regular gradient, the conic program of the
-discretization satisfies Assumption 5.1 with all nodes active, the defining functions
+discretization satisfies Assumption `a:nondeg` with all nodes active, the defining functions
 `ρ_k = s - t ℰ(q / t)` and the multipliers `τ_k = ω_k`, and the tangential stability constant `Λ*`
 is the stability constant `Λ_{∞,𝒬}(W*)` of the projection onto the nodal gradient fields for the
 weights `W*_k = (ω_k / θ_k) ∇²ℰ(q*_k)`.
@@ -97,7 +97,7 @@ lemma solution_slack (hP : (D.toConic K0 F0 ϑ0).Standing) (hω : ∀ k, 0 < D.�
   have := mul_pos (hω k) (sub_pos.2 hlt)
   linarith
 
-/-- **Lemma 6.2: the limit at regular gradients.** -/
+/-- **Lemma `l:limitreg`: the limit at regular gradients.** -/
 theorem limit_regular_main (hP : (D.toConic K0 F0 ϑ0).Standing) (hω : ∀ k, 0 < D.ω k)
     {xs : D.Var} (hxs : (D.toConic K0 F0 ϑ0).IsSolution xs)
     (hreg : ∀ k, IsRegularGradient K0 F0 (D.nodalGrad xs k)) (xc : ℝ → D.Var)
@@ -206,7 +206,7 @@ theorem limit_regular_main (hP : (D.toConic K0 F0 ϑ0).Standing) (hω : ∀ k, 0
     congr 2
     rw [sub_smul]
     abel
-  -- Assumption 5.1
+  -- Assumption `a:nondeg`
   have hnd : (D.toConic K0 F0 ϑ0).IsNondeg Dn := by
     refine ⟨by rw [hDxs]; exact hxs, by rw [hDls]; exact hls, fun k hk => by
       rw [hDact] at hk; exact absurd (Finset.mem_univ k) hk, fun k _ => ?_, fun k _ => ?_, ?_, ?_⟩
@@ -244,7 +244,7 @@ theorem limit_regular_main (hP : (D.toConic K0 F0 ϑ0).Standing) (hω : ∀ k, 0
           · rw [h0]; simp [hess]
           · exact (mul_pos (hω k) ((hreg k).2 _ h0)).le
         · exact mul_pos (hω k₀) ((hreg k₀).2 _ hk₀)
-  -- the norms of Section 5
+  -- the norms of Section `s:apriorigen`
   have hbN : ∀ w : (D.toConic K0 F0 ϑ0).Y, Dn.bNorm w =
       ⨆ k, Real.sqrt (D.wStar K0 xs k (qOf (w k) - (w k) 1 • D.nodalGrad xs k)) := by
     intro w

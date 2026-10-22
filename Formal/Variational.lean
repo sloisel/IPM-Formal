@@ -9,7 +9,7 @@ public import Formal.Smoothing
 public import Formal.EndPath
 
 /-!
-# Discretized variational problems (Section 6)
+# Discretized variational problems (Section `s:varprob`)
 -/
 
 @[expose] public section
@@ -26,11 +26,11 @@ section Variational
 
 variable {d : ℕ}
 
-/-- **Lemma 6.1: reduction to gradient fields.**  For the conic program of a discretization,
-whose range of `G` is (29), `Λ_{∞,𝒬}(y) ≤ Λ_∞(y) ≤ 1 + Λ_{∞,𝒬}(y)` at every `y ∈ int K`, where
-`Λ_{∞,𝒬}(y)` is the stability constant of the projection onto the nodal gradient fields for the
-Schur complements `S_k(y_k)`.  (The bounds are nonnegative, as stability constants are: for
-`d = 0` every `L` bounds `Λ_{∞,𝒬}`.) -/
+/-- **Lemma `l:reduction`: reduction to gradient fields.** For the conic program of a
+discretization, whose range of `G` is (e:slackrange), `Λ_{∞,𝒬}(y) ≤ Λ_∞(y) ≤ 1 + Λ_{∞,𝒬}(y)` at
+every `y ∈ int K`, where `Λ_{∞,𝒬}(y)` is the stability constant of the projection onto the nodal
+gradient fields for the Schur complements `S_k(y_k)`. (The bounds are nonnegative, as stability
+constants are: for `d = 0` every `L` bounds `Λ_{∞,𝒬}`.) -/
 theorem reduction_to_gradients (K0 : Set (EuclideanSpace ℝ (Fin (d + 2))))
     (F0 : EuclideanSpace ℝ (Fin (d + 2)) → ℝ) (ϑ0 : ℝ) (D : Discretization d)
     (hP : (D.toConic K0 F0 ϑ0).Standing) {y : (D.toConic K0 F0 ϑ0).Y}
@@ -40,10 +40,10 @@ theorem reduction_to_gradients (K0 : Set (EuclideanSpace ℝ (Fin (d + 2))))
         (D.toConic K0 F0 ϑ0).StabBound y (1 + L) :=
   D.reduction hP hy
 
-/-- **Lemma 6.2: the limit.**  If every `q*_k` is a regular gradient, Assumption 5.1 holds with all
-nodes active and `τ_k = ω_k` for `ρ_k = s - t ℰ(q/t)`, and `Λ* = Λ_{∞,𝒬}(W*)` with
-`W*_k = (ω_k / θ_k) ∇²ℰ(q*_k)`.  Hence `Λ_∞(u(μ)) → Λ₀` as `μ → 0`, with
-`max(1, Λ*) ≤ Λ₀ ≤ (1 + Λ*²)^{1/2}`. -/
+/-- **Lemma `l:limitreg`: the limit.** If every `q*_k` is a regular gradient, Assumption `a:nondeg`
+holds with all nodes active and `τ_k = ω_k` for `ρ_k = s - t ℰ(q/t)`, and `Λ* = Λ_{∞,𝒬}(W*)` with
+`W*_k = (ω_k / θ_k) ∇²ℰ(q*_k)`. Hence `Λ_∞(u(μ)) → Λ₀` as `μ → 0`, with `max(1, Λ*) ≤ Λ₀ ≤ (1 +
+Λ*²)^{1/2}`. -/
 theorem limit_regular (K0 : Set (EuclideanSpace ℝ (Fin (d + 2))))
     (F0 : EuclideanSpace ℝ (Fin (d + 2)) → ℝ) (ϑ0 : ℝ) (D : Discretization d)
     (hP : (D.toConic K0 F0 ϑ0).Standing) (hω : ∀ k, 0 < D.ω k) {xs : D.Var}
@@ -60,7 +60,7 @@ theorem limit_regular (K0 : Set (EuclideanSpace ℝ (Fin (d + 2))))
       max 1 Dn.lamStar ≤ Dn.lamZero ∧ Dn.lamZero ≤ Real.sqrt (1 + Dn.lamStar ^ 2) :=
   Discretization.limit_regular_main hP hω hxs hreg xc hxc
 
-/-- **Lemma 6.3: eliminating the slack.**  For `μ > 0`, `g(·; μ)` is strictly convex and twice
+/-- **Lemma `l:slack`: eliminating the slack.**  For `μ > 0`, `g(·; μ)` is strictly convex and twice
 continuously differentiable on its domain; the central point minimizes
 `∑_k ω_k (g(∇y_h(ξ_k); μ_k) + f(ξ_k) y_h(ξ_k))` over `y_h^∂ + V_h⁰`, with `μ_k = μ θ_k / ω_k`; and
 `Λ_{∞,𝒬}(u(μ)) = Λ_{∞,𝒬}(W(μ))` with `W_k(μ) = (ω_k / θ_k) ∇²g(q_k(μ); μ_k)`. -/
@@ -84,14 +84,14 @@ theorem eliminating_slack (K0 : Set (EuclideanSpace ℝ (Fin (d + 2))))
     funext fun k => funext fun v => Discretization.hess_smoothed_central hP hω hμ hx k v
   rw [e, Discretization.gradStab_smul _ hμ]
 
-/-- **Lemma 6.4: smoothing near regular gradients.**  For a compact set `R` of regular gradients
-there are `δ > 0` and `μ̄ > 0` such that the closed `δ`-neighborhood `R_δ` of `R` consists of
-regular gradients, and a function `χ` on `R_δ × [0, μ̄]`, continuous with its first and second
-derivatives in `q` and with the derivative in `μ` of its gradient in `q`, such that
-`g(q; μ) = ℰ(q) - ν μ log μ + μ χ(q, μ)` for `q ∈ R_δ`, `0 < μ ≤ μ̄`, with `ν` locally constant.  In
-particular there are `L₁`, `L₂` with `|∂_μ ∇g(q; μ)| ≤ L₁`, `|∇g(q; μ) - ∇ℰ(q)| ≤ L₁ μ` and
-`(1 - L₂ μ) ∇²ℰ(q) ⪯ ∇²g(q; μ) ⪯ (1 + L₂ μ) ∇²ℰ(q)`.  (The hypothesis `(-1, 0, 0) ∉ K₀`, which
-strict dual feasibility gives in Section 6.1, makes `ℰ` finite.) -/
+/-- **Lemma `l:smoothing`: smoothing near regular gradients.** For a compact set `R` of regular
+gradients there are `δ > 0` and `μ̄ > 0` such that the closed `δ`-neighborhood `R_δ` of `R` consists
+of regular gradients, and a function `χ` on `R_δ × [0, μ̄]`, continuous with its first and second
+derivatives in `q` and with the derivative in `μ` of its gradient in `q`, such that `g(q; μ) = ℰ(q)
+- ν μ log μ + μ χ(q, μ)` for `q ∈ R_δ`, `0 < μ ≤ μ̄`, with `ν` locally constant. In particular there
+are `L₁`, `L₂` with `|∂_μ ∇g(q; μ)| ≤ L₁`, `|∇g(q; μ) - ∇ℰ(q)| ≤ L₁ μ` and `(1 - L₂ μ) ∇²ℰ(q) ⪯
+∇²g(q; μ) ⪯ (1 + L₂ μ) ∇²ℰ(q)`. (The hypothesis `(-1, 0, 0) ∉ K₀`, which strict dual feasibility
+gives in Section `s:varproblems`, makes `ℰ` finite.) -/
 theorem smoothing (K0 : Set (EuclideanSpace ℝ (Fin (d + 2))))
     (F0 : EuclideanSpace ℝ (Fin (d + 2)) → ℝ) (ϑ0 : ℝ) (hK0 : IsRegularCone K0)
     (hF0 : IsLHSCBarrier K0 F0 ϑ0) (hneg : stq (-1) 0 0 ∉ K0)
@@ -121,16 +121,16 @@ theorem smoothing (K0 : Set (EuclideanSpace ℝ (Fin (d + 2))))
           hess (smoothedEnergy K0 F0 μ) q v ≤ (1 + L2 * μ) * hess (energy K0) q v :=
   smoothing_main K0 F0 ϑ0 hK0 hF0 hneg R hR hreg
 
-/-- **Theorem 6.5: the end of the path.**  Given the constants `δ`, `μ̄`, `L₁`, `L₂`, `λ₋`, `L₃`,
-there is `c₀ > 0`, depending only on them, with the following property.  Let every `q*_k` lie in
-a compact set `R` of regular gradients with these constants (`EndConstants`), and let
-`Λ* = Λ_{∞,𝒬}(W*)` (Lemma 6.2).  Then at the points of the central path with
-`μ ≤ μ₁ = c₀ ω_θ / (Λ*(1 + Λ*))`, `max_k |q_k(μ) - q*_k| ≤ 3 Λ* L₁ μ / (2 λ₋ ω_θ)` and
-`Λ_∞(u(μ)) ≤ 1 + (3/2) Λ*`.  In particular, for every `μ₀ ≤ μ₁` the supremum of `Λ_∞(u(μ))` over
-`0 < μ ≤ μ₀` lies between `Λ₀` and `1 + (3/2) Λ*`, and (26) holds with `Λ̄ = 1 + (3/2) Λ*`; in
-terms of `Λ₀` alone, `μ₁ ≥ c₀ ω_θ / (2 Λ₀²)` and the supremum is at most
-`(5/2) Λ₀`.  The Lean states the lower bound as `max(1, Λ*)`, which is at most `Λ₀` (Lemma 6.2),
-and leaves the two consequences in `Λ₀` to the reader. -/
+/-- **Theorem `t:endpath`: the end of the path.** Given the constants `δ`, `μ̄`, `L₁`, `L₂`, `λ₋`,
+`L₃`, there is `c₀ > 0`, depending only on them, with the following property. Let every `q*_k` lie
+in a compact set `R` of regular gradients with these constants (`EndConstants`), and let `Λ* =
+Λ_{∞,𝒬}(W*)` (Lemma `l:limitreg`). Then at the points of the central path with `μ ≤ μ₁ = c₀ ω_θ /
+(Λ*(1 + Λ*))`, `max_k |q_k(μ) - q*_k| ≤ 3 Λ* L₁ μ / (2 λ₋ ω_θ)` and `Λ_∞(u(μ)) ≤ 1 + (3/2) Λ*`. In
+particular, for every `μ₀ ≤ μ₁` the supremum of `Λ_∞(u(μ))` over `0 < μ ≤ μ₀` lies between `Λ₀` and
+`1 + (3/2) Λ*`, and (e:hyp) holds with `Λ̄ = 1 + (3/2) Λ*`; in terms of `Λ₀` alone, `μ₁ ≥ c₀ ω_θ /
+(2 Λ₀²)` and the supremum is at most `(5/2) Λ₀`. The Lean states the lower bound as `max(1, Λ*)`,
+which is at most `Λ₀` (Lemma `l:limitreg`), and leaves the two consequences in `Λ₀` to the reader.
+-/
 theorem end_of_path (δ μbar L1 L2 lam L3 : ℝ) :
     ∃ c₀ > 0, ∀ (K0 : Set (EuclideanSpace ℝ (Fin (d + 2))))
       (F0 : EuclideanSpace ℝ (Fin (d + 2)) → ℝ) (ϑ0 : ℝ) (R : Set (EuclideanSpace ℝ (Fin d))),

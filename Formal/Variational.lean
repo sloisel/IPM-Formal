@@ -87,11 +87,12 @@ theorem eliminating_slack (K0 : Set (EuclideanSpace ℝ (Fin (d + 2))))
 /-- **Lemma `l:smoothing`: smoothing near regular gradients.** For a compact set `R` of regular
 gradients there are `δ > 0` and `μ̄ > 0` such that the closed `δ`-neighborhood `R_δ` of `R` consists
 of regular gradients, and a function `χ` on `R_δ × [0, μ̄]`, continuous with its first and second
-derivatives in `q` and with the derivative in `μ` of its gradient in `q`, such that `g(q; μ) = ℰ(q)
-- ν μ log μ + μ χ(q, μ)` for `q ∈ R_δ`, `0 < μ ≤ μ̄`, with `ν` locally constant. In particular there
-are `L₁`, `L₂` with `|∂_μ ∇g(q; μ)| ≤ L₁`, `|∇g(q; μ) - ∇ℰ(q)| ≤ L₁ μ` and `(1 - L₂ μ) ∇²ℰ(q) ⪯
-∇²g(q; μ) ⪯ (1 + L₂ μ) ∇²ℰ(q)`. (The hypothesis `(-1, 0, 0) ∉ K₀`, which strict dual feasibility
-gives in Section `s:varproblems`, makes `ℰ` finite.) -/
+derivatives in `q`, such that `g(q; μ) = ℰ(q) - ν μ log μ + μ χ(q, μ)` for `q ∈ R_δ`, `0 < μ ≤ μ̄`,
+with `ν` locally constant. In particular there are `L₁`, `L₂` with `|∇g(q; μ) - ∇ℰ(q)| ≤ L₁ μ` and
+`(1 - L₂ μ) ∇²ℰ(q) ⪯ ∇²g(q; μ) ⪯ (1 + L₂ μ) ∇²ℰ(q)`. Beyond the paper, the Lean also proves that
+`∇_q χ` is differentiable in `μ` with a jointly continuous derivative, and `|∂_μ ∇g(q; μ)| ≤ L₁`.
+(The hypothesis `(-1, 0, 0) ∉ K₀`, which strict dual feasibility gives in Section `s:varproblems`,
+makes `ℰ` finite.) -/
 theorem smoothing (K0 : Set (EuclideanSpace ℝ (Fin (d + 2))))
     (F0 : EuclideanSpace ℝ (Fin (d + 2)) → ℝ) (ϑ0 : ℝ) (hK0 : IsRegularCone K0)
     (hF0 : IsLHSCBarrier K0 F0 ϑ0) (hneg : stq (-1) 0 0 ∉ K0)
@@ -125,12 +126,12 @@ theorem smoothing (K0 : Set (EuclideanSpace ℝ (Fin (d + 2))))
 `L₃`, there is `c₀ > 0`, depending only on them, with the following property. Let every `q*_k` lie
 in a compact set `R` of regular gradients with these constants (`EndConstants`), and let `Λ* =
 Λ_{∞,𝒬}(W*)` (Lemma `l:limitreg`). Then at the points of the central path with `μ ≤ μ₁ = c₀ ω_θ /
-(Λ*(1 + Λ*))`, `max_k |q_k(μ) - q*_k| ≤ 3 Λ* L₁ μ / (2 λ₋ ω_θ)` and `Λ_∞(u(μ)) ≤ 1 + (3/2) Λ*`. In
-particular, for every `μ₀ ≤ μ₁` the supremum of `Λ_∞(u(μ))` over `0 < μ ≤ μ₀` lies between `Λ₀` and
-`1 + (3/2) Λ*`, and (e:hyp) holds with `Λ̄ = 1 + (3/2) Λ*`; in terms of `Λ₀` alone, `μ₁ ≥ c₀ ω_θ /
-(2 Λ₀²)` and the supremum is at most `(5/2) Λ₀`. The Lean states the lower bound as `max(1, Λ*)`,
-which is at most `Λ₀` (Lemma `l:limitreg`), and leaves the two consequences in `Λ₀` to the reader.
--/
+(Λ*(1 + Λ*))`, `Λ_∞(u(μ)) ≤ 1 + (3/2) Λ*`. In particular, for every `μ₀ ≤ μ₁` the supremum of
+`Λ_∞(u(μ))` over `0 < μ ≤ μ₀` lies between `Λ₀` and `1 + (3/2) Λ*`, and (e:hyp) holds with `Λ̄ = 1 +
+(3/2) Λ*`; in terms of `Λ₀` alone, `μ₁ ≥ c₀ ω_θ / (2 Λ₀²)` and the supremum is at most `(5/2) Λ₀`.
+The Lean also states the distance bound `max_k |q_k(μ) - q*_k| ≤ 3 Λ* L₁ μ / (2 λ₋ ω_θ)` for `μ ≤
+μ₁`, a step of the paper's proof; it states the lower bound as `max(1, Λ*)`, which is at most `Λ₀`
+(Lemma `l:limitreg`), and leaves the two consequences in `Λ₀` to the reader. -/
 theorem end_of_path (δ μbar L1 L2 lam L3 : ℝ) :
     ∃ c₀ > 0, ∀ (K0 : Set (EuclideanSpace ℝ (Fin (d + 2))))
       (F0 : EuclideanSpace ℝ (Fin (d + 2)) → ℝ) (ϑ0 : ℝ) (R : Set (EuclideanSpace ℝ (Fin d))),

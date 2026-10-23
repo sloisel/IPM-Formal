@@ -394,7 +394,7 @@ theorem reducing_target_n (P : ConicProgram X) (hP : P.Standing) {x : X} {l : P.
             ring
           rw [e, Real.sqrt_mul (sq_nonneg α), Real.sqrt_sq hα]
 
-/-- **Lemma `l:targetinf`: reducing the target.** For a strictly feasible pair, `μ > 0` and `0 ≤ α <
+/-- **Lemma `l:targetinf`: reducing `μ`.** For a strictly feasible pair, `μ > 0` and `0 ≤ α <
 1`, `Π_∞(x, λ; (1 - α) μ) ≤ (Π_∞(x, λ; μ) + α √ϑ_max) / (1 - α)` and `Π_2(x, λ; (1 - α) μ) ≤ (Π_2(x,
 λ; μ) + α √ϑ̄) / (1 - α)`. -/
 theorem reducing_target (P : ConicProgram X) (hP : P.Standing) {x : X} {l : P.Y} {μ α : ℝ}
@@ -448,7 +448,8 @@ theorem one_newton_step (P : ConicProgram X) (hP : P.Standing) {x d : X} {l : P.
   rw [norm2_eq hP, proxTwo_eq hP]
   exact mul_le_mul_of_nonneg_left h3 hP.sqrt_θmin_pos.le
 
-/-- Lemma `l:constants` (a) and (b) with the `ℓ²` speed in the normalized units of `F_θ / θ_min`. -/
+/-- Lemma `l:constants` (a) and (b), with the speed bound `σ_∞(y) ≤ √ϑ_max Λ_∞(y)` beyond the
+paper, in the normalized units of `F_θ / θ_min`. -/
 theorem stability_elementary_n (P : ConicProgram X) (hP : P.Standing) {y : P.Y}
     (hy : ∀ k, y k ∈ interior (P.K k)) :
     (Nontrivial X → ∀ L, P.StabBound y L → 1 ≤ L) ∧ P.StabBound y (1 / Real.sqrt P.θmin) ∧
@@ -481,8 +482,9 @@ theorem stability_elementary_n (P : ConicProgram X) (hP : P.Standing) {y : P.Y}
             Real.sqrt_sq (show 0 ≤ P.wTwo (P.H y) y from Real.sqrt_nonneg _)]
 
 /-- **Lemma `l:constants`: elementary properties.** At `y ∈ int K`: (a) if `X ≠ 0`, `1 ≤ Λ_∞(y)`,
-and `Λ_∞(y) ≤ θ_min^{-1/2}` (for every `X`); (b) `σ_∞(y) ≤ √ϑ_max Λ_∞(y)`, while `‖Q_y y‖_{y,2} ≤
-√ϑ̄`. (For `X = 0`, `Q_y = 0` and `Λ_∞(y) = 0`.) -/
+and `Λ_∞(y) ≤ θ_min^{-1/2}` (for every `X`); (b) `‖Q_y y‖_{y,2} ≤ √ϑ̄`. Beyond the paper, the third
+conjunct is the speed bound `σ_∞(y) ≤ √ϑ_max Λ_∞(y)`, by which the paper's Corollary `c:step`
+follows from `two_sources`. (For `X = 0`, `Q_y = 0` and `Λ_∞(y) = 0`.) -/
 theorem stability_elementary (P : ConicProgram X) (hP : P.Standing) {y : P.Y}
     (hy : ∀ k, y k ∈ interior (P.K k)) :
     (Nontrivial X → ∀ L, P.StabBound y L → 1 ≤ L) ∧ P.StabBound y (1 / Real.sqrt P.θmin) ∧
@@ -493,7 +495,8 @@ theorem stability_elementary (P : ConicProgram X) (hP : P.Standing) {y : P.Y}
   rw [norm2_eq hP, ← ϑhat_eq hP]
   exact mul_le_mul_of_nonneg_left (h4 z hz) hP.sqrt_θmin_pos.le
 
-/-- **Lemma `l:constants` (c).**  On the central path, `σ_∞(u(μ)) = ‖μ u̇(μ)‖_{u(μ),∞}`. -/
+/-- **The speed on the central path**, beyond the paper: `σ_∞(u(μ)) = ‖μ u̇(μ)‖_{u(μ),∞}`, by
+(e:speed). -/
 theorem speed_on_path (P : ConicProgram X) (hP : P.Standing) (xc : ℝ → X)
     (hxc : ∀ μ, 0 < μ → P.IsCentral μ (xc μ)) {μ : ℝ} (hμ : 0 < μ) :
     P.speed (P.u (xc μ)) = P.maxNorm (P.u (xc μ)) (P.Gv (μ • deriv xc μ)) := by
@@ -520,7 +523,8 @@ theorem speed_on_path (P : ConicProgram X) (hP : P.Standing) (xc : ℝ → X)
 /-- **Corollary `c:step`: the two sources of the Newton step.**  If `(x, λ) ∈ N_∞(β; μ)`,
 `0 ≤ α < 1`, and `d` is the Newton step towards `(1 - α) μ`, then
 `r_∞ ≤ (Λ_∞(u) β + α σ_∞(u)) / (1 - α)`; here `L` and `s` are any bounds for `Λ_∞(u)` and
-`σ_∞(u)`. -/
+`σ_∞(u)`. The paper states the consequence `r_∞ ≤ Λ_∞(u) (β + α √ϑ_max) / (1 - α)`, which
+follows with `s = √ϑ_max L` (`speedBound_of_stabBound`). -/
 theorem two_sources (P : ConicProgram X) (hP : P.Standing) {β μ α : ℝ} {x d : X} {l : P.Y}
     (h : P.InNbhd β μ x l) (hμ : 0 < μ) (hα : 0 ≤ α) (hα1 : α < 1)
     (hd : P.IsNewtonStep ((1 - α) * μ) x d) {L s : ℝ} (hL : P.StabBound (P.u x) L)

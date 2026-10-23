@@ -46,7 +46,7 @@ pseudocode line by line; the statements about an algorithm quantify over its run
 | Algorithm `alg:pc`                                              | `ConicProgram.IsPCDirs`, `pcSearch`, `PCCertificate`, `PCStep`, `PCReach` |
 | Assumption `a:standing`                                           | `ConicProgram.Standing`                                  |
 | Definitions `d:nbhd` and `d:nbhdinf`                                  | `ConicProgram.prox`, `proxTwo`, `proxInf`, `InNbhd2`, `InNbhd` |
-| Definition `d:constants`                                           | `ConicProgram.StabBound`, `stab`, `SpeedBound`, `speed`  |
+| Definition `d:constants`                                           | `ConicProgram.StabBound`, `stab` (and the auxiliary `SpeedBound`, `speed`) |
 | Assumption `a:nondeg`                                           | `ConicProgram.Nondeg`, `IsNondeg`                        |
 | Theorem `t:facts` (a) to (e): facts on barriers                | `barrier_dikin`, `barrier_homogeneity`, `barrier_dual_interior`, `barrier_gradient_remainder`, `barrier_value_bounds`, `varpiStar_le` |
 | Proposition `p:path`: the central path                        | `ConicProgram.central_path`                              |
@@ -54,17 +54,17 @@ pseudocode line by line; the statements about an algorithm quantify over its run
 | Proposition `p:start`: the starting pair                       | `ConicProgram.starting_pair`                             |
 | Proposition `p:output`: the output of the initial phase         | `ConicProgram.initial_phase_output`                      |
 | Lemma `l:gapinf`: duality gap                                   | `ConicProgram.duality_gap`                               |
-| Lemma `l:targetinf`: reducing the target                           | `ConicProgram.reducing_target`                           |
+| Lemma `l:targetinf`: reducing `μ`                                  | `ConicProgram.reducing_target`                           |
 | Lemma `l:newtoninf`: one Newton step                               | `ConicProgram.one_newton_step`                           |
-| Lemma `l:constants`: elementary properties                         | `ConicProgram.stability_elementary`, `speed_on_path`     |
+| Lemma `l:constants`: elementary properties                         | `ConicProgram.stability_elementary` (`speed_on_path` is beyond the paper) |
 | Corollary `c:step`: the two sources of the Newton step        | `ConicProgram.two_sources`                               |
 | Lemma `l:propagation`: continuation of `Λ_∞`                          | `ConicProgram.continuation_stab`, `continuation_stab_point` |
 | Lemma `l:distance`: distance from proximity                      | `ConicProgram.distance_from_proximity`                   |
-| Theorem `t:main` (a), (b), (c): the per-node bound           | `ConicProgram.per_node_bound_a`, `_b`, `_c`              |
+| Theorem `t:main` (a), (b), (c): the per-node bound           | `ConicProgram.per_node_bound_a`, `_b`, `_c` (from an output of Algorithm `alg:start`: `per_node_bound_a_alg2`, `_b_alg2`, through `alg2_start_pair`) |
 | Lemma `l:level`: one stage                                    | `ConicProgram.one_level`                                 |
 | Lemma `l:levelstart`: the starting points of the stages            | `ConicProgram.level_starts`, `stage_starts`              |
 | Theorem `t:initial` (a), (b), (c): the multigrid initial phase  | `ConicProgram.multigrid_initial_phase_a`, `_b`, `_c` (with `ConicProgram.Resolved`, `resLevel`, `descMu`, `descK`, `descLev`) |
-| Section `s:initial`, after Theorem `t:initial`: Euclidean conditions    | `multigrid_initial_phase_euclid`                         |
+| beyond the paper (Euclidean conditions, once sketched after Theorem `t:initial`) | `multigrid_initial_phase_euclid`                         |
 | Lemma `l:nondeg`: the solution and the path                     | `ConicProgram.solution_and_path`                         |
 | Theorem `t:layered`: the limit                                   | `ConicProgram.limit_of_stability`                        |
 | Lemma `l:reduction`: reduction to gradient fields                  | `reduction_to_gradients`                                 |

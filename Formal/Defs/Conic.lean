@@ -227,7 +227,10 @@ def decrement (μ : ℝ) (x d : X) : ℝ := Real.sqrt (-P.gradPhi μ x d)
 def newtonDual (μ : ℝ) (x d : X) : P.Y :=
   fun k => -(μ * P.θ k) • (gradient (P.F k) (P.u x k) + hessOp (P.F k) (P.u x k) (P.G k d))
 
-/-! ### The stability constant and the speed (Definition `d:constants` and Section `s:continuation`)
+/-! ### The stability constant (Definition `d:constants` and Section `s:continuation`)
+
+The speed `σ_∞(y)` below is an auxiliary quantity of the Lean, which the paper bounds by
+`√ϑ_max Λ_∞(y)` through Lemma `l:targetinf`.
 -/
 
 /-- The quadratic form `vᵀ Θ W v`. -/
@@ -253,10 +256,11 @@ def StabBound (y : P.Y) (L : ℝ) : Prop := P.StabBoundW (P.H y) L
 /-- The stability constant `Λ_∞(y)` (Definition `d:constants`). -/
 def stab (y : P.Y) : ℝ := P.stabW (P.H y)
 
-/-- `s` bounds the speed `σ_∞(y) = ‖Q_y y‖_{y,∞}` (Definition `d:constants`). -/
+/-- `s` bounds the speed `σ_∞(y) = ‖Q_y y‖_{y,∞}`, which the paper no longer names: it bounds it by
+`√ϑ_max Λ_∞(y)` through Lemma `l:targetinf` (Corollary `c:step`). -/
 def SpeedBound (y : P.Y) (s : ℝ) : Prop := ∀ z, P.IsProj y y z → P.maxNorm y (P.Gv z) ≤ s
 
-/-- The speed `σ_∞(y)` (Definition `d:constants`). -/
+/-- The speed `σ_∞(y)`, an auxiliary quantity of the Lean (see `SpeedBound`). -/
 def speed (y : P.Y) : ℝ := sInf {s | 0 ≤ s ∧ P.SpeedBound y s}
 
 /-- `κ` bounds `κ_i(y) = max {‖v‖_{y,∞} / ‖v‖_{y,2} : v ∈ G V \ {0}}` for the level `V`

@@ -1179,9 +1179,10 @@ end Resolved
 `φ(·; μ)` on a level `V'` stops at `x ∈ x₀ + V'` with the radius `β_c`, then
 `φ(x; μ) - φ(x̂'; μ) ≤ θ_min ϖ_*(β_c) ≤ θ_min β_c²` for the minimizer `x̂'` of `φ(·; μ)` on
 `x₀ + V'`, `x` lies within per-node distance `ϖ⁻¹(ϖ_*(β_c))` of `x̂'` (that is,
-`ϖ(‖u - û'‖_{û',∞}) ≤ ϖ_*(β_c)`), and `φ(x; μ) - φ(x̂; μ) ≤ b̄(w) + θ_min β_c²` for the minimizer
-`x̂` of `φ(·; μ)` on any level and every strictly feasible `w ∈ x₀ + V'`; and the first stage
-starts with `Δ ≤ b̄(x₀)`: `φ(x₀; μ) - φ(x̂; μ) ≤ b̄(x₀)`. -/
+`ϖ(‖u - û'‖_{û',∞}) ≤ ϖ_*(β_c)`); these two are the paper's (b).  Moreover, beyond the paper,
+`φ(x; μ) - φ(x̂; μ) ≤ b̄(w) + θ_min β_c²` for the minimizer `x̂` of `φ(·; μ)` on any level and every
+strictly feasible `w ∈ x₀ + V'`, and the first stage starts with `Δ ≤ b̄(x₀)`:
+`φ(x₀; μ) - φ(x̂; μ) ≤ b̄(x₀)`. -/
 theorem stage_starts (P : ConicProgram X) (hP : P.Standing) {μ : ℝ} (hμ : 0 < μ) {xc : X}
     (hxc : P.IsCentral μ xc) {V' V : Submodule ℝ X} {x₀ x xh' xh : X} (hx₀ : P.Interior x₀)
     {βc : ℝ} (hβc0 : 0 ≤ βc) (hβc : βc ≤ 1 / 4) (hx : P.Interior x) (hxV : x - x₀ ∈ V')

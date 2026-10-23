@@ -368,7 +368,7 @@ theorem core_estimate {R : Set (EuclideanSpace ℝ (Fin d))} {δ μbar L1 L2 lam
         (3 / 2 * D.gradStab (D.wStar K0 xs)) ∧
       ∀ k v, D.ω k / D.θ k * (19 / 20 * lam * ‖v‖ ^ 2) ≤
         D.ω k / D.θ k * hess (smoothedEnergy K0 F0 (μ * D.θ k / D.ω k)) (D.nodalGrad x k) v := by
-  obtain ⟨⟨hδ, hμbar, hlam⟩, hregδ, -, hgrad, hcmp, heig, hlip⟩ := hEC
+  obtain ⟨⟨hδ, hμbar, hlam⟩, hregδ, hgrad, hcmp, heig, hlip⟩ := hEC
   have hS := D.slackHyp hP hω
   have hE := hS.energyHyp
   have hθ := hP.θ_pos
@@ -874,7 +874,7 @@ lemma wStar_quadOf {R : Set (EuclideanSpace ℝ (Fin d))} {δ μbar L1 L2 lam L3
     {xs : D.Var} (hxR : ∀ k, D.nodalGrad xs k ∈ R) :
     ∃ Ws : Fin D.n → EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d),
       (∀ k, IsPosDef (Ws k)) ∧ quadOf Ws = D.wStar K0 xs := by
-  obtain ⟨⟨hδ, hμbar, hlam⟩, hregδ, -, -, -, heig, -⟩ := hEC
+  obtain ⟨⟨hδ, hμbar, hlam⟩, hregδ, -, -, heig, -⟩ := hEC
   have hE := (D.slackHyp hP hω).energyHyp
   have hRδ : R ⊆ cthickening δ R := self_subset_cthickening R
   refine ⟨fun k => (D.ω k / D.θ k) • hessOp (energy K0) (D.nodalGrad xs k), fun k => ?_, ?_⟩
@@ -918,7 +918,7 @@ theorem end_of_path_regime (δ μbar L1 L2 lam L3 : ℝ) :
   obtain ⟨Λs, hΛs⟩ : ∃ Λs, Λs = D.gradStab (D.wStar K0 xs) := ⟨_, rfl⟩
   rw [← hΛs]
   have hEC' := hEC
-  obtain ⟨⟨hδ, hμbar, hlam⟩, hregδ, -, -, -, -, -⟩ := hEC'
+  obtain ⟨⟨hδ, hμbar, hlam⟩, hregδ, -, -, -, -⟩ := hEC'
   have hθ := hP.θ_pos
   have hωθ := ωθ_pos hP.pos hθ hω
   haveI : Nonempty (Fin D.n) := ⟨⟨0, hP.pos⟩⟩

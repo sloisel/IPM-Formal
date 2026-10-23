@@ -184,6 +184,9 @@ algorithm has an output; and every output $(x,\lambda)$ along any stages that en
 (\lean{Alg2AnyOut}) is strictly feasible with $\Pi_2(x,\lambda;\mu_0)\le\nu_{\min}^{1/2}\beta$
 and $\bn{u-u(\mu_0)}{u(\mu_0)}{2}\le\nu_{\min}^{1/2}\beta/(1-2\beta)$, and, for every $\bar\Lambda_\infty\ge1$ with
 $\beta\le1/(150\bar\Lambda_\infty^2)$, $\max_k\pi_k\le\beta$ and $\max_k\nrm{u_k-u_k(\mu_0)}{u_k(\mu_0)}\le\beta/(1-2\beta)\le1/(20\bar\Lambda_\infty)$.
+The last clause, in the form of the hypotheses of Theorem~\pref{t:main}(a) and (b) on the starting pair (the output lies in
+$\N_\infty(\beta;\mu_0)$, and within $1/(20\bar\Lambda_\infty)$ of every central point at $\mu_0$ when $\beta\le1/(150\bar\Lambda_\infty^2)$), is
+\lean{alg2\_start\_pair} in \lean{Formal/PerNode.lean}.
 \diff $\mu_0$ is any positive number (``given or computed''): the value (\pref{e:mu0}) is \lean{DefaultMu}, used
 where Algorithm~\pref{alg:pc} starts. The level bases enter through their ranges $V_i$.
 
@@ -195,7 +198,7 @@ where Algorithm~\pref{alg:pc} starts. The level bases enter through their ranges
 $c^\top x-c^\top x'\le c^\top x+\inner a\lambda=\inner\lambda u$ for every feasible $x'$.
 \diff The Lean assumes $0<\beta<1$, which every radius of the paper satisfies.
 
-\subsection{Lemma \pref{l:targetinf} (reducing the target)}
+\subsection{Lemma \pref{l:targetinf} (reducing $\mu$)}
 \leanp \lean{reducing\_target}.
 \transc Strictly feasible $(x,\lambda)$, $\mu>0$, $0\le\alpha<1$:
 $\Pi_\infty(x,\lambda;(1-\alpha)\mu)\le(\Pi_\infty(x,\lambda;\mu)+\alpha\sqrt{\vartheta_{\max}})/(1-\alpha)$, and the same with $\Pi_2$ and
@@ -212,20 +215,25 @@ classical $\ell^2$ estimates, which the paper cites in the remark after Theorem~
 \lean{one\_newton\_step\_n}, in the normalized units, and used by the proof of Theorem~\pref{t:classical}.
 
 \subsection{Lemma \pref{l:constants} (elementary properties)}
-\leanp \lean{stability\_elementary} (a), (b); \lean{speed\_on\_path} (c).
-\transc For $u\in\interior K$: (a) if $X\ne0$, every admissible bound of $\Lambda_\infty(u)$ is at least $1$; and,
-for every $X$, $\nu_{\min}^{-1/2}$ is admissible; (b) if $L$ is admissible for $\Lambda_\infty(u)$ then $\sqrt{\vartheta_{\max}}L$ is
-admissible for $\sigma_\infty(u)$, and $\bn{Q_uu}{u}{2}\le\sqrt{\bar\vartheta}$; (c) for a selection $x(\mu)$ of central
-points and $\mu>0$, $\sigma_\infty(u(\mu))=\bn{G(\mu\dot x(\mu))}{u(\mu)}{\infty}$.
-\diff None. The Lean proves the upper bound of (a), and (b), also for $X=0$, where $Q_u=0$ and
-$\Lambda_\infty(u)=0$. ``Which is $\sqrt n$ for the uniform weights'' is a remark.
+\leanp \lean{stability\_elementary}.
+\transc For $u\in\interior K$: (a) if $X\ne\{0\}$, every admissible bound of $\Lambda_\infty(u)$ is at least $1$; and,
+for every $X$, $\nu_{\min}^{-1/2}$ is admissible; (b) $\bn{Q_uu}{u}{2}\le\sqrt{\bar\vartheta}$; and, beyond the paper, if $L$ is
+admissible for $\Lambda_\infty(u)$ then $\sqrt{\vartheta_{\max}}L$ is admissible for the speed $\sigma_\infty(u)=\bn{Q_uu}{u}{\infty}$, an
+auxiliary quantity of the Lean (\lean{SpeedBound}, \lean{speed}) that the paper no longer names;
+\lean{speed\_on\_path} adds $\sigma_\infty(u(\mu))=\bn{G(\mu\dot x(\mu))}{u(\mu)}{\infty}$ for a selection $x(\mu)$ of
+central points.
+\diff None. The Lean proves the upper bound of (a), and (b), also for $X=\{0\}$, where $Q_u=0$ and
+$\Lambda_\infty(u)=0$. ``Which is $\sqrt n$ for the uniform weights'' is a remark. The speed and its bounds
+are what an earlier version of the paper stated.
 
 \subsection{Corollary \pref{c:step} (the two sources of the Newton step)}
 \leanp \lean{two\_sources}.
 \transc $(x,\lambda)\in\N_\infty(\beta;\mu)$, $\mu>0$, $0\le\alpha<1$, $\Delta x$ the Newton step towards $(1-\alpha)\mu$,
 $L$ admissible for $\Lambda_\infty(u)$, $s$ admissible for $\sigma_\infty(u)$:
 $\bn{G\Delta x}{u}{\infty}\le(L\beta+\alpha s)/(1-\alpha)$.
-\diff None.
+\diff The paper's bound $r_\infty\le\Lambda_\infty(u)(\beta+\alpha\sqrt{\vartheta_{\max}})/(1-\alpha)$ is the Lean's with
+$s=\sqrt{\vartheta_{\max}}L$ (\lean{speedBound\_of\_stabBound}); the paper proves it through Lemma~\pref{l:targetinf}
+instead, and the Lean's bound, in terms of the speed, is sharper.
 
 \subsection{Lemma \pref{l:propagation} (continuation of $\Lambda_\infty$)}
 \leanp \lean{continuation\_stab} (weights), \lean{continuation\_stab\_point} (points).
@@ -244,24 +252,25 @@ then $\rho\le\frac74\bar\Lambda_\infty\beta$.
 \diff None.
 
 \subsection{Theorem \pref{t:main} (the per-node bound)}
-\leanp \lean{per\_node\_bound\_a}, \lean{\_b}, \lean{\_c}, \lean{Formal/PerNode.lean}.
-\transc Common hypotheses: \lean{Standing}; $x_0$ strictly feasible; $\mu_0>0$; $\varepsilon>0$;
+\leanp \lean{per\_node\_bound\_a}, \lean{\_b}, \lean{\_c}, \lean{Formal/PerNode.lean}; from an output of
+Algorithm~\pref{alg:start}, \lean{per\_node\_bound\_a\_alg2} and \lean{per\_node\_bound\_b\_alg2}.
+\transc Common hypotheses: \lean{Standing}; $\mu_0>0$; $\varepsilon>0$;
 $L=\log(5\bar\vartheta\mu_0/(4\varepsilon))$ with $4\varepsilon\le5\bar\vartheta\mu_0$ in (b) and (c).
 
-(a) $\bar\Lambda_\infty\ge1$ and (\pref{e:hyp}) in bound form; $0<\beta\le1/(150\bar\Lambda_\infty^2)$; $0<\beta_c\le\beta$; a
-hierarchy; $s_0$ an output of Algorithm~\pref{alg:start} run from $x_0$ with the radii $\beta_c,\beta$ along any stages that
-end at $(J,\mu_0)$ (\lean{Alg2AnyOut}); $A$ finite, $A\subset(0,1)$, with an element at most $\beta/\sqrt{\vartheta_{\max}}$. Then every state reached by Algorithm~\pref{alg:main}
+(a) $\bar\Lambda_\infty\ge1$ and (\pref{e:hyp}) in bound form; $0<\beta\le1/(150\bar\Lambda_\infty^2)$; a starting state $s_0$
+with $\mu=\mu_0$, $(x_0,\lambda_0)\in\N_\infty(\beta;\mu_0)$, and $\bn{u_0-u(\mu_0)}{u(\mu_0)}{\infty}\le1/(20\bar\Lambda_\infty)$ for every
+central point $x(\mu_0)$; $A$ finite, $A\subset(0,1)$, with an element at most $\beta/\sqrt{\vartheta_{\max}}$. Then every state reached by Algorithm~\pref{alg:main}
 after $j$ iterations satisfies: if its gap exceeds $\varepsilon$, a step exists (it never fails);
 $(x_j,\lambda_j)\in\N_\infty(\beta;\mu_j)$; $\bn{u_j-u(\mu_j)}{u(\mu_j)}{\infty}\le1/(20\bar\Lambda_\infty)$; and $\frac32\bar\Lambda_\infty$ is
 admissible for $\Lambda_\infty(u_j)$.
 
-(b) $0<\beta\le1/4$; $0<\beta_c\le\beta$; a hierarchy; $s_0$ as in (a); $A$ finite, $A\subset(0,1)$, and
+(b) $0<\beta\le1/4$; a starting state $s_0$ with $\mu=\mu_0$ and $(x_0,\lambda_0)\in\N_\infty(\beta;\mu_0)$; $A$ finite, $A\subset(0,1)$, and
 $0<\alpha_0<1$ with $\alpha\ge\alpha_0$ for every $\alpha\in A$. Then every state after $j$ iterations satisfies
 $c^\top x_j-c^\top x'\le c^\top x_j+\inner a{\lambda_j}=\inner{\lambda_j}{u_j}\le(1+\beta)\bar\vartheta\mu_0(1-\alpha_0)^j$ for
 feasible $x'$, $j\le L/\alpha_0+1$, and, if its gap exceeds $\varepsilon$, $j+1\le L/\alpha_0+1$. The case
 $\alpha_0=\beta/\sqrt{\vartheta_{\max}}$, with the bound $\sqrt{\vartheta_{\max}}\beta^{-1}L+1$, is \lean{per\_node\_bound\_b\_min}.
 
-(c) $\bar\Lambda_\infty\ge1$ and (\pref{e:hyp}); $1/600\le\beta\le1/4$; $\beta_c>0$; a hierarchy; $A\subset(0,1)$ with
+(c) $x_0$ strictly feasible; $\bar\Lambda_\infty\ge1$ and (\pref{e:hyp}); $1/600\le\beta\le1/4$; $\beta_c>0$; a hierarchy; $A\subset(0,1)$ with
 $\{\alpha\in A:\alpha>\eta\}$ finite for every $\eta>0$. Then every state of Algorithm~\pref{alg:refine} reached after $c$ calls,
 $i$ iterations and $r$ re-centering steps has $c\le\Gamma$, $i\le800\sqrt{\vartheta_{\max}}\bar\Lambda_\infty^2L+\Gamma$ and
 $r\le\Gamma$, $\Gamma=\max(1,\lceil\log_4(600\bar\Lambda_\infty^2\beta)\rceil)$; and some run reaches a state whose
@@ -270,10 +279,11 @@ for every feasible $x'$.
 \diff The hypothesis $L\ge0$, now in the paper. The paper writes $\alpha_0=\inf A$: for the finite sets of
 Algorithm~\pref{alg:main}, its condition $\alpha_0\le\beta/\sqrt{\vartheta_{\max}}$ in (a) says that $A$ has an element at most $\beta/\sqrt{\vartheta_{\max}}$, as the
 Lean states it, and (b) holds in the Lean for every lower bound $0<\alpha_0<1$ of $A$, in particular for $\inf A$.
-In (a) and (b), $\mu_0$ is any positive value
-and $s_0$ any output of Algorithm~\pref{alg:start} along stages that end at $(J,\mu_0)$, which is the paper's ``the value of
-the last stage of Algorithm~\pref{alg:start}''; in (c), line~1 of Algorithm~\pref{alg:refine} runs Algorithm~\pref{alg:start} along any such stages
-(\lean{Alg3Reach}).
+In (c), line~1 of Algorithm~\pref{alg:refine} runs Algorithm~\pref{alg:start} along any stages that end at
+$(J,\mu_0)$ (\lean{Alg3Reach}), and $\mu_0$ is the value that the paper writes for the output of that line. The
+corollaries \lean{per\_node\_bound\_a\_alg2} and \lean{per\_node\_bound\_b\_alg2} state (a) and (b) from an output of
+Algorithm~\pref{alg:start} with the radius $\beta$, which satisfies the hypotheses on the starting pair by
+\lean{alg2\_start\_pair}, the last clause of Proposition~\pref{p:output}; the proof of (c) and Theorem~\pref{t:sharp} use them.
 (b) is proved without the hypotheses $\beta\le1/(150\bar\Lambda_\infty^2)$ and (\pref{e:hyp}), which the paper's proof of (c)
 needs when it applies (b) to the calls that fail. The condition on $A$ in (c) makes every $A_\beta$
 finite, as the search of Algorithm~\pref{alg:main} requires. The $\bar\sigma_\infty$ count that the paper stated in (c)
@@ -307,8 +317,10 @@ $\phi(x^{(i)})-\phi(\hat x_i)\le\bar b(w)+\nu_{\min}\beta_c^2$ for every strictl
 $\bar b(x)=\sum_k\nu_kb_k(x)$ (\lean{bbar}). (c) For a minimizer
 $\hat x$ of $\phi$ on $x_0+V$ and a strictly feasible $x\in x_0+V$ with $\phi(x)\le\phi(\hat x)+\Delta$:
 $\varpi(\bn{G(x-\hat x)}{\hat u}{\infty})\le\kappa_V(\hat u)^2\Delta$.
-\diff (b) and (c) are written with $\varpi$ instead of $\varpi^{-1}$ ($\varpi$ is increasing on $[0,\infty)$). In (b), the
-bound by $\bar b(w)+\nu_{\min}\beta_c^2$ holds for the minimizer of every level, not only of the levels $i\ge i'$.
+\diff (b) and (c) are written with $\varpi$ instead of $\varpi^{-1}$ ($\varpi$ is increasing on $[0,\infty)$). The paper's (b)
+states the gap and the distance to the minimizer of the level; the Lean also proves $\phi(x)-\phi(\hat x)\le\bar b(w)+\nu_{\min}\beta_c^2$
+for the minimizer $\hat x$ of any level and every strictly feasible $w\in x_0+V'$, and $\phi(x_0)-\phi(\hat x)\le\bar b(x_0)$ for the first
+stage, which an earlier version of the paper stated and used.
 
 \subsection{Theorem \pref{t:initial} (the multigrid initial phase)}
 \leanp \lean{multigrid\_initial\_phase\_a}, \lean{\_b} and \lean{\_c}, in the file \lean{Formal/Stages.lean}, with the
@@ -346,10 +358,11 @@ that end at $(J,\mu_0)$. (I) and (A) are stated at the central point, which is u
 \lean{maxNorm} and \lean{norm2} of $Gw+a-u(\mu)$ at $u(\mu)$. Otherwise none.
 
 \subsection{Euclidean conditions for the default stages (Section \pref{s:initial})}
-\leanp \lean{multigrid\_initial\_phase\_euclid}, \lean{Formal/Initial.lean}: the claims of the discussion that follows
-Theorem~\pref{t:initial} for the default stages at a fixed $\mu_0$, under Euclidean conditions: the stages on the levels above $i_0$ take $12+\ell$ steps each (``at a
-fixed $\mu$, (I) and (A) follow from Euclidean conditions''), and those up to $i_0$ take a number of steps independent of the
-problem (``the first stages'').
+\leanp \lean{multigrid\_initial\_phase\_euclid}, \lean{Formal/Initial.lean}, beyond the paper: the default stages at a fixed
+$\mu_0$ under Euclidean conditions, where the stages on the levels above $i_0$ take $12+\ell$ steps each and those up to $i_0$ take a
+number of steps independent of the problem. An earlier version of the paper sketched these claims after
+Theorem~\pref{t:initial} (``at a fixed $\mu$, (I) and (A) follow from Euclidean conditions''); the sketch was removed on 23 October
+2026, and the theorem has no counterpart in the paper.
 \transc Fixed: $K_0\subset\R^N$, $F_0$, $\vartheta_0$; compact $\mathcal K,\mathcal K'\subset\interior K_0$;
 $c_{\mathcal K}>0$, $C_{\mathcal K}$ with $c_{\mathcal K}|w|\le\nrm wu\le C_{\mathcal K}|w|$ for $u\in\mathcal K$; $C_I$, $C_A$, $\rho$;
 dimensions $m_i$, strictly increasing, with $m_{i+1}\le\rho m_i$; a level $i_0\ge1$ with
@@ -392,10 +405,10 @@ $\lambda(\mu)\to\lambda^*$ as $\mu\to0^+$; for $k\in\mathcal A$, $\mu\nu_k\kappa
 
 \subsection{Theorem \pref{t:layered} (the limit)}
 \leanp \lean{limit\_of\_stability}.
-\transc $X\ne0$, \lean{Standing}, Assumption~\pref{a:nondeg}, a selection $x(\mu)$: $\Lambda_\infty(u(\mu))$ converges to
+\transc $X\ne\{0\}$, \lean{Standing}, Assumption~\pref{a:nondeg}, a selection $x(\mu)$: $\Lambda_\infty(u(\mu))$ converges to
 \lean{lamZero} as $\mu\to0^+$ (here $\Lambda_\infty$ is \lean{stab}, the least admissible bound), and \lean{lamZero}
 lies between $\max(1,\Lambda^*)$ and $(1+\Lambda^{*2})^{1/2}$.
-\diff The hypothesis $X\ne0$, now in the paper. The paper states that $\Lambda_\infty(u(\mu))$ converges, so that
+\diff The hypothesis $X\ne\{0\}$, now in the paper. The paper states that $\Lambda_\infty(u(\mu))$ converges, so that
 the limit superior $\Lambda_0$ of (\pref{e:lzero}) is a limit, and gives its value; the Lean states the convergence to that
 value, which is the same statement.
 
@@ -437,10 +450,12 @@ of regular gradients: there are $\delta>0$, $\bar\mu>0$ such that the closed $\d
 of regular gradients; there are $\kappa$, locally constant on $\mathcal R_\delta$, and $\chi$ on $\mathcal R_\delta\times[0,\bar\mu]$, $C^2$ in $q$
 for every $\mu$, with $\mu\mapsto\nabla_q\chi$ differentiable, and with $\chi$, $\nabla_q\chi$, $\nabla_q^2\chi$ and $\partial_\mu\nabla_q\chi$
 jointly continuous, such that $g(q;\mu)=\mathcal E(q)-\kappa(q)\mu\log\mu+\mu\chi(q,\mu)$ on $\mathcal R_\delta\times(0,\bar\mu]$; and there
-are $L_1,L_2$ with the three bounds of the paper on $\mathcal R_\delta\times(0,\bar\mu]$.
+are $L_1,L_2$ with the two bounds of the paper and $|\partial_\mu\nabla g(q;\mu)|\le L_1$ on $\mathcal R_\delta\times(0,\bar\mu]$.
 \diff The hypothesis $(-1,0,0)\notin K_0$, which makes $\mathcal E$ finite; in the paper it follows from the strict
 dual feasibility of Section~\pref{s:varproblems}, and in the Lean it is derived from \lean{Standing} wherever the lemma
-is applied (\lean{SlackHyp.energyHyp}).
+is applied (\lean{SlackHyp.energyHyp}). The differentiability of $\nabla_q\chi$ in $\mu$, the continuity of
+$\partial_\mu\nabla_q\chi$ and the bound $|\partial_\mu\nabla g|\le L_1$ are beyond the paper, which an earlier version stated
+and never used.
 
 \subsection{Theorem \pref{t:endpath} (the end of the path)}
 \leanp \lean{end\_of\_path}.
@@ -452,7 +467,9 @@ $\omega_k>0$, every solution $x^*$ with $q^*_k\in\mathcal R$, and every selectio
 $0<\mu\le\mu_1=c_0\omega_\nu/(\Lambda^*(1+\Lambda^*))$, $\max_k|q_k(\mu)-q^*_k|\le3\Lambda^*L_1\mu/(2\lambda_-\omega_\nu)$ and $1+\frac32\Lambda^*$ is
 admissible for $\Lambda_\infty(u(\mu))$; and for $0<\mu_0\le\mu_1$,
 $\max(1,\Lambda^*)\le\sup_{0<\mu\le\mu_0}\Lambda_\infty(u(\mu))\le1+\frac32\Lambda^*$.
-\diff The constants are any constants with the properties that Lemma~\pref{l:smoothing} provides. The paper's lower bound on
+\diff The constants are any constants with the properties that Lemma~\pref{l:smoothing} provides. The distance bound
+$\max_k|q_k(\mu)-q^*_k|\le3\Lambda^*L_1\mu/(2\lambda_-\omega_\nu)$, a step of the paper's proof, is stated by the Lean and no
+longer by the paper. The paper's lower bound on
 the supremum is $\Lambda_0$, its limit, and the Lean's is $\max(1,\Lambda^*)\le\Lambda_0$. The paper's last sentence, in
 terms of $\Lambda_0$ alone ($\mu_1\ge c_0\omega_\nu/(2\Lambda_0^2)$ and $\sup_{0<\mu\le\mu_0}\Lambda_\infty(u(\mu))\le\frac52\Lambda_0$ for
 $\mu_0\le\mu_1$), follows from the Lean's statement and Lemma~\pref{l:limitreg} by $\Lambda^*\le\Lambda_0\le1+\Lambda^*$, and is not
@@ -671,7 +688,7 @@ has a certificate satisfies the same, with $x$ strictly feasible.
 
 \begin{itemize}
 \item Hypotheses that exclude degenerate cases, now written in the paper: $\varepsilon\le(1+\beta)\bar\vartheta\mu_0$
-(Theorem~\pref{t:classical}); $\varepsilon\le5\bar\vartheta\mu_0/4$ (Theorem~\pref{t:main}(b), (c), Theorem~\pref{t:mesh2d}); $X\ne0$ (Lemma~\pref{l:constants}(a),
+(Theorem~\pref{t:classical}); $\varepsilon\le5\bar\vartheta\mu_0/4$ (Theorem~\pref{t:main}(b), (c), Theorem~\pref{t:mesh2d}); $X\ne\{0\}$ (Lemma~\pref{l:constants}(a),
 Theorem~\pref{t:layered}); an interior vertex (Theorem~\pref{t:mesh1d}(b), Theorem~\pref{t:mesh2d}). In the Lean only: $L\ge0$ in
 Lemma~\pref{l:reduction}(ii).
 \item The $\bar\sigma_\infty$ count of Theorem~\pref{t:main}(c), the second count of Theorem~\pref{t:mesh2d} and Lemma~6.6,

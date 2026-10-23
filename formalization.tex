@@ -41,8 +41,8 @@ Lemmas \pref{l:gapinf}--\pref{l:distance}, Corollary \pref{c:step}, Theorem \pre
 Algorithm \pref{alg:pc}: support bound (\pref{e:support}), certificate, soundness & done\\
 Theorem \pref{t:main}(c): counts, termination, output & done\\
 Theorem \pref{t:main}, the $\bar\sigma$ count & deleted (last section)\\
-Section \pref{s:initial} (Lemmas \pref{l:level}, \pref{l:levelstart}, Theorem \pref{t:initial} along stages, Euclidean conditions) & done\\
-Lemma \pref{l:nondeg}, Theorem \pref{t:layered} (with $X\ne0$) & done\\
+Section \pref{s:initial} (Lemmas \pref{l:level}, \pref{l:levelstart}, Theorem \pref{t:initial} along stages); Euclidean conditions, beyond the paper & done\\
+Lemma \pref{l:nondeg}, Theorem \pref{t:layered} (with $X\ne\{0\}$) & done\\
 Section \pref{s:varprob} (Lemma \pref{l:reduction} with $L\ge0$; Lemmas \pref{l:limitreg}--\pref{l:smoothing}; Theorem \pref{t:endpath}; Lemma 6.6 deleted) & done\\
 Proposition \pref{p:1d}, Lemma \pref{l:green} & done\\
 Theorem \pref{t:mesh2d} (with $m\ge1$) & done\\
@@ -199,10 +199,10 @@ then $Gz'-Gz=Q_{\widetilde W}b$: nodewise
 $\widetilde W(G(z'-z)-b)=\widetilde W(Gz'-v)-W(Gz-v)$, and both terms are $\Theta$-orthogonal to $\range G$.
 
 \paragraph{The fixed point.}  With $\Lambda'=\Lambda_\infty(\widetilde W)$ the chain of the paper gives
-$\Lambda'\le a^2(L+\Lambda'(a^2-1)(1+L))$.  If $X\ne0$ then $L\ge1$, so $\rho\le\rho L\le1/20$,
+$\Lambda'\le a^2(L+\Lambda'(a^2-1)(1+L))$.  If $X\ne\{0\}$ then $L\ge1$, so $\rho\le\rho L\le1/20$,
 $a\le20/19$, $a^2-1=a^2\rho(2-\rho)\le2\rho a^2$, and $(a^2-1)(1+L)\le4a^2\rho L\le a^2/5$; with
 $s=a^2\le400/361$ this gives $\Lambda'(1-s^2/5)\le sL\le\frac32(1-s^2/5)L$ because
-$0.3s^2+s\le1.5$.  If $X=0$ every projection vanishes and the claim reduces to $L\ge0$ when some
+$0.3s^2+s\le1.5$.  If $X=\{0\}$ every projection vanishes and the claim reduces to $L\ge0$ when some
 $\|v\|_{W,\infty}>0$.
 
 \section{Proposition \pref{p:path}}
@@ -263,8 +263,10 @@ Armijo at small powers of $\frac12$, the least such power), and $(B-m)(J+1)+(J-i
 
 \paragraph{Stages.}  The count is that of the default stages.  The bounds on the output use only the
 last stage, whose loop on $V_J=X$ stops at $\mu_0$ with $\delta\le\beta$, so they hold along any stages that end at
-$(J,\mu_0)$ (\texttt{Alg2AnyOut}); so do Theorem \pref{t:main}, whose Algorithm~\pref{alg:main} starts from such an output, and
-Algorithm~\pref{alg:refine}, whose line~1 runs Algorithm~\pref{alg:start} along any such stages.
+$(J,\mu_0)$ (\texttt{Alg2AnyOut}); so does Algorithm~\pref{alg:refine}, whose line~1 runs Algorithm~\pref{alg:start} along any such
+stages.  Theorem \pref{t:main}(a) and (b) assume only that the starting pair lies in $\N_\infty(\beta;\mu_0)$, and for (a)
+within $1/(20\bar\Lambda_\infty)$ of $u(\mu_0)$ in the per-node norm; \texttt{alg2\_start\_pair} shows that such an output
+satisfies both, and \texttt{per\_node\_bound\_a\_alg2}, \texttt{per\_node\_bound\_b\_alg2} state (a) and (b) for it.
 
 \section{Theorem \pref{t:initial}}
 
@@ -312,11 +314,12 @@ dimension condition directly, and the short step from $1/\mu_{s+1}\le1/\mu_s+\de
 (\texttt{short\_step\_of}); after the stage $K+1$, $\mu=\mu_0$ and the stages are changes of level.  The count is
 $S-1=K+J-i(\mu_0)\le J+1/(\delta\mu_0)$, from $\lceil x\rceil<x+1$.
 
-\section{Euclidean conditions (Section \pref{s:initial})}
+\section{Euclidean conditions (beyond the paper)}
 
 \texttt{multigrid\_initial\_phase\_euclid} is the form of Theorem \pref{t:initial} that preceded the stages: the default
-stages at a fixed $\mu_0$, under the Euclidean conditions (H1)--(H4) that the paper describes after
-Theorem \pref{t:initial} (``at a fixed $\mu$, (I) and (A) follow from Euclidean conditions'').
+stages at a fixed $\mu_0$, under the Euclidean conditions (H1)--(H4) that an earlier version of the paper sketched after
+Theorem \pref{t:initial} (``at a fixed $\mu$, (I) and (A) follow from Euclidean conditions''); the sketch was removed on 23
+October 2026, and the theorem is now beyond the paper.
 The constant $C$ of the theorem comes before the problems, so the compactness constants are taken
 first: if $K_0$ is a regular cone with barrier $F_0$ (otherwise no problem satisfies the standing
 hypotheses and there is nothing to prove), $\mathcal K'$ gives $c'\le C'$ with
@@ -357,7 +360,7 @@ central path, and Theorem~\pref{t:layered} identifies it with the norm of $(\zet
 \texttt{lamZero} is that norm with the normal components optimized out, $\zeta_k^2=\nu_k-\|w_k\|_{B_k}^2$, and
 \texttt{limit\_of\_stability} proves that $\Lambda_\infty(u(\mu))$ converges to it, which identifies the two.
 
-\emph{Edge case.} If $\mathcal A=\emptyset$, (c) forces $X=0$, and then \texttt{lamZero} (a maximum over $\mathcal A$) is
+\emph{Edge case.} If $\mathcal A=\emptyset$, (c) forces $X=\{0\}$, and then \texttt{lamZero} (a maximum over $\mathcal A$) is
 $0$ in the formal definitions while the paper claims $\Lambda_0\ge1$; the statement gets the hypothesis
 that $X$ is nontrivial (equivalently $\mathcal A\ne\emptyset$).
 
@@ -532,7 +535,7 @@ $O(\log^2n\log(1/\varepsilon))$.
 The Lean statements differ from the paper's only by the following hypotheses, now also written in
 the paper: Theorem~\pref{t:classical}, $\varepsilon\le(1+\beta)\bar\vartheta\mu_0$; Theorem~\pref{t:main}(b,c) and 7.5,
 $\varepsilon\le5\bar\vartheta\mu_0/4$ ($L\ge0$); Lemma~\pref{l:constants}(a) (its lower bound only, in the Lean) and
-Theorem~\pref{t:layered}, $X\ne0$; Theorems~7.3(b) and 7.5, at least one
+Theorem~\pref{t:layered}, $X\ne\{0\}$; Theorems~7.3(b) and 7.5, at least one
 interior vertex ($V_h^0\ne0$).  Lemma~\pref{l:reduction}(ii) carries $0\le L$ in its bound form, which the paper's
 formulation with $\Lambda_{\infty,\mathcal Q}\ge0$ does not need.  Status: no \texttt{sorry}; every constant of
 the namespace \texttt{IPM} depends on \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound} only

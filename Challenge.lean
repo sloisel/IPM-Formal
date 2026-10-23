@@ -274,7 +274,10 @@ def decrement (μ : ℝ) (x d : X) : ℝ := Real.sqrt (-P.gradPhi μ x d)
 def newtonDual (μ : ℝ) (x d : X) : P.Y :=
   fun k => -(μ * P.θ k) • (gradient (P.F k) (P.u x k) + hessOp (P.F k) (P.u x k) (P.G k d))
 
-/-! ### The stability constant and the speed (Definition `d:constants` and Section `s:continuation`)
+/-! ### The stability constant (Definition `d:constants` and Section `s:continuation`)
+
+The speed `σ_∞(y)` below is an auxiliary quantity of the Lean, which the paper bounds by
+`√ϑ_max Λ_∞(y)` through Lemma `l:targetinf`.
 -/
 
 /-- The quadratic form `vᵀ Θ W v`. -/
@@ -684,8 +687,6 @@ structure EndConstants (K0 : Set (EuclideanSpace ℝ (Fin (d + 2))))
     (δ μbar L1 L2 lam L3 : ℝ) : Prop where
   pos : 0 < δ ∧ 0 < μbar ∧ 0 < lam
   regular : ∀ q ∈ Metric.cthickening δ R, IsRegularGradient K0 F0 q
-  dmu : ∀ q ∈ Metric.cthickening δ R, ∀ μ, 0 < μ → μ ≤ μbar →
-    ‖deriv (fun μ' => gradient (smoothedEnergy K0 F0 μ') q) μ‖ ≤ L1
   grad : ∀ q ∈ Metric.cthickening δ R, ∀ μ, 0 < μ → μ ≤ μbar →
     ‖gradient (smoothedEnergy K0 F0 μ) q - gradient (energy K0) q‖ ≤ L1 * μ
   hessCmp : ∀ q ∈ Metric.cthickening δ R, ∀ μ, 0 < μ → μ ≤ μbar → ∀ v,
@@ -759,16 +760,19 @@ variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [FiniteDimension
 
 /-- **Theorem `t:main` (a): the per-node bound.** Suppose `Λ_∞(u(μ)) ≤ Λ̄` for `0 < μ ≤ μ₀` (e:hyp),
 `Λ̄ ≥ 1`, and run Algorithm `alg:main` with a radius `β ≤ 1/(150 Λ̄²)` and a finite set `A ⊆ (0, 1)`
-of reductions containing an element at most `β/√ϑ_max`, from the output of Algorithm `alg:start` run
-from `x₀` with the radius `β`, any levels and any `β_c ≤ β`. Then Algorithm `alg:main` never fails,
-and every pair `(x_j, λ_j)` it produces lies in `N_∞(β; μ_j)`, within `1/(20 Λ̄)` of the central
-point `u(μ_j)` in the local maximum norm, and has `Λ_∞(u_j) ≤ (3/2) Λ̄`. -/
-theorem per_node_bound_a (P : ConicProgram X) (hP : P.Standing) {x₀ : X} (hx₀ : P.Interior x₀)
-    {μ₀ Λbar β βc ε : ℝ} (hμ₀ : 0 < μ₀) (hΛ : 1 ≤ Λbar)
+of reductions containing an element at most `β/√ϑ_max`, from a pair `(x₀, λ₀) ∈ N_∞(β; μ₀)` within
+`1/(20 Λ̄)` of the central point `u(μ₀)` in the local maximum norm. Then Algorithm `alg:main` never
+fails, and every pair `(x_j, λ_j)` it produces lies in `N_∞(β; μ_j)`, within `1/(20 Λ̄)` of the
+central point `u(μ_j)` in the local maximum norm, and has `Λ_∞(u_j) ≤ (3/2) Λ̄`. The output of
+Algorithm `alg:start` with the radius `β` is such a pair (`per_node_bound_a_alg2`). -/
+theorem per_node_bound_a (P : ConicProgram X) (hP : P.Standing)
+    {μ₀ Λbar β ε : ℝ} (hμ₀ : 0 < μ₀) (hΛ : 1 ≤ Λbar)
     (hpath : ∀ μ, 0 < μ → μ ≤ μ₀ → ∀ x, P.IsCentral μ x → P.StabBound (P.u x) Λbar)
-    (hβ : 0 < β) (hβΛ : β ≤ 1 / (150 * Λbar ^ 2)) (hβc : 0 < βc) (hβcβ : βc ≤ β) (hε : 0 < ε)
-    {V : ℕ → Submodule ℝ X} {J : ℕ} (hV : IsHierarchy V J) {m : ℕ} {s₀ : P.State}
-    (hs₀ : P.Alg2AnyOut V J βc β μ₀ x₀ m s₀) {A : Set ℝ} (hA : A.Finite) (hA01 : A ⊆ Set.Ioo 0 1)
+    (hβ : 0 < β) (hβΛ : β ≤ 1 / (150 * Λbar ^ 2)) {s₀ : P.State} (hs₀μ : s₀.μ = μ₀)
+    (hs₀N : P.InNbhd β μ₀ s₀.x s₀.l)
+    (hs₀D : ∀ xbar, P.IsCentral μ₀ xbar →
+      P.maxNorm (P.u xbar) (P.u s₀.x - P.u xbar) ≤ 1 / (20 * Λbar))
+    {A : Set ℝ} (hA : A.Finite) (hA01 : A ⊆ Set.Ioo 0 1)
     (hAsmall : ∃ α ∈ A, α ≤ β / Real.sqrt P.ϑmax) :
     ∀ j s, P.Reach β ε A s₀ j s →
       (ε < P.gap s.x s.l → ∃ s', P.Step β A s s') ∧ P.InNbhd β s.μ s.x s.l ∧
@@ -778,17 +782,18 @@ theorem per_node_bound_a (P : ConicProgram X) (hP : P.Standing) {x₀ : X} (hx�
   sorry
 
 /-- **Theorem `t:main` (b): the per-node bound.** Run Algorithm `alg:main` with a radius `0 < β ≤
-1/4` and a finite set `A ⊆ (0, 1)` of reductions that are all at least `α₀ ∈ (0, 1)`, from the
-output of Algorithm `alg:start` with the radius `β`. Then `cᵀx_j - c_opt ≤ cᵀx_j + ⟨a, λ_j⟩ = ⟨λ_j,
+1/4` and a finite set `A ⊆ (0, 1)` of reductions that are all at least `α₀ ∈ (0, 1)`, from a pair
+`(x₀, λ₀) ∈ N_∞(β; μ₀)`, such as the output of Algorithm `alg:start` with the radius `β`
+(`per_node_bound_b_alg2`). Then `cᵀx_j - c_opt ≤ cᵀx_j + ⟨a, λ_j⟩ = ⟨λ_j,
 u_j⟩ ≤ (1 + β) ϑ̄ μ₀ (1 - α₀)^j` for every `j`, and Algorithm `alg:main` returns or fails after at
 most `L/α₀ + 1` iterations, a failed search included, where `L = log(5 ϑ̄ μ₀ / (4 ε))`: a state
 reached after `j` iterations from which another iteration starts has `j + 1` below the bound. (The
 hypothesis `4ε ≤ 5 ϑ̄ μ₀`, that is `L ≥ 0`, excludes the case in which the algorithm returns at
 once.) For `α₀ = β/√ϑ_max` the bound is `√ϑ_max β⁻¹ L + 1` (`per_node_bound_b_min`). -/
-theorem per_node_bound_b (P : ConicProgram X) (hP : P.Standing) {x₀ : X} (hx₀ : P.Interior x₀)
-    {μ₀ β βc ε : ℝ} (hμ₀ : 0 < μ₀) (hβ : 0 < β) (hβ4 : β ≤ 1 / 4) (hβc : 0 < βc) (hβcβ : βc ≤ β)
-    (hε : 0 < ε) (hεμ : 4 * ε ≤ 5 * P.ϑbar * μ₀) {V : ℕ → Submodule ℝ X} {J : ℕ}
-    (hV : IsHierarchy V J) {m : ℕ} {s₀ : P.State} (hs₀ : P.Alg2AnyOut V J βc β μ₀ x₀ m s₀)
+theorem per_node_bound_b (P : ConicProgram X) (hP : P.Standing)
+    {μ₀ β ε : ℝ} (hμ₀ : 0 < μ₀) (hβ : 0 < β) (hβ4 : β ≤ 1 / 4)
+    (hε : 0 < ε) (hεμ : 4 * ε ≤ 5 * P.ϑbar * μ₀) {s₀ : P.State} (hs₀μ : s₀.μ = μ₀)
+    (hs₀N : P.InNbhd β μ₀ s₀.x s₀.l)
     {A : Set ℝ} (hA : A.Finite) (hA01 : A ⊆ Set.Ioo 0 1) {a₀ : ℝ} (ha0 : 0 < a₀) (ha1 : a₀ < 1)
     (hAlb : ∀ α ∈ A, a₀ ≤ α) :
     ∀ j s, P.Reach β ε A s₀ j s →
@@ -850,12 +855,12 @@ variable {d : ℕ}
 `L₃`, there is `c₀ > 0`, depending only on them, with the following property. Let every `q*_k` lie
 in a compact set `R` of regular gradients with these constants (`EndConstants`), and let `Λ* =
 Λ_{∞,𝒬}(W*)` (Lemma `l:limitreg`). Then at the points of the central path with `μ ≤ μ₁ = c₀ ω_θ /
-(Λ*(1 + Λ*))`, `max_k |q_k(μ) - q*_k| ≤ 3 Λ* L₁ μ / (2 λ₋ ω_θ)` and `Λ_∞(u(μ)) ≤ 1 + (3/2) Λ*`. In
-particular, for every `μ₀ ≤ μ₁` the supremum of `Λ_∞(u(μ))` over `0 < μ ≤ μ₀` lies between `Λ₀` and
-`1 + (3/2) Λ*`, and (e:hyp) holds with `Λ̄ = 1 + (3/2) Λ*`; in terms of `Λ₀` alone, `μ₁ ≥ c₀ ω_θ /
-(2 Λ₀²)` and the supremum is at most `(5/2) Λ₀`. The Lean states the lower bound as `max(1, Λ*)`,
-which is at most `Λ₀` (Lemma `l:limitreg`), and leaves the two consequences in `Λ₀` to the reader.
--/
+(Λ*(1 + Λ*))`, `Λ_∞(u(μ)) ≤ 1 + (3/2) Λ*`. In particular, for every `μ₀ ≤ μ₁` the supremum of
+`Λ_∞(u(μ))` over `0 < μ ≤ μ₀` lies between `Λ₀` and `1 + (3/2) Λ*`, and (e:hyp) holds with `Λ̄ = 1 +
+(3/2) Λ*`; in terms of `Λ₀` alone, `μ₁ ≥ c₀ ω_θ / (2 Λ₀²)` and the supremum is at most `(5/2) Λ₀`.
+The Lean also states the distance bound `max_k |q_k(μ) - q*_k| ≤ 3 Λ* L₁ μ / (2 λ₋ ω_θ)` for `μ ≤
+μ₁`, a step of the paper's proof; it states the lower bound as `max(1, Λ*)`, which is at most `Λ₀`
+(Lemma `l:limitreg`), and leaves the two consequences in `Λ₀` to the reader. -/
 theorem end_of_path (δ μbar L1 L2 lam L3 : ℝ) :
     ∃ c₀ > 0, ∀ (K0 : Set (EuclideanSpace ℝ (Fin (d + 2))))
       (F0 : EuclideanSpace ℝ (Fin (d + 2)) → ℝ) (ϑ0 : ℝ) (R : Set (EuclideanSpace ℝ (Fin d))),

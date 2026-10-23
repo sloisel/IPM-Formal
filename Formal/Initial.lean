@@ -1798,9 +1798,9 @@ theorem multigrid_initial_phase_euclid_n {N₀ : ℕ} (K0 : Set (EuclideanSpace 
     push_cast at hmj
     linarith
 
-/-- **The default stages under Euclidean conditions at a fixed `μ₀`**, as discussed after Theorem
-`t:initial` in Section `s:initial` (Theorem `t:initial` itself is formalized in
-`Formal/Stages.lean`). Consider the conic programs with the same cone `K₀ ⊆ ℝ^N` and barrier `F₀` at
+/-- **The default stages under Euclidean conditions at a fixed `μ₀`**, beyond the paper: an earlier
+version sketched these claims after Theorem `t:initial` in Section `s:initial` (Theorem `t:initial`
+itself is formalized in `Formal/Stages.lean`). Consider the conic programs with the same cone `K₀ ⊆ ℝ^N` and barrier `F₀` at
 every node, with levels `V 1 ⊆ ⋯ ⊆ V J = X` of dimensions `m i` that increase with `i`, depend only
 on `i` and satisfy `m (i + 1) ≤ ρ m i`, and suppose, with constants independent of the problem:
 (H1) the nodal values of `u° = u(μ₀)` and of every `û_i = Gx̂_i + a` lie in a compact set

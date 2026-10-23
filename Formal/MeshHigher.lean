@@ -81,7 +81,7 @@ variable {K0 : Set (EuclideanSpace ℝ (Fin (d + 2)))} {F0 : EuclideanSpace ℝ 
 lemma hessOp_energy_posDef {R : Set (EuclideanSpace ℝ (Fin d))} {δ μbar L1 L2 lam L3 : ℝ}
     (hEC : EndConstants K0 F0 R δ μbar L1 L2 lam L3) (hE : EnergyHyp K0)
     {q : EuclideanSpace ℝ (Fin d)} (hq : q ∈ R) : IsPosDef (hessOp (energy K0) q) := by
-  obtain ⟨⟨hδ, hμbar, hlam⟩, hregδ, -, -, -, heig, -⟩ := hEC
+  obtain ⟨⟨hδ, hμbar, hlam⟩, hregδ, -, -, heig, -⟩ := hEC
   have hRδ : R ⊆ cthickening δ R := self_subset_cthickening R
   have hC2 : ContDiffAt ℝ 2 (energy K0) q :=
     (hE.contDiffAt_energy (F0 := F0) (hregδ _ (hRδ hq))).of_le (by norm_num)

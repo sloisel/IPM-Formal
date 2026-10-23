@@ -29,8 +29,8 @@ section MainHelpers
 
 variable {P : ConicProgram X}
 
-/-- A speed bound from a stability bound, `σ_∞(y) ≤ √ϑ_max Λ_∞(y)` (Lemma `l:constants`(b)), without
-the nontriviality of `X`. -/
+/-- A speed bound from a stability bound, `σ_∞(y) ≤ √ϑ_max Λ_∞(y)` (the third conjunct of
+`stability_elementary`), without the nontriviality of `X`. -/
 lemma speedBound_of_stabBound (hP : P.Standing) {y : P.Y} (hy : ∀ k, y k ∈ interior (P.K k))
     {L : ℝ} (hL : P.StabBound y L) : P.SpeedBound y (Real.sqrt P.ϑmax * L) := fun z hz =>
   calc P.maxNorm y (P.Gv z) ≤ L * P.wMax (P.H y) y := hL y z hz
@@ -164,10 +164,10 @@ lemma count_numeric {ε β ϑ μ₀ a : ℝ} (j : ℕ) (hε : 0 < ε) (hβ4 : β
 
 /-- **One iteration of Algorithm `alg:main` under the hypotheses of Theorem `t:main` (a).** If the
 state lies in `N_∞(β; μ)` within `1/(20 Λ̄)` of the central point `u(μ)` and `μ ≤ μ₀`, then `Λ_∞(u)
-≤ (3/2) Λ̄`, every reduction `α ∈ A` with `α ≤ Λ̄β/σ̄`, `σ̄ = √ϑ_max Λ̄`, passes the test, a step
-exists, and every step leads to a state with the same properties. The speed at the iterate is
-bounded through `Λ_∞(u)` (Lemma `l:constants` (b)), and the last part is the continuity argument
-over the targets `μ' ∈ [(1 - α)μ, μ]`. -/
+≤ (3/2) Λ̄`, every reduction `α ∈ A` with `α ≤ β/√ϑ_max` passes the test, a step exists, and every
+step leads to a state with the same properties. The speed at the iterate is bounded through
+`Λ_∞(u)` (`speedBound_of_stabBound`), and the last part is the continuity argument over the targets
+`μ' ∈ [(1 - α)μ, μ]`. -/
 lemma main_step (hP : P.Standing) {μ₀ Λbar β : ℝ} (hΛ : 1 ≤ Λbar)
     (hpath : ∀ μ, 0 < μ → μ ≤ μ₀ → ∀ x, P.IsCentral μ x → P.StabBound (P.u x) Λbar)
     (hβ : 0 < β) (hβΛ : β ≤ 1 / (150 * Λbar ^ 2))
@@ -233,7 +233,7 @@ lemma main_step (hP : P.Standing) {μ₀ Λbar β : ℝ} (hΛ : 1 ≤ Λbar)
     have hσ'1 : Real.sqrt P.ϑmax ≤ σ' := by
       rw [hσ']; exact le_mul_of_one_le_right (Real.sqrt_nonneg _) hΛ
     have hσ'0 : 0 < σ' := by linarith
-    -- the speed at the iterate, through its stability constant (Lemma `l:constants` (b))
+    -- the speed at the iterate, through its stability constant (`speedBound_of_stabBound`)
     have hsj : P.SpeedBound (P.u x) (3 / 2 * σ') := by
       have := speedBound_of_stabBound hP hx hLj
       rwa [show Real.sqrt P.ϑmax * (3 / 2 * Λbar) = 3 / 2 * σ' by rw [hσ']; ring] at this
@@ -377,18 +377,76 @@ lemma main_step (hP : P.Standing) {μ₀ Λbar β : ℝ} (hΛ : 1 ≤ Λbar)
   obtain ⟨t, ht, hteq⟩ := intermediate_value_Icc' hμpμ hgcont ⟨hgμ.le, hgt.le⟩
   exact absurd hteq (ne_of_lt (himp t ht (le_of_eq hteq)))
 
+/-- **The starting pair of Theorem `t:main`, from Proposition `p:output`.** The output of
+Algorithm `alg:start` with the radius `β ≤ 1/4`, along any stages that end at `(J, μ₀)`, has `μ =
+μ₀` and lies in `N_∞(β; μ₀)`, and, if `β ≤ 1/(150 Λ̄²)` with `Λ̄ ≥ 1`, it lies within `1/(20 Λ̄)` of
+every central point at `μ₀` in the local maximum norm: these are the hypotheses of Theorem `t:main`
+(a) and (b) on the starting pair. -/
+lemma alg2_start_pair (hP : P.Standing) {x₀ : X} (hx₀ : P.Interior x₀) {μ₀ β βc : ℝ}
+    (hμ₀ : 0 < μ₀) (hβc : 0 < βc) (hβcβ : βc ≤ β) (hβ4 : β ≤ 1 / 4) {V : ℕ → Submodule ℝ X}
+    {J : ℕ} (hV : IsHierarchy V J) {m : ℕ} {s₀ : P.State}
+    (hs₀ : P.Alg2AnyOut V J βc β μ₀ x₀ m s₀) :
+    s₀.μ = μ₀ ∧ P.InNbhd β μ₀ s₀.x s₀.l ∧
+      ∀ Λbar : ℝ, 1 ≤ Λbar → β ≤ 1 / (150 * Λbar ^ 2) → ∀ xbar, P.IsCentral μ₀ xbar →
+        P.maxNorm (P.u xbar) (P.u s₀.x - P.u xbar) ≤ 1 / (20 * Λbar) := by
+  obtain ⟨xc0, hxc0⟩ := ((central_path P hP).1 μ₀ hμ₀).exists
+  obtain ⟨hsf, hπ2, -, -⟩ :=
+    (initial_phase_output_n P hP hV hβc hβcβ hβ4 hμ₀ hx₀ hxc0).2.2 m s₀ hs₀
+  refine ⟨hs₀.mu_eq, ⟨hsf, fun k => (prox_le_proxTwo hP _ _ _ k).trans hπ2⟩, ?_⟩
+  intro Λbar hΛ hβΛ xbar hxbar
+  obtain ⟨-, -, -, h4⟩ :=
+    (initial_phase_output P hP hV hβc hβcβ hβ4 hμ₀ hx₀ hxbar).2.2 m s₀ hs₀
+  obtain ⟨-, h5, h6⟩ := h4 Λbar hΛ hβΛ
+  exact h5.trans h6
+
 end MainHelpers
 
 /-! ### The per-node bound (Theorem `t:main`) -/
 
 /-- **Theorem `t:main` (a): the per-node bound.** Suppose `Λ_∞(u(μ)) ≤ Λ̄` for `0 < μ ≤ μ₀` (e:hyp),
 `Λ̄ ≥ 1`, and run Algorithm `alg:main` with a radius `β ≤ 1/(150 Λ̄²)` and a finite set `A ⊆ (0, 1)`
-of reductions containing an element at most `β/√ϑ_max`, from the output of Algorithm `alg:start` run
-from `x₀` with the radius `β`, any levels and any `β_c ≤ β`. Then Algorithm `alg:main` never fails,
-and every pair `(x_j, λ_j)` it produces lies in `N_∞(β; μ_j)`, within `1/(20 Λ̄)` of the central
-point `u(μ_j)` in the local maximum norm, and has `Λ_∞(u_j) ≤ (3/2) Λ̄`. -/
-theorem per_node_bound_a (P : ConicProgram X) (hP : P.Standing) {x₀ : X} (hx₀ : P.Interior x₀)
-    {μ₀ Λbar β βc ε : ℝ} (hμ₀ : 0 < μ₀) (hΛ : 1 ≤ Λbar)
+of reductions containing an element at most `β/√ϑ_max`, from a pair `(x₀, λ₀) ∈ N_∞(β; μ₀)` within
+`1/(20 Λ̄)` of the central point `u(μ₀)` in the local maximum norm. Then Algorithm `alg:main` never
+fails, and every pair `(x_j, λ_j)` it produces lies in `N_∞(β; μ_j)`, within `1/(20 Λ̄)` of the
+central point `u(μ_j)` in the local maximum norm, and has `Λ_∞(u_j) ≤ (3/2) Λ̄`. The output of
+Algorithm `alg:start` with the radius `β` is such a pair (`per_node_bound_a_alg2`). -/
+theorem per_node_bound_a (P : ConicProgram X) (hP : P.Standing)
+    {μ₀ Λbar β ε : ℝ} (hμ₀ : 0 < μ₀) (hΛ : 1 ≤ Λbar)
+    (hpath : ∀ μ, 0 < μ → μ ≤ μ₀ → ∀ x, P.IsCentral μ x → P.StabBound (P.u x) Λbar)
+    (hβ : 0 < β) (hβΛ : β ≤ 1 / (150 * Λbar ^ 2)) {s₀ : P.State} (hs₀μ : s₀.μ = μ₀)
+    (hs₀N : P.InNbhd β μ₀ s₀.x s₀.l)
+    (hs₀D : ∀ xbar, P.IsCentral μ₀ xbar →
+      P.maxNorm (P.u xbar) (P.u s₀.x - P.u xbar) ≤ 1 / (20 * Λbar))
+    {A : Set ℝ} (hA : A.Finite) (hA01 : A ⊆ Set.Ioo 0 1)
+    (hAsmall : ∃ α ∈ A, α ≤ β / Real.sqrt P.ϑmax) :
+    ∀ j s, P.Reach β ε A s₀ j s →
+      (ε < P.gap s.x s.l → ∃ s', P.Step β A s s') ∧ P.InNbhd β s.μ s.x s.l ∧
+      (∀ xbar, P.IsCentral s.μ xbar →
+        P.maxNorm (P.u xbar) (P.u s.x - P.u xbar) ≤ 1 / (20 * Λbar)) ∧
+      P.StabBound (P.u s.x) (3 / 2 * Λbar) := by
+  have inv : ∀ j s, P.Reach β ε A s₀ j s → 0 < s.μ ∧ s.μ ≤ μ₀ ∧ P.InNbhd β s.μ s.x s.l ∧
+      ∀ xbar, P.IsCentral s.μ xbar →
+        P.maxNorm (P.u xbar) (P.u s.x - P.u xbar) ≤ 1 / (20 * Λbar) := by
+    intro j s hs
+    induction hs with
+    | start =>
+      refine ⟨by rw [hs₀μ]; exact hμ₀, by rw [hs₀μ], by rw [hs₀μ]; exact hs₀N,
+        fun xbar hxbar => ?_⟩
+      rw [hs₀μ] at hxbar
+      exact hs₀D xbar hxbar
+    | step _ _ hstep ih =>
+      obtain ⟨h1, h2, h3, h4⟩ := ih
+      exact (main_step hP hΛ hpath hβ hβΛ hA hA01 hAsmall h1 h2 h3 h4).2.2.2 _ hstep
+  intro j s hs
+  obtain ⟨h1, h2, h3, h4⟩ := inv j s hs
+  have hm := main_step hP hΛ hpath hβ hβΛ hA hA01 hAsmall h1 h2 h3 h4
+  exact ⟨fun _ => hm.2.2.1, h3, h4, hm.1⟩
+
+/-- Theorem `t:main` (a) from the output of Algorithm `alg:start` run from `x₀` with the radius
+`β`, any levels and any `β_c ≤ β`, which satisfies the hypotheses of `per_node_bound_a` on the
+starting pair by Proposition `p:output` (`alg2_start_pair`). -/
+theorem per_node_bound_a_alg2 (P : ConicProgram X) (hP : P.Standing) {x₀ : X}
+    (hx₀ : P.Interior x₀) {μ₀ Λbar β βc ε : ℝ} (hμ₀ : 0 < μ₀) (hΛ : 1 ≤ Λbar)
     (hpath : ∀ μ, 0 < μ → μ ≤ μ₀ → ∀ x, P.IsCentral μ x → P.StabBound (P.u x) Λbar)
     (hβ : 0 < β) (hβΛ : β ≤ 1 / (150 * Λbar ^ 2)) (hβc : 0 < βc) (hβcβ : βc ≤ β) (hε : 0 < ε)
     {V : ℕ → Submodule ℝ X} {J : ℕ} (hV : IsHierarchy V J) {m : ℕ} {s₀ : P.State}
@@ -403,44 +461,22 @@ theorem per_node_bound_a (P : ConicProgram X) (hP : P.Standing) {x₀ : X} (hx�
     have : 1 / (150 * Λbar ^ 2) ≤ 1 / 150 :=
       one_div_le_one_div_of_le (by norm_num) (by nlinarith)
     linarith
-  have inv : ∀ j s, P.Reach β ε A s₀ j s → 0 < s.μ ∧ s.μ ≤ μ₀ ∧ P.InNbhd β s.μ s.x s.l ∧
-      ∀ xbar, P.IsCentral s.μ xbar →
-        P.maxNorm (P.u xbar) (P.u s.x - P.u xbar) ≤ 1 / (20 * Λbar) := by
-    intro j s hs
-    induction hs with
-    | start =>
-      have hμs := hs₀.mu_eq
-      obtain ⟨xc0, hxc0⟩ := ((central_path P hP).1 μ₀ hμ₀).exists
-      obtain ⟨hsf, -, -, hΛout⟩ :=
-        (initial_phase_output P hP hV hβc hβcβ hβ4 hμ₀ hx₀ hxc0).2.2 m s₀ hs₀
-      obtain ⟨hπ, -, -⟩ := hΛout Λbar hΛ hβΛ
-      refine ⟨by rw [hμs]; exact hμ₀, by rw [hμs], ⟨hsf, by rw [hμs]; exact hπ⟩,
-        fun xbar hxbar => ?_⟩
-      rw [hμs] at hxbar
-      obtain ⟨-, -, -, h4⟩ :=
-        (initial_phase_output P hP hV hβc hβcβ hβ4 hμ₀ hx₀ hxbar).2.2 m s₀ hs₀
-      obtain ⟨-, h5, h6⟩ := h4 Λbar hΛ hβΛ
-      exact h5.trans h6
-    | step _ _ hstep ih =>
-      obtain ⟨h1, h2, h3, h4⟩ := ih
-      exact (main_step hP hΛ hpath hβ hβΛ hA hA01 hAsmall h1 h2 h3 h4).2.2.2 _ hstep
-  intro j s hs
-  obtain ⟨h1, h2, h3, h4⟩ := inv j s hs
-  have hm := main_step hP hΛ hpath hβ hβΛ hA hA01 hAsmall h1 h2 h3 h4
-  exact ⟨fun _ => hm.2.2.1, h3, h4, hm.1⟩
+  obtain ⟨hμs, hN, hD⟩ := alg2_start_pair hP hx₀ hμ₀ hβc hβcβ hβ4 hV hs₀
+  exact per_node_bound_a P hP hμ₀ hΛ hpath hβ hβΛ hμs hN (hD Λbar hΛ hβΛ) hA hA01 hAsmall
 
 /-- **Theorem `t:main` (b): the per-node bound.** Run Algorithm `alg:main` with a radius `0 < β ≤
-1/4` and a finite set `A ⊆ (0, 1)` of reductions that are all at least `α₀ ∈ (0, 1)`, from the
-output of Algorithm `alg:start` with the radius `β`. Then `cᵀx_j - c_opt ≤ cᵀx_j + ⟨a, λ_j⟩ = ⟨λ_j,
+1/4` and a finite set `A ⊆ (0, 1)` of reductions that are all at least `α₀ ∈ (0, 1)`, from a pair
+`(x₀, λ₀) ∈ N_∞(β; μ₀)`, such as the output of Algorithm `alg:start` with the radius `β`
+(`per_node_bound_b_alg2`). Then `cᵀx_j - c_opt ≤ cᵀx_j + ⟨a, λ_j⟩ = ⟨λ_j,
 u_j⟩ ≤ (1 + β) ϑ̄ μ₀ (1 - α₀)^j` for every `j`, and Algorithm `alg:main` returns or fails after at
 most `L/α₀ + 1` iterations, a failed search included, where `L = log(5 ϑ̄ μ₀ / (4 ε))`: a state
 reached after `j` iterations from which another iteration starts has `j + 1` below the bound. (The
 hypothesis `4ε ≤ 5 ϑ̄ μ₀`, that is `L ≥ 0`, excludes the case in which the algorithm returns at
 once.) For `α₀ = β/√ϑ_max` the bound is `√ϑ_max β⁻¹ L + 1` (`per_node_bound_b_min`). -/
-theorem per_node_bound_b (P : ConicProgram X) (hP : P.Standing) {x₀ : X} (hx₀ : P.Interior x₀)
-    {μ₀ β βc ε : ℝ} (hμ₀ : 0 < μ₀) (hβ : 0 < β) (hβ4 : β ≤ 1 / 4) (hβc : 0 < βc) (hβcβ : βc ≤ β)
-    (hε : 0 < ε) (hεμ : 4 * ε ≤ 5 * P.ϑbar * μ₀) {V : ℕ → Submodule ℝ X} {J : ℕ}
-    (hV : IsHierarchy V J) {m : ℕ} {s₀ : P.State} (hs₀ : P.Alg2AnyOut V J βc β μ₀ x₀ m s₀)
+theorem per_node_bound_b (P : ConicProgram X) (hP : P.Standing)
+    {μ₀ β ε : ℝ} (hμ₀ : 0 < μ₀) (hβ : 0 < β) (hβ4 : β ≤ 1 / 4)
+    (hε : 0 < ε) (hεμ : 4 * ε ≤ 5 * P.ϑbar * μ₀) {s₀ : P.State} (hs₀μ : s₀.μ = μ₀)
+    (hs₀N : P.InNbhd β μ₀ s₀.x s₀.l)
     {A : Set ℝ} (hA : A.Finite) (hA01 : A ⊆ Set.Ioo 0 1) {a₀ : ℝ} (ha0 : 0 < a₀) (ha1 : a₀ < 1)
     (hAlb : ∀ α ∈ A, a₀ ≤ α) :
     ∀ j s, P.Reach β ε A s₀ j s →
@@ -464,16 +500,11 @@ theorem per_node_bound_b (P : ConicProgram X) (hP : P.Standing) {x₀ : X} (hx�
     intro j s hs
     induction hs with
     | start =>
-      have hμs := hs₀.mu_eq
-      obtain ⟨xc0, hxc0⟩ := ((central_path P hP).1 μ₀ hμ₀).exists
-      obtain ⟨hsf, hπ2, -, -⟩ :=
-        (initial_phase_output_n P hP hV hβc hβcβ hβ4 hμ₀ hx₀ hxc0).2.2 m s₀
-          hs₀
-      refine ⟨by rw [hμs]; exact hμ₀, by rw [hμs, pow_zero, one_mul], ⟨hsf, fun k => ?_⟩, ?_⟩
-      · rw [hμs]; exact (prox_le_proxTwo hP _ _ _ k).trans hπ2
-      · simp only [Nat.cast_zero]
-        have := div_nonneg hL0 ha0.le
-        linarith
+      refine ⟨by rw [hs₀μ]; exact hμ₀, by rw [hs₀μ, pow_zero, one_mul],
+        by rw [hs₀μ]; exact hs₀N, ?_⟩
+      simp only [Nat.cast_zero]
+      have := div_nonneg hL0 ha0.le
+      linarith
     | @step j s s' _ hgap hstep ih =>
       obtain ⟨h1, h2, h3, h4⟩ := ih
       obtain ⟨α, hαA, hμ', hN'⟩ := step_inNbhd hP hβ4 hA01 h1 h3.1.1 hstep
@@ -507,6 +538,23 @@ theorem per_node_bound_b (P : ConicProgram X) (hP : P.Standing) {x₀ : X} (hx�
   have hcount := count_numeric j hε hβ4 hϑbar hμ₀ ha0 ha1 (hgap.trans_le hgapj)
   linarith [key j hcount]
 
+/-- Theorem `t:main` (b) from the output of Algorithm `alg:start` with the radius `β`, which lies
+in `N_∞(β; μ₀)` by Proposition `p:output` (`alg2_start_pair`). -/
+theorem per_node_bound_b_alg2 (P : ConicProgram X) (hP : P.Standing) {x₀ : X}
+    (hx₀ : P.Interior x₀) {μ₀ β βc ε : ℝ} (hμ₀ : 0 < μ₀) (hβ : 0 < β) (hβ4 : β ≤ 1 / 4)
+    (hβc : 0 < βc) (hβcβ : βc ≤ β) (hε : 0 < ε) (hεμ : 4 * ε ≤ 5 * P.ϑbar * μ₀)
+    {V : ℕ → Submodule ℝ X} {J : ℕ} (hV : IsHierarchy V J) {m : ℕ} {s₀ : P.State}
+    (hs₀ : P.Alg2AnyOut V J βc β μ₀ x₀ m s₀) {A : Set ℝ} (hA : A.Finite)
+    (hA01 : A ⊆ Set.Ioo 0 1) {a₀ : ℝ} (ha0 : 0 < a₀) (ha1 : a₀ < 1) (hAlb : ∀ α ∈ A, a₀ ≤ α) :
+    ∀ j s, P.Reach β ε A s₀ j s →
+      (∀ x', P.Feasible x' → P.c s.x - P.c x' ≤ P.c s.x + P.dualVal s.l) ∧
+      P.c s.x + P.dualVal s.l = P.gap s.x s.l ∧
+      P.gap s.x s.l ≤ (1 + β) * P.ϑbar * μ₀ * (1 - a₀) ^ j ∧
+      (j : ℝ) ≤ Real.log (5 * P.ϑbar * μ₀ / (4 * ε)) / a₀ + 1 ∧
+      (ε < P.gap s.x s.l → (j : ℝ) + 1 ≤ Real.log (5 * P.ϑbar * μ₀ / (4 * ε)) / a₀ + 1) := by
+  obtain ⟨hμs, hN, -⟩ := alg2_start_pair hP hx₀ hμ₀ hβc hβcβ hβ4 hV hs₀
+  exact per_node_bound_b P hP hμ₀ hβ hβ4 hε hεμ hμs hN hA hA01 ha0 ha1 hAlb
+
 /-- Theorem `t:main` (b) for `α₀ = β/√ϑ_max`, the smallest element of the sets `A_β` of Algorithm
 `alg:refine`: the count `√ϑ_max β⁻¹ L + 1`. -/
 lemma per_node_bound_b_min (P : ConicProgram X) (hP : P.Standing) {x₀ : X} (hx₀ : P.Interior x₀)
@@ -530,7 +578,8 @@ lemma per_node_bound_b_min (P : ConicProgram X) (hP : P.Standing) {x₀ : X} (hx
       Real.sqrt P.ϑmax / β * Real.log (5 * P.ϑbar * μ₀ / (4 * ε)) := by
     field_simp
   intro j s hs
-  have h := per_node_bound_b P hP hx₀ hμ₀ hβ hβ4 hβc hβcβ hε hεμ hV hs₀ hA hA01 ha0 ha1 hAlb j s hs
+  have h := per_node_bound_b_alg2 P hP hx₀ hμ₀ hβ hβ4 hβc hβcβ hε hεμ hV hs₀ hA hA01 ha0 ha1 hAlb
+    j s hs
   rw [e] at h
   exact h
 
@@ -739,7 +788,7 @@ lemma alg3_inv (hP : P.Standing) {x₀ : X} (hx₀ : P.Interior x₀) {μ₀ Λb
     -- the failed call has a radius above `1/(150 Λ̄²)`
     have hfailrad : 1 / (150 * Λbar ^ 2) < t.β := by
       by_contra hcon
-      obtain ⟨s', hs'⟩ := (per_node_bound_a P hP hx' hμ₀ hΛ hpath hβpos (not_lt.1 hcon) hβc'
+      obtain ⟨s', hs'⟩ := (per_node_bound_a_alg2 P hP hx' hμ₀ hΛ hpath hβpos (not_lt.1 hcon) hβc'
         hβc'β hε hV' hout' hAfin' hA01' ⟨_, hAmin', le_rfl⟩ j t.cur hj).1 hfails.1
       exact hfails.2 ⟨s', hs'⟩
     -- the iterations of the failed call

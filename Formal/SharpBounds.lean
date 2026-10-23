@@ -947,7 +947,7 @@ theorem alg1_lower_b (hT : IsSharpMesh T ℓ) (hℓ : ℓ ≤ 1 / 2) {μ₀ ε :
   -- the end of the run, from Theorem `t:main` (a)
   have hAsmall' : ∃ α ∈ A, α ≤ β / Real.sqrt (sProg T).ϑmax := by
     rw [sProg_ϑmax]; exact hAsmall
-  have ha := ConicProgram.per_node_bound_a (sProg T) hP hx₀ hμ₀ hΛb (hpath_sharp hT hℓ hKℓ8 μ₀)
+  have ha := ConicProgram.per_node_bound_a_alg2 (sProg T) hP hx₀ hμ₀ hΛb (hpath_sharp hT hℓ hKℓ8 μ₀)
     hβ0 hβ.le hβc hβcβ hε hV hs₀ hA hA01 hAsmall'
   have hend : ∀ j s, (sProg T).Reach β ε A s₀ j s → (sProg T).gap s.x s.l ≤ ε →
       1 - μ₀ / (19 + 12 * μ₀) / 2 ≤ grd T s.x 0 := fun j s hs hgap => by
@@ -1055,7 +1055,7 @@ theorem alg1_upper (hT : IsSharpMesh T ℓ) (hℓ : ℓ ≤ 1 / 2) {μ₀ ε : �
   have hAmin' : β / Real.sqrt (sProg T).ϑmax ∈ A := by rw [sProg_ϑmax]; exact hAmin
   have hAlb' : ∀ α ∈ A, β / Real.sqrt (sProg T).ϑmax ≤ α := by rw [sProg_ϑmax]; exact hAlb
   have hεμ' : 4 * ε ≤ 5 * (sProg T).ϑbar * μ₀ := by rw [sProg_ϑbar]; linarith
-  have ha := ConicProgram.per_node_bound_a (sProg T) hP hx₀ hμ₀ hΛb (hpath_sharp hT hℓ hKℓ8 μ₀)
+  have ha := ConicProgram.per_node_bound_a_alg2 (sProg T) hP hx₀ hμ₀ hΛb (hpath_sharp hT hℓ hKℓ8 μ₀)
     hβ0 hβ.le hβc hβcβ hε hV hs₀ hA hA01 ⟨_, hAmin', le_rfl⟩
   have hb := ConicProgram.per_node_bound_b_min (sProg T) hP hx₀ hμ₀ hβ0 hβ4 hβc hβcβ hε hεμ' hV hs₀
     hA hA01 hAlb'

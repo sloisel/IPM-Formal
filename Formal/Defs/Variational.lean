@@ -156,8 +156,6 @@ structure EndConstants (K0 : Set (EuclideanSpace ℝ (Fin (d + 2))))
     (δ μbar L1 L2 lam L3 : ℝ) : Prop where
   pos : 0 < δ ∧ 0 < μbar ∧ 0 < lam
   regular : ∀ q ∈ Metric.cthickening δ R, IsRegularGradient K0 F0 q
-  dmu : ∀ q ∈ Metric.cthickening δ R, ∀ μ, 0 < μ → μ ≤ μbar →
-    ‖deriv (fun μ' => gradient (smoothedEnergy K0 F0 μ') q) μ‖ ≤ L1
   grad : ∀ q ∈ Metric.cthickening δ R, ∀ μ, 0 < μ → μ ≤ μbar →
     ‖gradient (smoothedEnergy K0 F0 μ) q - gradient (energy K0) q‖ ≤ L1 * μ
   hessCmp : ∀ q ∈ Metric.cthickening δ R, ∀ μ, 0 < μ → μ ≤ μbar → ∀ v,

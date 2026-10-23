@@ -834,7 +834,7 @@ theorem endConstants_exist (hS : SlackHyp K0 F0 ϑ0) (hE : EnergyHyp K0) {R : Se
     · exact Or.inr h0
     · exact Or.inl ((norm_nonneg _).trans (hM3 q hq))
   refine ⟨δ, μbar, L1, L2, lam, max M3 0 / lam, ⟨hδ, hμbar, hlam⟩, hregδ,
-    fun q hq μ hμ hμb => (hL q hq μ hμ hμb).1, fun q hq μ hμ hμb => (hL q hq μ hμ hμb).2.1,
+    fun q hq μ hμ hμb => (hL q hq μ hμ hμb).2.1,
     fun q hq μ hμ hμb => (hL q hq μ hμ hμb).2.2, fun q hq v => ?_, fun q hq q' hq' v => ?_⟩
   · rw [hhess, hnorm, mul_comm]
     exact mul_le_mul_of_nonneg_left (hlamle q hq) (sq_nonneg _)

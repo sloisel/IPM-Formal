@@ -1,0 +1,16 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "IPM.ConicProgram.per_node_bound_a",
+    "IPM.ConicProgram.per_node_bound_b",
+    "IPM.ConicProgram.per_node_bound_c",
+    "IPM.ConicProgram.limit_of_stability",
+    "IPM.end_of_path",
+    "IPM.one_dimension",
+    "IPM.higher_dimensions"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}

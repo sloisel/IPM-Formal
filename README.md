@@ -130,15 +130,29 @@ or, once `.lake/` exists and is marked:
     python3 scripts/make-challenge.py     # regenerate Challenge.lean (--check: verify it is current)
     python3 scripts/paper-labels.py       # regenerate paper-labels.md/.tex from ../focm.{tex,aux} (--check)
     lake build Challenge                  # the challenge (sorry warnings expected)
+    bash scripts/audit-axioms.sh          # every declaration: no sorry, standard axioms only
+    bash scripts/verify-comparator.sh     # Solution against Challenge (Linux, needs bubblewrap;
+                                          # elsewhere add --inadvisably-no-sandbox)
 
 ## Palomar
 
-The registry's layout will be completed with the first registered theorem, as in the
-template: `Challenge.lean` states the theorems with `sorry` bodies and imports only
-mathlib, `Solution.lean` proves them by importing the development, `comparator.json`
-names them for `lake comparator`, and `formalization.yaml` carries the registry
-metadata.  `scripts/check-lean-sources.py` is the template's check of the source
-requirements.
+The layout is that of the [Palomar](https://palomar-registry.org/) starter template.
+`Challenge.lean` states the main theorems with `sorry` bodies and imports only mathlib.
+`Solution.lean` imports the development, which proves them under the same names.
+`comparator.json` names them for `lake comparator`, which checks that each has the same
+statement in the two modules, with the same definitions, that its proof uses no axiom
+beyond `propext`, `Classical.choice` and `Quot.sound`, and that Lean's kernel and the
+toolchain's independent kernels (NanoDa, con-ron) accept it.  `formalization.yaml`, the
+registry metadata, will come with the registration.  `scripts/check-lean-sources.py` is
+the template's check of the source requirements.
+
+## Continuous integration
+
+`.github/workflows/ci.yml` runs on every push: the source requirements, that
+`Challenge.lean` is current, the build, `scripts/audit-axioms.sh` and
+`scripts/verify-comparator.sh`.  `lake build` only warns about a `sorry`; the last two
+steps are the ones that reject it, the first for every declaration of the development
+and the second, with the comparison of the statements, for the theorems of the challenge.
 
 ## License
 

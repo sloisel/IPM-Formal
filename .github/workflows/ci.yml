@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch cancels an in-flight run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Build, audit the axioms, compare with the challenge
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      # Mathlib's compiled files are about 6.5 GB and the toolchain 2 GB;
+      # reclaim the preinstalled SDKs that this job does not use.
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc \
+                      /usr/local/share/boost "$AGENT_TOOLSDIRECTORY" || true
+          df -h /
+
+      # Palomar's source requirements: a `module` header in every Lean file,
+      # at most 10,000 lines each.  No Lean code is run.
+      - name: Check the Lean source requirements
+        run: python3 scripts/check-lean-sources.py
+
+      # Challenge.lean is generated from the development; fail if it was edited
+      # by hand or not regenerated after a change of a statement or definition.
+      - name: Check that Challenge.lean is current
+        run: python3 scripts/make-challenge.py --check
+
+      # Installs the toolchain of lean-toolchain, downloads mathlib's compiled
+      # files and builds the default targets: the development and Solution.
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          use-mathlib-cache: true
+          build: true
+
+      # Every declaration of the development, not only the theorems of the
+      # challenge, depends on propext, Classical.choice and Quot.sound alone.
+      # A `sorry` is the axiom `sorryAx` and only a warning for `lake build`;
+      # this is the step that rejects it.
+      - name: No sorry, standard axioms only (whole development)
+        run: bash scripts/audit-axioms.sh
+
+      # `lake comparator` judges Solution against Challenge as the Palomar
+      # registry does: each theorem of comparator.json has the same statement
+      # in both, with the same definitions, its proof uses the three axioms
+      # only, and Lean's kernel, NanoDa and con-ron accept it.
+      - name: Install bubblewrap for the sandbox of lake comparator
+        # Ubuntu 24.04 restricts unprivileged user namespaces through AppArmor,
+        # which `bwrap` needs; the runner is disposable.
+        run: |
+          sudo apt-get update -qq >/dev/null
+          sudo apt-get install -y -qq bubblewrap >/dev/null
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Challenge against Solution (lake comparator)
+        run: bash scripts/verify-comparator.sh

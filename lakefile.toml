@@ -1,6 +1,6 @@
 name = "ipm"
 version = "0.1.0"
-defaultTargets = ["Formal"]
+defaultTargets = ["Formal", "Solution"]
 
 [leanOptions]
 pp.unicode.fun = true
@@ -22,8 +22,11 @@ name = "Formal"
 
 # Palomar layout: `Challenge` states the main theorems with `sorry` bodies and imports only
 # Mathlib.  It is generated from the development by `scripts/make-challenge.py` and is not a
-# default target; build it with `lake build Challenge`.  `Solution` (proofs, importing the
-# development) and `comparator.json` (the names for `lake comparator`) come with the first
-# proved theorem.
+# default target; build it with `lake build Challenge`.  `Solution` imports the development,
+# which proves them under the same names, and `comparator.json` names them for
+# `lake comparator`.
 [[lean_lib]]
 name = "Challenge"
+
+[[lean_lib]]
+name = "Solution"

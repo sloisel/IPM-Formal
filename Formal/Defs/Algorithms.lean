@@ -44,14 +44,15 @@ def resLevel {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] (V : ℕ →
     (CR μ : ℝ) : ℕ :=
   sInf {i : ℕ | 1 ≤ i ∧ CR ^ 2 ≤ μ ^ 2 * Module.finrank ℝ (V i)}
 
-/-- The values of `μ` along the stages of Theorem `t:initial` (c): `1/μ_s = min(1/μ° + (s - 1) δ,
-1/μ₀)` for `s ≥ 1`, so that `1/μ` grows by `δ` from stage to stage until `μ` reaches `μ₀`. -/
+/-- The values `μ̂_s` of `μ` along the stages of Theorem `t:initial` (c): `1/μ̂_s = min(1/μ° + (s - 1) δ,
+1/μ₀)` for `s ≥ 1`, so that `1/μ` grows by `δ` (the paper's increment `θ`) from stage to stage until
+`μ` reaches `μ₀`. -/
 def descMu (μ₀ μc δ : ℝ) (s : ℕ) : ℝ := 1 / min (1 / μc + ((s - 1 : ℕ) : ℝ) * δ) (1 / μ₀)
 
 /-- The number `K = ⌈(1/μ₀ - 1/μ°) / δ⌉` of the stages of Theorem `t:initial` (c) that lower `μ`. -/
 def descK (μ₀ μc δ : ℝ) : ℕ := ⌈(1 / μ₀ - 1 / μc) / δ⌉₊
 
-/-- The levels of the stages of Theorem `t:initial` (c): the coarsest level that resolves `μ_s` and,
+/-- The levels of the stages of Theorem `t:initial` (c): the coarsest level that resolves `μ̂_s` and,
 after the stage `K + 1`, at which `μ` has reached `μ₀`, one more level per stage. -/
 def descLev {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] (V : ℕ → Submodule ℝ X)
     (CR μ₀ μc δ : ℝ) (s : ℕ) : ℕ :=

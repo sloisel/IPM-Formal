@@ -571,15 +571,21 @@ strictly feasible and its gap bounds the suboptimality (Lemma~\pref{l:distance})
 
 \section{Theorem \pref{t:mesh2d}}
 
-An assembly (\texttt{Formal/MeshHigher.lean}).  The constant $c_0$ is that of Theorem~\pref{t:endpath},
-$C=800\sqrt{\vartheta_0}A^2$ with $A=1+\frac32\sqrt r|C_G|$.  Lemma~\pref{l:green} with
-$D_\tau=\nabla^2\mathcal E(\nabla y^*_h|_\tau)$ and $\Gamma=C_G\log n/\max_\tau\|D_\tau\|$ gives
-$\Lambda^*\le r_\nu^{1/2}C_G\log n$ (the nodal gradients of the vertex rule are the element
-gradients, so these weights are $W^*$); a nonzero field of $\mathcal Q$ is its own projection, so
-every bound, and $\Lambda^*$ itself, is at least $1$; this needs $V_h^0\ne0$, a hypothesis added
-to the statement ($m=0$ gives $\Lambda^*=0$, $\mu_1=0$ in Lean, and the inequality for $\mu_1$
-fails).  Then $\Lambda^*(1+\Lambda^*)\le2\Lambda^{*2}\le2r_\nu C_G^2\log^2n$.  The vertex rule puts
-$d+1\ge3$ nodes on an element, so $\log n\ge\log3>1$ and $\bar\Lambda=1+\frac32\Lambda^*\le A\log n$.
+An assembly (\texttt{Formal/MeshHigher.lean}), for any discretization with positive weights: the
+nodal coefficients $D_k$, the form $a_D$, the Green's function of a node and $\|\nabla\mathcal G\|_{1,h}$ are
+\texttt{aForm}, \texttt{IsGreen}, \texttt{gradL1} and \texttt{GreenBound} in \texttt{Formal/Defs/Mesh.lean}, and
+no element structure or quadrature rule is assumed (the earlier element-wise structure with the
+vertex rule was removed when the paper passed to elements of any degree).  The constant $c_0$ is
+that of Theorem~\pref{t:endpath}, $C=800\sqrt{\vartheta_0}A^2$ with $A=\frac52\sqrt r|C_G|$, chosen before the
+constants of Theorem~\pref{t:endpath}.  Lemma~\pref{l:green} (\texttt{Formal/Green.lean}; the Green's
+function exists by the representation of the functionals dominated by the semidefinite form $a_D$, with
+$(\eta\cdot\nabla v(\xi_{k_0}))^2\le(D_{k_0}^{-1}\eta\cdot\eta/\omega_{k_0})\,a_D(v,v)$) with $D_k=\nabla^2\mathcal E(q^*_k)$ and
+$\Gamma=C_G\log n/\max_k\|D_k\|$ gives $\Lambda^*\le r_\nu^{1/2}C_G\log n$ (these weights are $W^*$); a nonzero field
+of $\mathcal Q$ is its own projection, so every bound, and $\Lambda^*$ itself, is at least $1$; this needs
+$V_h^0\ne0$, a hypothesis of the statement ($m=0$ gives $\Lambda^*=0$, $\mu_1=0$ in Lean, and the
+inequality for $\mu_1$ fails).  Then $\Lambda^*(1+\Lambda^*)\le2\Lambda^{*2}\le2r_\nu C_G^2\log^2n$, and
+$1\le r_\nu^{1/2}C_G\log n\le\sqrt r|C_G|\log n$ gives $\bar\Lambda=1+\frac32\Lambda^*\le A\log n$, without a
+lower bound on $n$ (the paper's ``$\log n\ge1$'' is not needed).
 Theorem~\pref{t:main}(c) with $\beta_0=\frac14$ (counts and output), with (\pref{e:hyp}) from Theorem~\pref{t:endpath} at the central
 points (unique), gives the count; $\Gamma$ matches since $600\bar\Lambda^2/4=150\bar\Lambda^2$.  Finally $\bar\vartheta=\vartheta_0$,
 $\mu_0\le\mu_1\le c_0\omega_\nu/2$ and $\omega_\nu\le\sum_k\nu_k(\omega_k/\nu_k)=\sum_k\omega_k$ bound $L$.
@@ -658,7 +664,8 @@ finally $|\zeta_e-y^{*\prime}(\bar\xi_e)|\le\rho$, so $\zeta_e\in R$.
 \texttt{SlackHyp}/\texttt{EnergyHyp} before the constants are chosen (otherwise the statement is
 vacuous).  Ingredients: (P) has a solution (\texttt{exists\_solution}: $c^\top x=\sum_k\langle\lambda_k,u_k\rangle-\langle a,\lambda\rangle\ge\gamma\sum_k\|u_k\|-\langle a,\lambda\rangle$ at a strictly
 feasible dual, $G$ antilipschitz); every $\zeta$ has interior slack points (midpoint of an interior
-point and a point of the slice of $2\zeta-\zeta_1$, all slices nonempty); $g(\zeta;\mu)\le s+\mu_+|F_0(s,1,\zeta)|$
+point and a point of the slice of $2\zeta-\zeta_1$, all slices nonempty, which is the paper's hypothesis that $\mathcal E$ is
+finite on $\R$, built into the Lean's real-valued strictly convex $\mathcal E$ by \texttt{slices\_nonempty}); $g(\zeta;\mu)\le s+\mu_+|F_0(s,1,\zeta)|$
 and $g(\zeta;\mu)\ge\mathcal E(\zeta)/2-c$ uniformly for $0<\mu\le\mu_+$ (from $F_0\ge C-\vartheta_0\log\|u\|$,
 $\log y\le ay+|1+\log a|$ and $\mathcal E(\zeta)\ge\|\mathrm{shiftQ}\||\zeta|-c_2$); $g''$ is continuous in $(\mu,\zeta)$
 and positive (implicit function theorem for $\mu\langle e_s,\nabla F_0(s,1,\zeta)\rangle=-1$, then

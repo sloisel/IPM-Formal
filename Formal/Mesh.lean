@@ -78,7 +78,10 @@ of the mesh (the Lean states the bound on `Λ*`).
 `ℰ`, `F₀`, `f`, `Ω`, `y₋`, `y₊`, `r₀` and `μ₊`, and `ϑ̄ μ₀ ≤ ϑ₀ μ₊ |Ω|`, so that the bound of
 Theorem `t:main` does not depend on the number of elements.
 (b) assumes an interior vertex (`K ≥ 1`), as the paper does when it uses `Λ* ≥ 1`: with one
-element `V_h⁰ = 0`, `Λ* = 0`. -/
+element `V_h⁰ = 0`, `Λ* = 0`. The paper's hypothesis of (c) that `ℰ` is finite on `ℝ` is built in:
+`ℰ` is the real-valued `energy1 K0`, strictly convex on all of `ℝ` (`hconv`), and with one nonempty
+slice, which a discretization with `Standing` provides, this makes every slice of `K₀` nonempty
+(`slices_nonempty`). -/
 theorem one_dimension_mesh (K0 : Set (EuclideanSpace ℝ (Fin (1 + 2))))
     (F0 : EuclideanSpace ℝ (Fin (1 + 2)) → ℝ) (ϑ0 : ℝ) (f : ℝ → ℝ) (hf : Continuous f)
     {ξl ξr yl yr : ℝ} (hξ : ξl < ξr) {R : Set ℝ} (hR : IsCompact R) (hRc : Convex ℝ R)
@@ -114,57 +117,60 @@ theorem one_dimension_mesh (K0 : Set (EuclideanSpace ℝ (Fin (1 + 2))))
 
 /-! ### Higher dimensions (Section `s:mesh2d`) -/
 
-/-- **Lemma `l:green`: stability from the Green's function.**  For the weights
-`W_k = (ω_k / θ_k) D_τ` at the nodes `k` of every element `τ`,
-`Λ_{∞,𝒬}(W) ≤ r_θ^{1/2} max_τ ‖D_τ‖ max_{τ₀, η} ‖∇𝒢‖_{L¹(Ω)}`; here `Γ` bounds `‖∇𝒢‖_{L¹(Ω)}` for
-all `τ₀` and all unit `η`. -/
-theorem green_stability {d : ℕ} (ED : ElemDisc d) (hED : ED.IsVertexRule) (hθ : ∀ k, 0 < ED.θ k)
-    (Dτ : Fin ED.nel → EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d))
-    (hD : ∀ τ, IsPosDef (Dτ τ)) {Γ : ℝ}
-    (hG : ∀ τ₀ η, ‖η‖ = 1 → ∀ g, ED.IsGreen Dτ τ₀ η g → ED.gradL1 g ≤ Γ) :
-    ED.GradStabBound (fun k v => ED.ω k / ED.θ k * inner ℝ (Dτ (ED.elem k) v) v)
-      (Real.sqrt ED.rθ * (⨆ τ, ‖Dτ τ‖) * Γ) :=
-  ED.green_stability_main hED hθ Dτ hD hG
+/-- **Lemma `l:green`: stability from the Green's function.**  For symmetric positive definite
+coefficients `D_k`, one per node, and the weights `W_k = (ω_k / θ_k) D_k`,
+`Λ_{∞,𝒬}(W) ≤ r_θ^{1/2} max_k ‖D_k‖ max_{k₀, η} ‖∇𝒢‖_{1,h}`; here `Γ` bounds
+`‖∇𝒢‖_{1,h} = ∑_k ω_k |∇𝒢(ξ_k)|` for all `k₀`, all unit `η` and every discrete Green's function
+`𝒢` of `(k₀, η)` (`a_D(v, 𝒢) = η · ∇v(ξ_{k₀})` for all `v ∈ V_h⁰`), and the quadrature weights
+`ω_k` are positive, as in the paper's setting. -/
+theorem green_stability {d : ℕ} (D : Discretization d) (hω : ∀ k, 0 < D.ω k)
+    (hθ : ∀ k, 0 < D.θ k)
+    (Dk : Fin D.n → EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d))
+    (hD : ∀ k, IsPosDef (Dk k)) {Γ : ℝ}
+    (hG : ∀ k₀ η, ‖η‖ = 1 → ∀ g, D.IsGreen Dk k₀ η g → D.gradL1 g ≤ Γ) :
+    D.GradStabBound (fun k v => D.ω k / D.θ k * inner ℝ (Dk k v) v)
+      (Real.sqrt D.rθ * (⨆ k, ‖Dk k‖) * Γ) :=
+  Discretization.green_stability_main hω hθ Dk hD hG
 
-/-- **Theorem `t:mesh2d`: higher dimensions.** Let `d ≥ 2`, let every `q*_k` lie in a compact set
-`R` of regular gradients with the constants of Theorem `t:endpath`, let `r_θ ≤ r`, and let (e:green)
-hold with `C_G` for `D*_τ = ∇²ℰ(∇y*_h|_τ)`. Then the constants `Λ*` and `Λ₀` and the threshold `μ₁`
-of Theorem `t:endpath` satisfy `Λ* ≤ r_θ^{1/2} C_G log n`, `Λ₀ ≤ √2 r_θ^{1/2} C_G log n` and `μ₁ ≥
-c₀ ω_θ / (2 r_θ C_G² log² n)` (the Lean states the first and the third; the second follows from
-Lemma `l:limitreg` and `Λ* ≥ 1`). Algorithm `alg:refine`, started with the radius `1/4` from a
-strictly feasible point with a prescribed value `μ₀ ≤ μ₁` and a tolerance `ε ≤ 5 ϑ̄ μ₀ / 4`, returns
-a pair with a duality gap of at most `ε` after at most `C log² n · L + Γ` iterations of Algorithm
-`alg:main`, where `L = log(5 ϑ̄ μ₀ / (4ε)) ≤ log(c₀ ϑ₀ |Ω| / ε)`, `Γ = max(1, ⌈log₄(150 Λ̄²)⌉)` with
-`Λ̄ = 1 + (3/2) Λ*` is the number of calls of Algorithm `alg:main` in Theorem `t:main` (c), and `C`
-depends only on `r`, `C_G`, `ϑ₀` and the constants of Theorem `t:endpath`. Here `|Ω| = ∑_k ω_k`, the
-rule integrating constants exactly. The geometry of the mesh (a convex polytope, a shape regular
-quasi-uniform simplicial mesh) enters only through (e:green), which is a hypothesis. The space
-`V_h⁰` is not trivial (`m ≥ 1`), as the paper assumes when it uses `Λ* ≥ 1`: without an interior
-vertex, `𝒬 = 0` and `Λ* = 0`. -/
-theorem higher_dimensions {d : ℕ} (hd : 2 ≤ d) (δ μbar L1 L2 lam L3 r CG ϑ0 : ℝ) :
-    ∃ c₀ > 0, ∃ C : ℝ, ∀ (K0 : Set (EuclideanSpace ℝ (Fin (d + 2))))
+/-- **Theorem `t:mesh2d`: higher dimensions.** Let `d ≥ 2`, let `V_h⁰ ≠ {0}` (`m ≥ 1`), let every
+`q*_k` lie in a compact set `R` of regular gradients with the constants of Theorem `t:endpath`, let
+`r_θ ≤ r`, and let (e:green) hold with `C_G` for `D*_k = ∇²ℰ(q*_k)`. Then the constants `Λ*` and
+`Λ₀` and the threshold `μ₁` of Theorem `t:endpath` satisfy `Λ* ≤ r_θ^{1/2} C_G log n`,
+`Λ₀ ≤ √2 r_θ^{1/2} C_G log n` and `μ₁ ≥ c₀ ω_θ / (2 r_θ C_G² log² n)` (the Lean states the first and
+the third; the second follows from Lemma `l:limitreg` and `Λ* ≥ 1`). Algorithm `alg:refine`, started
+with the radius `1/4` from a strictly feasible point with a prescribed value `μ₀ ≤ μ₁` and a
+tolerance `ε ≤ 5 ϑ̄ μ₀ / 4`, returns a pair with a duality gap of at most `ε` after at most
+`C log² n · L + Γ` iterations of Algorithm `alg:main`, where `L = log(5 ϑ̄ μ₀ / (4ε)) ≤
+log(c₀ ϑ₀ |Ω| / ε)`, `Γ = max(1, ⌈log₄(150 Λ̄²)⌉)` with `Λ̄ = 1 + (3/2) Λ*` is the number of calls of
+Algorithm `alg:main` in Theorem `t:main` (c), and `C` depends only on `r`, `C_G` and `ϑ₀` (it is
+chosen before the constants of Theorem `t:endpath`, which enter only `c₀`, hence `μ₁`). Here
+`|Ω| = ∑_k ω_k`. The discretization is any one with positive weights: the elements, their degree,
+the quadrature rule and the geometry of the mesh (a convex polytope, a shape regular quasi-uniform
+simplicial mesh) enter only through (e:green), which is a hypothesis. -/
+theorem higher_dimensions {d : ℕ} (hd : 2 ≤ d) (r CG ϑ0 : ℝ) :
+    ∃ C : ℝ, ∀ δ μbar L1 L2 lam L3 : ℝ, ∃ c₀ > 0, ∀ (K0 : Set (EuclideanSpace ℝ (Fin (d + 2))))
       (F0 : EuclideanSpace ℝ (Fin (d + 2)) → ℝ) (R : Set (EuclideanSpace ℝ (Fin d))),
       IsCompact R → EndConstants K0 F0 R δ μbar L1 L2 lam L3 →
-      ∀ ED : ElemDisc d, ED.IsVertexRule → (ED.toConic K0 F0 ϑ0).Standing → 0 < ED.m →
-      (∀ k, 0 < ED.ω k) → ED.rθ ≤ r →
-      ∀ xs, (ED.toConic K0 F0 ϑ0).IsSolution xs → (∀ k, ED.nodalGrad xs k ∈ R) →
-      ED.GreenBound (fun τ => hessOp (energy K0) (ED.elemGrad xs τ)) CG →
-      let Λs := ED.gradStab (ED.wStar K0 xs)
-      let μ₁ := c₀ * ED.ωθ / (Λs * (1 + Λs))
-      ED.GradStabBound (ED.wStar K0 xs) (Real.sqrt ED.rθ * CG * Real.log ED.n) ∧
-      c₀ * ED.ωθ / (2 * ED.rθ * CG ^ 2 * Real.log ED.n ^ 2) ≤ μ₁ ∧
-      ∀ (x₀ : ED.Var) (μ₀ βc ε : ℝ) (V : ℕ → Submodule ℝ ED.Var) (J : ℕ) (A : Set ℝ),
-        (ED.toConic K0 F0 ϑ0).Interior x₀ → 0 < μ₀ → μ₀ ≤ μ₁ → IsHierarchy V J → 0 < βc →
-        0 < ε → 4 * ε ≤ 5 * (ED.toConic K0 F0 ϑ0).ϑbar * μ₀ → A ⊆ Set.Ioo 0 1 →
+      ∀ D : Discretization d, (D.toConic K0 F0 ϑ0).Standing → 0 < D.m →
+      (∀ k, 0 < D.ω k) → D.rθ ≤ r →
+      ∀ xs, (D.toConic K0 F0 ϑ0).IsSolution xs → (∀ k, D.nodalGrad xs k ∈ R) →
+      D.GreenBound (fun k => hessOp (energy K0) (D.nodalGrad xs k)) CG →
+      let Λs := D.gradStab (D.wStar K0 xs)
+      let μ₁ := c₀ * D.ωθ / (Λs * (1 + Λs))
+      D.GradStabBound (D.wStar K0 xs) (Real.sqrt D.rθ * CG * Real.log D.n) ∧
+      c₀ * D.ωθ / (2 * D.rθ * CG ^ 2 * Real.log D.n ^ 2) ≤ μ₁ ∧
+      ∀ (x₀ : D.Var) (μ₀ βc ε : ℝ) (V : ℕ → Submodule ℝ D.Var) (J : ℕ) (A : Set ℝ),
+        (D.toConic K0 F0 ϑ0).Interior x₀ → 0 < μ₀ → μ₀ ≤ μ₁ → IsHierarchy V J → 0 < βc →
+        0 < ε → 4 * ε ≤ 5 * (D.toConic K0 F0 ϑ0).ϑbar * μ₀ → A ⊆ Set.Ioo 0 1 →
         (∀ η > 0, {α ∈ A | η < α}.Finite) →
-        let L := Real.log (5 * (ED.toConic K0 F0 ϑ0).ϑbar * μ₀ / (4 * ε))
+        let L := Real.log (5 * (D.toConic K0 F0 ϑ0).ϑbar * μ₀ / (4 * ε))
         let Γ : ℕ := max 1 ⌈Real.logb 4 (150 * (1 + 3 / 2 * Λs) ^ 2)⌉₊
-        (∀ c i r t, (ED.toConic K0 F0 ϑ0).Alg3Reach V J βc (1 / 4) μ₀ ε A x₀ c i r t →
-          (i : ℝ) ≤ C * Real.log ED.n ^ 2 * L + Γ) ∧
-        (∃ c i r t, (ED.toConic K0 F0 ϑ0).Alg3Reach V J βc (1 / 4) μ₀ ε A x₀ c i r t ∧
-          (ED.toConic K0 F0 ϑ0).gap t.cur.x t.cur.l ≤ ε) ∧
-        L ≤ Real.log (c₀ * ϑ0 * (∑ k, ED.ω k) / ε) :=
-  ElemDisc.higher_dimensions_main hd δ μbar L1 L2 lam L3 r CG ϑ0
+        (∀ c i r t, (D.toConic K0 F0 ϑ0).Alg3Reach V J βc (1 / 4) μ₀ ε A x₀ c i r t →
+          (i : ℝ) ≤ C * Real.log D.n ^ 2 * L + Γ) ∧
+        (∃ c i r t, (D.toConic K0 F0 ϑ0).Alg3Reach V J βc (1 / 4) μ₀ ε A x₀ c i r t ∧
+          (D.toConic K0 F0 ϑ0).gap t.cur.x t.cur.l ≤ ε) ∧
+        L ≤ Real.log (c₀ * ϑ0 * (∑ k, D.ω k) / ε) :=
+  higher_dimensions_main hd r CG ϑ0
 
 /-! ### The bound is attained (Section `s:sharp`) -/
 

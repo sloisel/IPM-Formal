@@ -6,8 +6,8 @@ public import Formal.Defs.Variational
 # Meshes (Section `s:mesh`)
 
 The one-dimensional discretization of Section `s:mesh1d`, continuous piecewise linear elements with
-the vertex rule on a partition of an interval, the elementwise-gradient structure of Section
-`s:mesh2d` behind the discrete Green's function, and the family of problems of Section `s:sharp`.
+the vertex rule on a partition of an interval, the nodal bilinear form and discrete Green's function
+of Section `s:mesh2d`, and the family of problems of Section `s:sharp`.
 -/
 
 @[expose] public section
@@ -99,56 +99,31 @@ def IsRegular1 (E1 f : ℝ → ℝ) (ξl ξr yl yr : ℝ) (R : Set ℝ) : Prop :
 
 /-! ### Higher dimensions (Section `s:mesh2d`) -/
 
-/-- A discretization in which every node `k` lies in an element `elem k`, of measure `vol`, on
-which the gradients of the functions of `V_h⁰` and of the boundary data are constant, as for
-continuous piecewise linear elements on a simplicial mesh (Section `s:mesh2d`). -/
-structure ElemDisc (d : ℕ) extends Discretization d where
-  /-- The number of elements. -/
-  nel : ℕ
-  /-- The element of each node. -/
-  elem : Fin n → Fin nel
-  /-- The measures `|τ|` of the elements. -/
-  vol : Fin nel → ℝ
-  /-- The constant gradients on the elements of the functions of `V_h⁰`. -/
-  egrad : Fin nel → EuclideanSpace ℝ (Fin m) →L[ℝ] EuclideanSpace ℝ (Fin d)
-  /-- The constant gradients of the boundary data on the elements. -/
-  egradBd : Fin nel → EuclideanSpace ℝ (Fin d)
+namespace Discretization
 
-namespace ElemDisc
+variable {d : ℕ} (D : Discretization d)
 
-variable {d : ℕ} (ED : ElemDisc d)
+/-- The bilinear form `a_D(v, w) = ∑_k ω_k ∇v(ξ_k) · D_k ∇w(ξ_k)` for coefficients `D_k`, one per
+node. -/
+def aForm (Dk : Fin D.n → EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d))
+    (v w : EuclideanSpace ℝ (Fin D.m)) : ℝ :=
+  ∑ k, D.ω k * inner ℝ (D.grad k v) (Dk k (D.grad k w))
 
-/-- The vertex rule: the nodal gradients are the elementwise gradients, every element carries
-`d + 1` nodes, and the quadrature weight of each is `|τ| / (d + 1)`. -/
-def IsVertexRule : Prop :=
-  (∀ k, ED.grad k = ED.egrad (ED.elem k)) ∧ (∀ k, ED.gradBd k = ED.egradBd (ED.elem k)) ∧
-    (∀ τ, (Finset.univ.filter fun k => ED.elem k = τ).card = d + 1) ∧ (∀ τ, 0 < ED.vol τ) ∧
-    ∀ k, ED.ω k = ED.vol (ED.elem k) / (d + 1)
+/-- `g` is the discrete Green's function `𝒢` of the node `k₀` and the direction `η`:
+`a_D(v, 𝒢) = η · ∇v(ξ_{k₀})` for all `v ∈ V_h⁰`. -/
+def IsGreen (Dk : Fin D.n → EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d))
+    (k₀ : Fin D.n) (η : EuclideanSpace ℝ (Fin d)) (g : EuclideanSpace ℝ (Fin D.m)) : Prop :=
+  ∀ v, D.aForm Dk v g = inner ℝ η (D.grad k₀ v)
 
-/-- The bilinear form `a_D(v, w) = ∑_τ |τ| ∇v · D_τ ∇w` for elementwise constant coefficients. -/
-def aForm (D : Fin ED.nel → EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d))
-    (v w : EuclideanSpace ℝ (Fin ED.m)) : ℝ :=
-  ∑ τ, ED.vol τ * inner ℝ (ED.egrad τ v) (D τ (ED.egrad τ w))
+/-- `‖∇g‖_{1,h} = ∑_k ω_k |∇g(ξ_k)|`. -/
+def gradL1 (g : EuclideanSpace ℝ (Fin D.m)) : ℝ := ∑ k, D.ω k * ‖D.grad k g‖
 
-/-- `g` is the discrete Green's function `𝒢` of the element `τ₀` and the direction `η`:
-`a_D(v, 𝒢) = η · ∇v|_{τ₀}` for all `v ∈ V_h⁰`. -/
-def IsGreen (D : Fin ED.nel → EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d))
-    (τ₀ : Fin ED.nel) (η : EuclideanSpace ℝ (Fin d)) (g : EuclideanSpace ℝ (Fin ED.m)) : Prop :=
-  ∀ v, ED.aForm D v g = inner ℝ η (ED.egrad τ₀ v)
-
-/-- `‖∇g‖_{L¹(Ω)} = ∑_τ |τ| |∇g|_τ|`. -/
-def gradL1 (g : EuclideanSpace ℝ (Fin ED.m)) : ℝ := ∑ τ, ED.vol τ * ‖ED.egrad τ g‖
-
-/-- The bound (e:green): `max_τ ‖D_τ‖ ‖∇𝒢‖_{L¹(Ω)} ≤ C_G log n` for all `τ₀` and `η`, `|η| = 1`. -/
-def GreenBound (D : Fin ED.nel → EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d))
+/-- The bound (e:green): `max_k ‖D_k‖ ‖∇𝒢‖_{1,h} ≤ C_G log n` for all `k₀` and `η`, `|η| = 1`. -/
+def GreenBound (Dk : Fin D.n → EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d))
     (CG : ℝ) : Prop :=
-  ∀ τ₀ η, ‖η‖ = 1 → ∀ g, ED.IsGreen D τ₀ η g → (⨆ τ, ‖D τ‖) * ED.gradL1 g ≤ CG * Real.log ED.n
+  ∀ k₀ η, ‖η‖ = 1 → ∀ g, D.IsGreen Dk k₀ η g → (⨆ k, ‖Dk k‖) * D.gradL1 g ≤ CG * Real.log D.n
 
-/-- The constant gradient `∇y_h|_τ` on the element `τ` of the point `x`. -/
-def elemGrad (x : ED.Var) (τ : Fin ED.nel) : EuclideanSpace ℝ (Fin d) :=
-  ED.egradBd τ + ED.egrad τ x.1
-
-end ElemDisc
+end Discretization
 
 /-! ### The family of Section `s:sharp` -/
 

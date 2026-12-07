@@ -1529,8 +1529,9 @@ end Descending
 
 /-- **Theorem `t:initial` (c): lowering `μ` on the coarse levels.** Under the hypotheses of (a),
 with `m_{i+1} ≤ ρ m_i`, let `0 < μ₀ < μ°` with `μ°² m_1 ≤ C_R² ≤ μ₀² m_J`, let `i(μ)` be the
-coarsest level that resolves `μ` (`resLevel`), and let `0 < δ ≤ ᾱ / (ρ^{1/2} C_R)`. The stages
-`(i(μ_s), μ_s)`, with `1/μ_s = min(1/μ° + (s - 1) δ, 1/μ₀)` (`descMu`), followed, once `μ` has
+coarsest level that resolves `μ` (`resLevel`), and let `0 < δ ≤ ᾱ / (ρ^{1/2} C_R)` (the paper's
+increment `θ`; the Lean keeps the name `δ`, since `θ` denotes the averaging weights here). The stages
+`(i(μ̂_s), μ̂_s)`, with `1/μ̂_s = min(1/μ° + (s - 1) δ, 1/μ₀)` (`descMu`), followed, once `μ` has
 reached `μ₀`, by the levels up to `J` at `μ₀` (`descLev`), are stages of Algorithm `alg:start` that
 end at `(J, μ₀)`. If they are resolved, and the runs of Algorithm `alg:start` along them that are
 still in the first stage take at most `N₀` Newton steps, then Algorithm `alg:start` stops after at

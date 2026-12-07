@@ -187,7 +187,7 @@ $\beta\le1/(150\bar\Lambda_\infty^2)$, $\max_k\pi_k\le\beta$ and $\max_k\nrm{u_k
 The last clause, in the form of the hypotheses of Theorem~\pref{t:main}(a) and (b) on the starting pair (the output lies in
 $\N_\infty(\beta;\mu_0)$, and within $1/(20\bar\Lambda_\infty)$ of every central point at $\mu_0$ when $\beta\le1/(150\bar\Lambda_\infty^2)$), is
 \lean{alg2\_start\_pair} in \lean{Formal/PerNode.lean}.
-\diff $\mu_0$ is any positive number (``given or computed''): the value (\pref{e:mu0}) is \lean{DefaultMu}, used
+\diff $\mu_0$ is any positive number (``the $\mu_0$ of (\pref{e:mu0}) or any other''): the value (\pref{e:mu0}) is \lean{DefaultMu}, used
 where Algorithm~\pref{alg:pc} starts. The level bases enter through their ranges $V_i$.
 
 \section{Section \pref{s:nbhd}}
@@ -280,7 +280,8 @@ for every feasible $x'$.
 Algorithm~\pref{alg:main}, its condition $\alpha_0\le\beta/\sqrt{\vartheta_{\max}}$ in (a) says that $A$ has an element at most $\beta/\sqrt{\vartheta_{\max}}$, as the
 Lean states it, and (b) holds in the Lean for every lower bound $0<\alpha_0<1$ of $A$, in particular for $\inf A$.
 In (c), line~1 of Algorithm~\pref{alg:refine} runs Algorithm~\pref{alg:start} along any stages that end at
-$(J,\mu_0)$ (\lean{Alg3Reach}), and $\mu_0$ is the value that the paper writes for the output of that line. The
+$(J,\mu_0)$ (\lean{Alg3Reach}), and $\mu_0$ is the value computed at that line, as the paper now says (``let the value computed at its
+line~1 be the $\mu_0$ above''). The
 corollaries \lean{per\_node\_bound\_a\_alg2} and \lean{per\_node\_bound\_b\_alg2} state (a) and (b) from an output of
 Algorithm~\pref{alg:start} with the radius $\beta$, which satisfies the hypotheses on the starting pair by
 \lean{alg2\_start\_pair}, the last clause of Proposition~\pref{p:output}; the proof of (c) and Theorem~\pref{t:sharp} use them.
@@ -339,21 +340,21 @@ $s+1$ has at most $12+\ell$ Newton steps in that stage.
 such that every state of Algorithm~\pref{alg:start} with the default stages (\lean{Alg2Reach}) on a level $i\le i_0$ has at most $N_0$ Newton
 steps in all. Then every state has at most $N_0+(J-i_0)(12+\ell)$ Newton steps in all.
 
-(c) $m_{i+1}\le\rho m_i$ for $1\le i<J$; $0<\delta\le\bar\alpha/(\rho^{1/2}C_R)$; $0<\mu_0<\mu^\circ$ with $\mu^{\circ2}m_1\le C_R^2\le\mu_0^2m_J$;
-$i(\mu)$ the least $i\ge1$ with $\mu^2m_i\ge C_R^2$ (\lean{resLevel}); $1/\mu_s=\min(1/\mu^\circ+(s-1)\delta,1/\mu_0)$ for $s\ge1$
-(\lean{descMu}), $K=\lceil(1/\mu_0-1/\mu^\circ)/\delta\rceil$ (\lean{descK}) and $i_s=i(\mu_s)+\max(0,s-1-K)$ (\lean{descLev}); the
-stages $(i_s,\mu_s)$ with $i_s\le J$ resolved. Then there is $S$ such that $(i_s,\mu_s)$, $s=1,\ldots,S$, are stages (\lean{IsStages})
-with $\mu_S=\mu_0$; and, for every $N_0$ such that every state of Algorithm~\pref{alg:start} along these stages in the first stage has at most $N_0$
+(c) $m_{i+1}\le\rho m_i$ for $1\le i<J$; $0<\theta\le\bar\alpha/(\rho^{1/2}C_R)$; $0<\mu_0<\mu^\circ$ with $\mu^{\circ2}m_1\le C_R^2\le\mu_0^2m_J$;
+$i(\mu)$ the least $i\ge1$ with $\mu^2m_i\ge C_R^2$ (\lean{resLevel}); $1/\hat\mu_s=\min(1/\mu^\circ+(s-1)\theta,1/\mu_0)$ for $s\ge1$
+(\lean{descMu}), $K=\lceil(1/\mu_0-1/\mu^\circ)/\theta\rceil$ (\lean{descK}) and $i_s=i(\hat\mu_s)+\max(0,s-1-K)$ (\lean{descLev}); the
+stages $(i_s,\hat\mu_s)$ with $i_s\le J$ resolved. Then there is $S$ such that $(i_s,\hat\mu_s)$, $s=1,\ldots,S$, are stages (\lean{IsStages})
+with $\hat\mu_S=\mu_0$; and, for every $N_0$ such that every state of Algorithm~\pref{alg:start} along these stages in the first stage has at most $N_0$
 Newton steps in all, every state has at most
 \[
-N_0+\Bigl(J+\frac1{\delta\mu_0}\Bigr)(12+\ell)
+N_0+\Bigl(J+\frac1{\theta\mu_0}\Bigr)(12+\ell)
 \]
 Newton steps in all.
 \diff The numbers $N_0$ of (b) and (c), ``the number of Newton steps of the first stages'', are bounds on the step counts
-of the runs that are still in those stages. $\rho\ge1$, implied in the paper by the nesting of the levels, is a hypothesis, and (a)
-does not need $m_{i+1}\le\rho m_i$. In (c), $\delta$ is any number in $(0,\bar\alpha/(\rho^{1/2}C_R)]$ (the paper takes the largest, for which
-$1/(\delta\mu_0)=\rho^{1/2}C_R/(\bar\alpha\mu_0)$); the stages are written with one formula, $i_s=i(\mu_s)+\max(0,s-1-K)$, which is the
-paper's $(i(\mu_k),\mu_k)$, $k=s-1\le K$, followed by $(i,\mu_0)$, $i(\mu_0)<i\le J$; and the Lean also proves that they are stages
+of the runs that are still in those stages. $\rho\ge1$ is now a hypothesis of the paper too, and (a)
+does not need $m_{i+1}\le\rho m_i$, which the paper assumes throughout. In (c), $\theta$ (named $\delta$ in the Lean) is any number in $(0,\bar\alpha/(\rho^{1/2}C_R)]$ (the paper takes the largest, for which
+$1/(\theta\mu_0)=\rho^{1/2}C_R/(\bar\alpha\mu_0)$); the stages are written with one formula, $i_s=i(\hat\mu_s)+\max(0,s-1-K)$, which is the
+paper's $(i(\hat\mu_k),\hat\mu_k)$, $k=s-1\le K$, followed by $(i,\mu_0)$, $i(\mu_0)<i\le J$; and the Lean also proves that they are stages
 that end at $(J,\mu_0)$. (I) and (A) are stated at the central point, which is unique; $\max_kr_k$ and $(\sum_k\nu_kr_k^2)^{1/2}$ are
 \lean{maxNorm} and \lean{norm2} of $Gw+a-u(\mu)$ at $u(\mu)$. Otherwise none.
 
@@ -377,7 +378,7 @@ iterate lie in $\mathcal K'$]: every reachable state on a level $i>i_0$ has at m
 $12+\log_2\log(\nu_{\min}^{-1/2}/\beta_c)$ steps on that level, every reachable state on a level $i\le i_0$
 at most $C+\log_2\log(\nu_{\min}^{-1/2}/\beta_c)$, and every run has at most
 $i_0C+J(12+\log_2\log(\nu_{\min}^{-1/2}/\beta_c))$ Newton steps in all.
-\diff A formal version of a discussion in prose. $i_0$ is any level satisfying the two inequalities, and $C$ is chosen
+\diff The paper has no counterpart, as said above. $i_0$ is any level satisfying the two inequalities, and $C$ is chosen
 before the family.
 
 \section{Section \pref{s:apriorigen}}
@@ -472,7 +473,7 @@ $\max_k|q_k(\mu)-q^*_k|\le3\Lambda^*L_1\mu/(2\lambda_-\omega_\nu)$, a step of th
 longer by the paper. The paper's lower bound on
 the supremum is $\Lambda_0$, its limit, and the Lean's is $\max(1,\Lambda^*)\le\Lambda_0$. The paper's last sentence, in
 terms of $\Lambda_0$ alone ($\mu_1\ge c_0\omega_\nu/(2\Lambda_0^2)$ and $\sup_{0<\mu\le\mu_0}\Lambda_\infty(u(\mu))\le\frac52\Lambda_0$ for
-$\mu_0\le\mu_1$), follows from the Lean's statement and Lemma~\pref{l:limitreg} by $\Lambda^*\le\Lambda_0\le1+\Lambda^*$, and is not
+$\mu_0\le\mu_1$), follows from the Lean's statement and Lemma~\pref{l:limitreg} by $\max(1,\Lambda^*)\le\Lambda_0$, and is not
 separately stated.
 
 
@@ -507,34 +508,39 @@ interior vertex, $c_0\omega_\nu/(4(1+\kappa_\nu^{1/2}Q)^2)\le c_0\omega_\nu/(\La
 and $\mu_+>0$ there is $\bar\Lambda_\infty\ge1$ such that for every such mesh with $r_\nu\le r_0$ and every $0<\mu_0\le\mu_+\omega_\nu$:
 $\bar\Lambda_\infty$ is admissible for $\Lambda_\infty(u(\mu))$ at every central point with $0<\mu\le\mu_0$, and
 $\bar\vartheta\mu_0\le\vartheta_0\mu_+(\xi_+-\xi_-)$.
-\diff (b) needs the interior vertex, now in the paper. ``$\Lambda_0\le1+\Lambda^*$ is bounded
-independently of the mesh'' in (a) and ``the bound of Theorem~\pref{t:main} does not depend on the number of
+\diff (b) needs the interior vertex, now in the paper. ``$\Lambda_0\le1+\Lambda^*$'' in (a) and ``the bound of Theorem~\pref{t:main} does not depend on the number of
 elements'' in (c) are the consequences, through Lemma~\pref{l:limitreg} and Theorem~\pref{t:main}, of the two bounds stated. $\bar\Lambda_\infty$ depends on $\mathcal E$, $F_0$, $f$, $\Omega$, $y_\pm$,
-$r_0$, $\mu_+$ (and $\vartheta_0$), and on nothing else.
+$r_0$, $\mu_+$ (and $\vartheta_0$), and on nothing else. The paper's hypothesis of (c) that $\mathcal E$ is finite on $\R$ is built
+in: the Lean's $\mathcal E$ is the real-valued \lean{energy1}, strictly convex on all of $\R$, and with the nonempty slice that
+\lean{Standing} provides this makes every slice of $K_0$ nonempty (\lean{slices\_nonempty}, \lean{Formal/MeshGrad.lean}).
 
 \subsection{Lemma \pref{l:green} (stability from the Green's function)}
 \leanp \lean{green\_stability}.
-\transc A discretization in which every node lies in an element and the gradients are elementwise
-constant (\lean{ElemDisc}), with the vertex rule; $\nu_k>0$; symmetric positive definite $D_\tau$; $\Gamma$ a bound
-for $\|\nabla\mathcal G\|_{L^1}$ over all $\tau_0$ and unit $\eta$, where $\mathcal G$ is any discrete Green's function. Then
-$r_\nu^{1/2}\max_\tau\|D_\tau\|\,\Gamma$ is admissible for $\Lambda_{\infty,\mathcal Q}(W)$, $W_k=(\omega_k/\nu_k)D_{\tau(k)}$.
-\diff None.
+\transc Any discretization (\lean{Discretization}: nodal gradients $\nabla v(\xi_k)$, weights $\omega_k$, $\nu_k$); $\omega_k>0$; $\nu_k>0$;
+symmetric positive definite $D_k$, one per node; $\Gamma$ a bound for $\|\nabla\mathcal G\|_{1,h}=\sum_k\omega_k|\nabla\mathcal G(\xi_k)|$
+(\lean{gradL1}) over all $k_0$ and unit $\eta$, where $\mathcal G$ is any discrete Green's function of $(k_0,\eta)$ (\lean{IsGreen}:
+$a_D(v,\mathcal G)=\eta\cdot\nabla v(\xi_{k_0})$ for all $v\in V_h^0$, $a_D(v,w)=\sum_k\omega_k\nabla v(\xi_k)\cdot D_k\nabla w(\xi_k)$, \lean{aForm}). Then
+$r_\nu^{1/2}\max_k\|D_k\|\,\Gamma$ is admissible for $\Lambda_{\infty,\mathcal Q}(W)$, $W_k=(\omega_k/\nu_k)D_k$.
+\diff None: $\omega_k>0$ is the paper's setting (positive quadrature weights), and the elements, their degree and the
+quadrature rule play no role in the lemma.
 
 \subsection{Theorem \pref{t:mesh2d} (higher dimensions)}
 \leanp \lean{higher\_dimensions}.
-\transc For $d\ge2$ and all $\delta,\bar\mu,L_1,L_2,\lambda_-,L_3,r,C_G,\vartheta_0$ there are $c_0>0$ and $C$ such that: for every
-$K_0$, $F_0$, compact $\mathcal R$ with the constants of Theorem~\pref{t:endpath}, every elementwise discretization with the
-vertex rule, \lean{Standing}, an interior vertex ($V_h^0\ne0$), $\omega_k>0$ and $r_\nu\le r$, every solution $x^*$ with
-$q^*_k\in\mathcal R$, and (\pref{e:green}) with $C_G$ for $D^*_\tau=\nabla^2\mathcal E(\nabla y^*_h|_\tau)$: (i) $r_\nu^{1/2}C_G\log n$ is admissible for
+\transc For $d\ge2$ and all $r,C_G,\vartheta_0$ there is $C$ such that for all $\delta,\bar\mu,L_1,L_2,\lambda_-,L_3$ there is $c_0>0$ such that: for every
+$K_0$, $F_0$, compact $\mathcal R$ with the constants of Theorem~\pref{t:endpath}, every discretization with
+\lean{Standing}, $V_h^0\ne\{0\}$ ($m\ge1$), $\omega_k>0$ and $r_\nu\le r$, every solution $x^*$ with
+$q^*_k\in\mathcal R$, and (\pref{e:green}) (\lean{GreenBound}) with $C_G$ for $D^*_k=\nabla^2\mathcal E(q^*_k)$: (i) $r_\nu^{1/2}C_G\log n$ is admissible for
 $\Lambda^*$; (ii) $c_0\omega_\nu/(2r_\nu C_G^2\log^2n)\le\mu_1$; (iii) for every strictly feasible $x_0$, $0<\mu_0\le\mu_1$,
 hierarchy, $\beta_c>0$, $0<\varepsilon$ with $4\varepsilon\le5\bar\vartheta\mu_0$, and $A\subset(0,1)$ with $\{\alpha\in A:\alpha>\eta\}$ finite for every $\eta>0$:
 every run of Algorithm~\pref{alg:refine} with the starting radius $1/4$ (its line~1 along any stages that end at $(J,\mu_0)$) has at
 most $C\log^2n\cdot L+\Gamma$ iterations of
 Algorithm~\pref{alg:main}, $\Gamma=\max(1,\lceil\log_4(150(1+\frac32\Lambda^*)^2)\rceil)$; some run returns a pair with gap
 $\le\varepsilon$; and $L\le\log(c_0\vartheta_0|\Omega|/\varepsilon)$, $|\Omega|=\sum_k\omega_k$. Here $c_0$ is the constant of Theorem~\pref{t:endpath}.
-\diff The interior vertex and $L\ge0$, now in the paper. $C$ depends on a bound $r$ for $r_\nu$ (the
-paper: on $r_\nu$), on $C_G$, $\vartheta_0$ and the six constants. ``$r_\nu\le r_h$ for the uniform weights and
-$r_\nu=1$ for the quadrature weights'' is a remark. (\pref{e:green}) is a hypothesis, as in the paper. The paper's
+\diff $L\ge0$, now in the paper. $C$ depends on a bound $r$ for $r_\nu$ (the
+paper: on $r_\nu$), on $C_G$ and on $\vartheta_0$ only, as in the paper; the constants of Theorem~\pref{t:endpath} enter only $c_0$. ``$r_\nu=r_h$ for the uniform weights and
+$r_\nu=1$ for the quadrature weights'' is a remark. (\pref{e:green}) is a hypothesis, as in the paper; the elements, their
+degree, the quadrature rule and the geometry of the mesh enter only through it, so the Lean states the theorem for every
+discretization with positive weights. The paper's
 bound $\Lambda_0\le\sqrt2\,r_\nu^{1/2}C_G\log n$ is the consequence of (i) through
 Lemma~\pref{l:limitreg} and $\Lambda^*\ge1$, and is not separately stated.
 
@@ -542,8 +548,8 @@ Lemma~\pref{l:limitreg} and $\Lambda^*\ge1$, and is not separately stated.
 \paper On the family of Section~\pref{s:sharp}, at $u=(s,1,q)\in\operatorname{int}K_2$ with $\rho=s-q^2$: (a) the local norm (\pref{e:sharpnorm})
 of $v=(v_s,0,v_q)$; (b) if $u=u_k$ at a node $k\in e$ of a strictly feasible pair with $\pi_k\le\beta\le\frac14$, (\pref{e:sharpgap}), that is
 $0.69\mu_e\le\rho\le1.81\mu_e$ with $\mu_e=\mu/(m|e|)$, and at a node of the central point $1/\mu_e=1/\rho+1/(2s)$, so that
-$\mu_e\le\rho\le\frac32\mu_e$; (c) for $\Delta u=(\Delta s,0,\Delta q)$, $|\Delta q|\le\|\Delta u\|_u\sqrt{\rho/2}$, and $u+\Delta u$ has the slack gap $\rho+\Delta\rho$
-with $|\Delta\rho|\le(\|\Delta u\|_u+\frac12\|\Delta u\|_u^2)\rho$.
+$\mu_e\le\rho\le\frac32\mu_e$; (c) for $\Delta u=(\Delta s,0,\Delta q)$, $|\Delta q|\le\|\Delta u\|_u\sqrt{\rho/2}$ and
+$|\Delta\rho|\le(\|\Delta u\|_u+\frac12\|\Delta u\|_u^2)\rho$, where $\Delta\rho=(s+\Delta s)-(q+\Delta q)^2-\rho$.
 \leanp (a) \lean{Sharp.hess\_F2\_stq}, \lean{Formal/SharpCone.lean}; (b) \lean{Sharp.prox\_rho},
 \lean{Formal/SharpBounds.lean}, and \lean{Sharp.central\_slack}, \lean{Sharp.slackEq\_facts},
 \lean{Formal/SharpPath.lean}; (c) \lean{Sharp.step\_bounds}, \lean{Sharp.rhoN\_add}, \lean{Formal/SharpBounds.lean}.
@@ -558,7 +564,7 @@ two bounds of (c) and the identity for $\rho_k(x+d)$. Otherwise none.
 
 \subsection{Lemma \pref{l:sharppath} (the central path)}
 \paper On the family of Section~\pref{s:sharp}, with the elements $e_1=(0,\ell)$ and $e_2,\ldots,e_m$ of length $h$, at the central point
-$x(\mu)$, $\mu>0$, with $\zeta_e=\zeta_e(x(\mu))$: the two nodes of an element $e$ have the same slack gap, with ratio $r_e$ to
+$x(\mu)$, $\mu>0$, with $\zeta_e=\zeta_e(x(\mu))$: $\rho_k=s_k-q_k^2$ has the same value at the two nodes of an element $e$, with ratio $r_e$ to
 $\mu_e=\mu/(m|e|)$: (a) the flux $g'(\zeta_e;\mu_e)$ has the same value $C>0$ on every element, $\zeta_e=Cr_e/2$, $r_e\in[1,\frac32]$ with (\pref{e:sharpr}),
 $\frac43\le g''(\zeta_e;\mu_e)\le\frac52$, and the $m-1$ small elements all have the same gradient $\zeta_2=\cdots=\zeta_m$ and the same ratio
 $r_2=\cdots=r_m$;
@@ -579,9 +585,9 @@ $r_1$, $r_2$ and the parameter $\mu_e$ of the small elements; the formulas of (b
 
 \subsection{Lemma \pref{l:sharprun} (a run of Algorithm \pref{alg:main})}
 \paper On the family of Section~\pref{s:sharp}, for $\beta\le\frac14$, $(x_0,\lambda_0)$ the output of Algorithm~\pref{alg:start} at $\mu_0$ with the
-radius $\beta$, and a run of Algorithm~\pref{alg:main} from it with the same radius and any $A$ that returns $(x_N,\lambda_N)$ after $N$
-iterations: (a) $|\zeta_1(x_0)-\zeta_1(x(\mu_0))|\le\frac12\sqrt{\mu_0/(m\ell)}$ and $|\zeta_1(x_{j+1})-\zeta_1(x_j)|\le2\sqrt\beta\sqrt{\mu_j/(m\ell)}$;
-(b) $N\ge3(L-\frac32)/(10\sqrt\beta)$; (c) $\zeta_1(x_N)\ge1-\delta/2$ if $\varepsilon\le\ell\delta^2/4$, and also if $\varepsilon\le\delta/4$,
+radius $\beta$, and a run of Algorithm~\pref{alg:main} from it with the same radius, the tolerance $\varepsilon$ and any $A$ that returns
+$(x_N,\lambda_N)$ after $N$ iterations: (a) $|\zeta_1(x_0)-\zeta_1(x(\mu_0))|\le\frac12\sqrt{\mu_0/(m\ell)}$ and $|\zeta_1(x_{j+1})-\zeta_1(x_j)|\le2\sqrt\beta\sqrt{\mu_j/(m\ell)}$;
+(b) $N\ge3(L-\frac32)/(10\sqrt\beta)$, where $L=\log(15\mu_0/(4\varepsilon))$; (c) $\zeta_1(x_N)\ge1-\delta/2$ if $\varepsilon\le\ell\delta^2/4$, and also if $\varepsilon\le\delta/4$,
 $m\ell\ge\mu_0/\delta^2$ and $\|u_N-u(\mu_N)\|_{u(\mu_N),\infty}\le\frac1{20}$.
 \leanp (a) \lean{Sharp.start\_grd}, \lean{Sharp.run\_inv}; (b) \lean{Sharp.run\_inv}, \lean{Sharp.step\_factor},
 \lean{Sharp.slack\_count}; (c) \lean{Sharp.end\_obj}, \lean{Sharp.end\_obj\_run}, \lean{Sharp.end\_track}; all in
@@ -610,13 +616,15 @@ $\Lambda^*=1-\ell+\sqrt{(m-1)\ell(1-\ell)}$, $\frac8{15}\Lambda^*\le\Lambda_\inf
 $\Phi(n)/\sqrt2\le\Lambda^*\le1+\Phi(n)$ for $\ell=\Phi(n)^2/(m-1)$, for any function $\Phi$ with
 $\sqrt{8+5\mu_0}\le\Phi(n)\le\frac12\sqrt{n-2}$ (so that $\ell\le\frac12$ and $(m-1)\ell\ge8+5\mu_0$), and $\Lambda^*(n)$, with
 $\Lambda_0(n)\in[\Lambda^*,1+\Lambda^*]$, is of the order of $\Phi(n)$; (b) with
-$\eta=\delta(\Lambda^*-1)/\sqrt{\mu_0}-1\ge0$, Algorithm~\pref{alg:main} at the radius $\beta=1/(150\bar\Lambda^2)$ of Theorem~\pref{t:main}, $\bar\Lambda=1+\frac{15}8\Lambda^*$,
-with a set $A$ with $\inf A\le\beta/\sqrt3$, makes at least $\frac\eta{56}\max\{\eta,L-\frac32\}=\frac{\delta^2}{56\mu_0}\Lambda_0^2+O(\Lambda_0)
-=\frac{\delta^2(1-\ell)}{56\mu_0}\Phi(n)^2+O(\Phi(n))$ iterations before it returns if $\varepsilon\le\delta/4$, and so does Algorithm~\pref{alg:refine}
-from any radius at most $\frac14$ and with any set $A$, counting the iterations of all its calls of Algorithm~\pref{alg:main}, if
-$\varepsilon\le\ell\delta^2/4$; for fixed $\mu_0$ and $\varepsilon$, the
-term $O(\Lambda_0)$ is for $\Lambda_0\to\infty$, and the last equality holds for $\ell=\Phi(n)^2/(m-1)$, as in (a), as $\Phi(n)\to\infty$. The remark after the proof: by (a) and Theorem~\pref{t:main}, with
-$\varepsilon\le15\mu_0/4$, Algorithm~\pref{alg:main} at the radius $\beta=1/(150\bar\Lambda^2)$ never fails and returns after at most
+$\eta=\delta(\Lambda^*-1)/\sqrt{\mu_0}-1$, assumed nonnegative: if $\varepsilon\le\delta/4$, Algorithm~\pref{alg:main}, run from the output of
+Algorithm~\pref{alg:start} at $\mu_0$, both with the radius $\beta=1/(150\bar\Lambda^2)$ of Theorem~\pref{t:main}, $\bar\Lambda=1+\frac{15}8\Lambda^*$,
+and with a set $A$ with $\inf A\le\beta/\sqrt3$, makes at least $\frac\eta{56}\max\{\eta,L-\frac32\}=\frac{\delta^2}{56\mu_0}\Lambda_0^2+O(\Lambda_0)
+=\frac{\delta^2(1-\ell)}{56\mu_0}\Phi(n)^2+O(\Phi(n))$ iterations before it returns; if $\varepsilon\le\ell\delta^2/4$, so does Algorithm~\pref{alg:refine},
+with any starting radius at most $\frac14$, any set $A$ and this $\mu_0$ at its line~1, counting the iterations of all its
+calls of Algorithm~\pref{alg:main}; in the display, $\mu_0$ and $\varepsilon$ are fixed, the first equality holds as $\Lambda_0\to\infty$, and
+the second holds for $\ell=\Phi(n)^2/(m-1)$, as in (a), as $\Phi(n)\to\infty$; if $\varepsilon$ decreases with $\ell$, as $\varepsilon\le\ell\delta^2/4$
+requires when $\ell\to0$, the left-hand side is at least the other two. The remark after the proof: by (a) and Theorem~\pref{t:main}, with
+$\varepsilon\le15\mu_0/4$, Algorithm~\pref{alg:main}, run as in (b) with $\inf A=\beta/\sqrt3$, returns after at most
 $2150\Lambda_0^2L+1$ iterations, and Algorithm~\pref{alg:refine} from the radius $\frac14$ after at most $11500\Lambda_0^2L+\Gamma$.
 \leanp \lean{bound\_attained}, \lean{Formal/Mesh.lean}; the remark is \lean{Sharp.alg1\_upper} and
 \lean{Sharp.alg3\_upper}, \lean{Formal/SharpBounds.lean}; the definitions \lean{Sharp.K2}, \lean{Sharp.F2},
@@ -655,7 +663,9 @@ inequalities on $\Phi(n)$ are the hypotheses $\ell\le\frac12$ and $K\ell\ge8+5\m
 $\Lambda^{*2}=\Lambda_0^2+O(1)$ and $\Lambda^*\le\Lambda_0$ (Lemma~\pref{l:limitreg}); the Lean states them in $\Lambda^*$, from which the paper's
 forms follow, and the $O(\Lambda^*)$ of (b) is stated for the bound as
 a function of $\Lambda^*$, with $\mu_0$ and $\varepsilon$ fixed; the last equality is stated as an explicit bound,
-$O(\Phi)$ as $\Phi\to\infty$ uniformly in $\ell$, with $\Lambda'$ the $\Lambda^*$ of the mesh with $K\ell'=\Phi^2$. In the remark, $\Gamma$ is written out, as in Theorem~\pref{t:mesh2d}.
+$O(\Phi)$ as $\Phi\to\infty$ uniformly in $\ell$, with $\Lambda'$ the $\Lambda^*$ of the mesh with $K\ell'=\Phi^2$. The paper's sentence after the
+display (if $\varepsilon$ decreases with $\ell$, the left-hand side is at least the other two) is a comment on the display and is not
+separately stated. In the remark, $\Gamma$ is written out, as in Theorem~\pref{t:mesh2d}.
 Otherwise none.
 
 \section{Section \pref{s:numerics}}
@@ -689,7 +699,7 @@ has a certificate satisfies the same, with $x$ strictly feasible.
 \begin{itemize}
 \item Hypotheses that exclude degenerate cases, now written in the paper: $\varepsilon\le(1+\beta)\bar\vartheta\mu_0$
 (Theorem~\pref{t:classical}); $\varepsilon\le5\bar\vartheta\mu_0/4$ (Theorem~\pref{t:main}(b), (c), Theorem~\pref{t:mesh2d}); $X\ne\{0\}$ (Lemma~\pref{l:constants}(a),
-Theorem~\pref{t:layered}); an interior vertex (Theorem~\pref{t:mesh1d}(b), Theorem~\pref{t:mesh2d}). In the Lean only: $L\ge0$ in
+Theorem~\pref{t:layered}); an interior vertex (Theorem~\pref{t:mesh1d}(b), Theorem~\pref{t:mesh2d}); $\rho\ge1$ (Theorem~\pref{t:initial}). In the Lean only: $L\ge0$ in
 Lemma~\pref{l:reduction}(ii).
 \item The $\bar\sigma_\infty$ count of Theorem~\pref{t:main}(c), the second count of Theorem~\pref{t:mesh2d} and Lemma~6.6,
 deleted from the paper and the Lean on 15 October 2026: see \texttt{formalization.tex}.

@@ -1,6 +1,5 @@
 module
 
-public import Formal.Defs.GeneralCones
 public import Formal.Defs.Variational
 public import Formal.Reduction
 public import Formal.Slack

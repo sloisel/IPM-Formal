@@ -537,9 +537,9 @@ the paper: Theorem~\pref{t:classical}, $\varepsilon\le(1+\beta)\bar\vartheta\mu_
 $\varepsilon\le5\bar\vartheta\mu_0/4$ ($L\ge0$); Lemma~\pref{l:constants}(a) (its lower bound only, in the Lean) and
 Theorem~\pref{t:layered}, $X\ne\{0\}$; Theorems~7.3(b) and 7.5, at least one
 interior vertex ($V_h^0\ne0$).  Lemma~\pref{l:reduction}(ii) carries $0\le L$ in its bound form, which the paper's
-formulation with $\Lambda_{\infty,\mathcal Q}\ge0$ does not need.  Status: no \texttt{sorry}; every constant of
-the namespace \texttt{IPM} depends on \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound} only
-(1356 constants audited with \texttt{collectAxioms}).  In Lean the claim was
+formulation with $\Lambda_{\infty,\mathcal Q}\ge0$ does not need.  Status: no \texttt{sorry}; every constant declared in
+the modules of the development depends on \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound} only
+(2947 constants, audited with \texttt{collectAxioms} by \texttt{scripts/audit-axioms.sh}).  In Lean the claim was
 isolated in \texttt{per\_node\_bound\_c\_speed}, the only \texttt{sorry} of
 \texttt{Formal/PerNode.lean}; the other parts of (c) are \texttt{per\_node\_bound\_c\_counts} and
 \texttt{per\_node\_bound\_c\_output}.
@@ -573,7 +573,7 @@ strictly feasible and its gap bounds the suboptimality (Lemma~\pref{l:distance})
 
 An assembly (\texttt{Formal/MeshHigher.lean}), for any discretization with positive weights: the
 nodal coefficients $D_k$, the form $a_D$, the Green's function of a node and $\|\nabla\mathcal G\|_{1,h}$ are
-\texttt{aForm}, \texttt{IsGreen}, \texttt{gradL1} and \texttt{GreenBound} in \texttt{Formal/Defs/Mesh.lean}, and
+\texttt{aForm}, \texttt{IsGreen}, \texttt{gradL1} and \texttt{GreenBound} in \texttt{Formal/Defs/Core.lean}, and
 no element structure or quadrature rule is assumed (the earlier element-wise structure with the
 vertex rule was removed when the paper passed to elements of any degree).  The constant $c_0$ is
 that of Theorem~\pref{t:endpath}, $C=800\sqrt{\vartheta_0}A^2$ with $A=\frac52\sqrt r|C_G|$, chosen before the

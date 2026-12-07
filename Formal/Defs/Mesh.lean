@@ -6,8 +6,10 @@ public import Formal.Defs.Variational
 # Meshes (Section `s:mesh`)
 
 The one-dimensional discretization of Section `s:mesh1d`, continuous piecewise linear elements with
-the vertex rule on a partition of an interval, the nodal bilinear form and discrete Green's function
-of Section `s:mesh2d`, and the family of problems of Section `s:sharp`.
+the vertex rule on a partition of an interval, and the family of problems of Section `s:sharp`.
+
+The nodal bilinear form and discrete Green's function of Section `s:mesh2d`, which the statements of
+the main theorems use, are in `Formal.Defs.Core`, which this file imports.
 -/
 
 @[expose] public section
@@ -96,34 +98,6 @@ def IsRegular1 (E1 f : ℝ → ℝ) (ξl ξr yl yr : ℝ) (R : Set ℝ) : Prop :
       ∫ t in ξl..ξr, (E1 (derivWithin ys (Set.Icc ξl ξr) t) + f t * ys t) ≤
         ∫ t in ξl..ξr, (E1 (derivWithin y (Set.Icc ξl ξr) t) + f t * y t)) ∧
     ∀ t ∈ Set.Icc ξl ξr, derivWithin ys (Set.Icc ξl ξr) t ∈ interior R
-
-/-! ### Higher dimensions (Section `s:mesh2d`) -/
-
-namespace Discretization
-
-variable {d : ℕ} (D : Discretization d)
-
-/-- The bilinear form `a_D(v, w) = ∑_k ω_k ∇v(ξ_k) · D_k ∇w(ξ_k)` for coefficients `D_k`, one per
-node. -/
-def aForm (Dk : Fin D.n → EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d))
-    (v w : EuclideanSpace ℝ (Fin D.m)) : ℝ :=
-  ∑ k, D.ω k * inner ℝ (D.grad k v) (Dk k (D.grad k w))
-
-/-- `g` is the discrete Green's function `𝒢` of the node `k₀` and the direction `η`:
-`a_D(v, 𝒢) = η · ∇v(ξ_{k₀})` for all `v ∈ V_h⁰`. -/
-def IsGreen (Dk : Fin D.n → EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d))
-    (k₀ : Fin D.n) (η : EuclideanSpace ℝ (Fin d)) (g : EuclideanSpace ℝ (Fin D.m)) : Prop :=
-  ∀ v, D.aForm Dk v g = inner ℝ η (D.grad k₀ v)
-
-/-- `‖∇g‖_{1,h} = ∑_k ω_k |∇g(ξ_k)|`. -/
-def gradL1 (g : EuclideanSpace ℝ (Fin D.m)) : ℝ := ∑ k, D.ω k * ‖D.grad k g‖
-
-/-- The bound (e:green): `max_k ‖D_k‖ ‖∇𝒢‖_{1,h} ≤ C_G log n` for all `k₀` and `η`, `|η| = 1`. -/
-def GreenBound (Dk : Fin D.n → EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d))
-    (CG : ℝ) : Prop :=
-  ∀ k₀ η, ‖η‖ = 1 → ∀ g, D.IsGreen Dk k₀ η g → (⨆ k, ‖Dk k‖) * D.gradL1 g ≤ CG * Real.log D.n
-
-end Discretization
 
 /-! ### The family of Section `s:sharp` -/
 

@@ -2,7 +2,7 @@ module
 
 public import Formal.PerNodeLemmas
 public import Formal.Lib.SecondOrder
-public import Formal.Defs.GeneralCones
+public import Formal.Defs.Core
 
 /-!
 # The solution and the path (Lemma `l:nondeg`)

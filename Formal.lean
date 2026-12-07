@@ -1,9 +1,9 @@
 module
 
+public import Formal.Defs.Core
 public import Formal.Defs.Barriers
 public import Formal.Defs.Conic
 public import Formal.Defs.Algorithms
-public import Formal.Defs.GeneralCones
 public import Formal.Defs.Variational
 public import Formal.Defs.Mesh
 public import Formal.Defs.PredictorCorrector

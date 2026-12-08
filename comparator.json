@@ -8,7 +8,8 @@
     "IPM.ConicProgram.limit_of_stability",
     "IPM.end_of_path",
     "IPM.one_dimension",
-    "IPM.higher_dimensions"
+    "IPM.higher_dimensions",
+    "IPM.bound_attained"
   ],
   "definition_names": [],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],

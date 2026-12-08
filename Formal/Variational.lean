@@ -123,14 +123,12 @@ theorem smoothing (K0 : Set (EuclideanSpace ℝ (Fin (d + 2))))
 
 /-- **Theorem `t:endpath`: the end of the path.** Given the constants `δ`, `μ̄`, `L₁`, `L₂`, `λ₋`,
 `L₃`, there is `c₀ > 0`, depending only on them, with the following property. Let every `q*_k` lie
-in a compact set `R` of regular gradients with these constants (`EndConstants`), and let `Λ* =
-Λ_{∞,𝒬}(W*)` (Lemma `l:limitreg`). Then at the points of the central path with `μ ≤ μ₁ = c₀ ω_θ /
-(Λ*(1 + Λ*))`, `Λ_∞(u(μ)) ≤ 1 + (3/2) Λ*`. In particular, for every `μ₀ ≤ μ₁` the supremum of
-`Λ_∞(u(μ))` over `0 < μ ≤ μ₀` lies between `Λ₀` and `1 + (3/2) Λ*`, and (e:hyp) holds with `Λ̄ = 1 +
-(3/2) Λ*`; in terms of `Λ₀` alone, `μ₁ ≥ c₀ ω_θ / (2 Λ₀²)` and the supremum is at most `(5/2) Λ₀`.
-The Lean also states the distance bound `max_k |q_k(μ) - q*_k| ≤ 3 Λ* L₁ μ / (2 λ₋ ω_θ)` for `μ ≤
-μ₁`, a step of the paper's proof; it states the lower bound as `max(1, Λ*)`, which is at most `Λ₀`
-(Lemma `l:limitreg`), and leaves the two consequences in `Λ₀` to the reader. -/
+in a compact set `R` of regular gradients with these constants (`EndConstants`), and let
+`Λ* = Λ_{∞,𝒬}(W*)` (Lemma `l:limitreg`). Then on the central path, for
+`μ ≤ μ₁ = c₀ ω_θ / (Λ*(1 + Λ*))`, `Λ_∞(u(μ)) ≤ 1 + (3/2) Λ*`, so the supremum of `Λ_∞(u(μ))` over
+`0 < μ ≤ μ₀ ≤ μ₁` lies between `Λ₀` and `1 + (3/2) Λ*`. The Lean adds the distance bound
+`max_k |q_k(μ) - q*_k| ≤ 3 Λ* L₁ μ / (2 λ₋ ω_θ)` of the paper's proof, states the lower bound as
+`max(1, Λ*) ≤ Λ₀` (Lemma `l:limitreg`), and omits the two consequences in `Λ₀` alone. -/
 theorem end_of_path (δ μbar L1 L2 lam L3 : ℝ) :
     ∃ c₀ > 0, ∀ (K0 : Set (EuclideanSpace ℝ (Fin (d + 2))))
       (F0 : EuclideanSpace ℝ (Fin (d + 2)) → ℝ) (ϑ0 : ℝ) (R : Set (EuclideanSpace ℝ (Fin d))),

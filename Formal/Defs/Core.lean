@@ -9,9 +9,10 @@ Every definition that the statements of the main theorems use, in the order of t
 self-concordant barriers (Section `s:barriers`), the conic program, its central path, proximities,
 Newton steps and stability constants (Sections `s:problem`, `s:newton`, `s:nbhd` and
 `s:continuation`), Algorithms `alg:main`, `alg:start` and `alg:refine`, Assumption `a:nondeg` with
-`Λ*` and `Λ₀` (Section `s:apriorigen`), discretized variational problems (Section `s:varprob`), and
-the nodal bilinear form and discrete Green's function of Section `s:mesh2d`.  The other definitions
-of the development are in the other files of `Formal/Defs/`, which import this one.
+`Λ*` and `Λ₀` (Section `s:apriorigen`), discretized variational problems (Section `s:varprob`), the
+one-dimensional meshes of Section `s:mesh1d`, the nodal bilinear form and discrete Green's function
+of Section `s:mesh2d`, and the family of Section `s:sharp`.  The other definitions of the
+development are in the other files of `Formal/Defs/`, which import this one.
 
 `scripts/make-challenge.py` copies the body of this module, whole and in order, into
 `Challenge.lean`.  Lean names the auxiliary proofs that it abstracts out of a definition (such as
@@ -56,8 +57,7 @@ def third (F : E → ℝ) (u v w : E) : E := fderiv ℝ (hessOp F) u v w
 /-- The norm `‖v‖_W = ⟨W v, v⟩^{1/2}` of a positive definite weight `W`. -/
 def wNorm (W : E →L[ℝ] E) (v : E) : ℝ := Real.sqrt (inner ℝ (W v) v)
 
-/-- The dual norm `sup {⟨w, v⟩ : ‖v‖_W ≤ 1}`, which is `⟨W⁻¹ w, w⟩^{1/2}` for a positive definite
-weight `W`. -/
+/-- The dual norm `sup {⟨w, v⟩ : ‖v‖_W ≤ 1}`, `⟨W⁻¹ w, w⟩^{1/2}` for a positive definite `W`. -/
 def wDualNorm (W : E →L[ℝ] E) (w : E) : ℝ :=
   sSup ((fun v => inner ℝ w v) '' {v | wNorm W v ≤ 1})
 
@@ -67,9 +67,8 @@ def localNorm (F : E → ℝ) (u v : E) : ℝ := wNorm (hessOp F u) v
 /-- The dual local norm `‖w‖*_u = (wᵀ ∇²F(u)⁻¹ w)^{1/2}`. -/
 def dualLocalNorm (F : E → ℝ) (u w : E) : ℝ := wDualNorm (hessOp F u) w
 
-/-- `F` is a `ϑ`-logarithmically homogeneous self-concordant barrier for the cone `K`
-(Section `s:barriers`, after Nesterov and Nemirovskii): three times continuously differentiable and
-strictly convex on the interior, tending to `+∞` at the boundary, with
+/-- `F` is a `ϑ`-logarithmically homogeneous self-concordant barrier for the cone `K` (Section
+`s:barriers`): `C³` and strictly convex on the interior, `+∞` at the boundary,
 `|D³F(u)[v, v, v]| ≤ 2 (D²F(u)[v, v])^{3/2}` and `F(τu) = F(u) - ϑ log τ` for `τ > 0`. -/
 def IsLHSCBarrier (K : Set E) (F : E → ℝ) (ϑ : ℝ) : Prop :=
   ContDiffOn ℝ 3 F (interior K) ∧ StrictConvexOn ℝ (interior K) F ∧
@@ -77,9 +76,8 @@ def IsLHSCBarrier (K : Set E) (F : E → ℝ) (ϑ : ℝ) : Prop :=
     (∀ u ∈ interior K, ∀ v : E, |inner ℝ (third F u v v) v| ≤ 2 * hess F u v ^ (3 / 2 : ℝ)) ∧
     ∀ u ∈ interior K, ∀ τ : ℝ, 0 < τ → F (τ • u) = F u - ϑ * Real.log τ
 
-/-- `u₀` is a regular boundary point of `K` for `F`, with the chart `(U, ν, ρ, F̃)` of Section
-`s:apriorigen`: on the neighborhood `U` of `u₀`, `K` is `{ρ ≥ 0}` with `∇ρ ≠ 0`, `ρ(u₀) = 0`, and `F
-= -ν log ρ + F̃` on the interior, with `ρ` and `F̃` twice continuously differentiable. -/
+/-- `u₀` is a regular boundary point of `K` for `F` with the `C²` chart `(U, ν, ρ, F̃)` (Section
+`s:apriorigen`): on `U ∈ 𝓝 u₀`, `K = {ρ ≥ 0}`, `∇ρ ≠ 0`, `ρ(u₀) = 0`, `F = -ν log ρ + F̃` inside. -/
 def IsRegularChart (K : Set E) (F : E → ℝ) (u₀ : E) (U : Set E) (ν : ℝ) (ρ Ft : E → ℝ) :
     Prop :=
   U ∈ 𝓝 u₀ ∧ 0 < ν ∧ ρ u₀ = 0 ∧ ContDiffOn ℝ 2 ρ U ∧ ContDiffOn ℝ 2 Ft U ∧
@@ -88,10 +86,9 @@ def IsRegularChart (K : Set E) (F : E → ℝ) (u₀ : E) (U : Set E) (ν : ℝ)
 
 end Barriers
 
-/-- The data of the conic program (P) of Section `s:problem`: `n` nodes, at each node `k` a cone
-`K k ⊆ ℝ^{N k}` with a barrier `F k` of parameter `ϑ k`, the averaging weights `θ k`, the
-blocks `G k` of the linear map `G` and the components `a k` of the offset, so that the
-constraint reads `G k x + a k ∈ K k` at every node, and the objective `c`. -/
+/-- The data of the conic program (P) of Section `s:problem`: at each of the `n` nodes `k`, a cone
+`K k ⊆ ℝ^{N k}`, a barrier `F k` of parameter `ϑ k`, the averaging weight `θ k`, the blocks `G k` of
+`G` and `a k` of the offset (the constraint is `G k x + a k ∈ K k`), and the objective `c`. -/
 structure ConicProgram (X : Type*) [NormedAddCommGroup X] [NormedSpace ℝ X] where
   /-- The number of nodes. -/
   n : ℕ
@@ -112,8 +109,7 @@ structure ConicProgram (X : Type*) [NormedAddCommGroup X] [NormedSpace ℝ X] wh
   /-- The objective `x ↦ cᵀx`. -/
   c : X →L[ℝ] ℝ
 
-/-- A hierarchy of levels for Algorithm `alg:start`: the ranges `V i = range R_i`, `i = 1, …, J`,
-nested and with `V J = X`. -/
+/-- Levels for Algorithm `alg:start`: `V i = range R_i`, `i = 1, …, J`, nested, with `V J = X`. -/
 def IsHierarchy {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
     (V : ℕ → Submodule ℝ X) (J : ℕ) : Prop :=
   1 ≤ J ∧ (∀ i, 1 ≤ i → i < J → V i ≤ V (i + 1)) ∧ V J = ⊤
@@ -186,9 +182,8 @@ def IsDualSolution (l : P.Y) : Prop :=
 def StrictlyFeasible (x : X) (l : P.Y) : Prop :=
   P.Interior x ∧ (∀ k, l k ∈ interior (dualCone (P.K k))) ∧ P.DualEq l
 
-/-- The standing hypotheses: the cones and their barriers, the averaging weights
-(`θ_k > 0`, `∑ θ_k = 1`), and Assumption `a:standing` (`G` injective, (P) and (D) strictly
-feasible). -/
+/-- The standing hypotheses: the cones and their barriers, `θ_k > 0`, `∑ θ_k = 1`, and Assumption
+`a:standing` (`G` injective, (P) and (D) strictly feasible). -/
 structure Standing : Prop where
   pos : 0 < P.n
   cone : ∀ k, IsRegularCone (P.K k)
@@ -237,8 +232,7 @@ def InNbhd (β μ : ℝ) (x : X) (l : P.Y) : Prop :=
 
 /-! ### The Newton step (Section `s:newton`) -/
 
-/-- `∇φ(x; μ)ᵀ d = cᵀd / μ + ⟨Θ∇F(u), Gd⟩`, the derivative of `φ(·; μ)` at `x` in the
-direction `d`. -/
+/-- `∇φ(x; μ)ᵀ d = cᵀd / μ + ⟨Θ∇F(u), Gd⟩`, the derivative of `φ(·; μ)` at `x` along `d`. -/
 def gradPhi (μ : ℝ) (x d : X) : ℝ :=
   P.c d / μ + ∑ k, P.θ k * inner ℝ (gradient (P.F k) (P.u x k)) (P.G k d)
 
@@ -264,11 +258,7 @@ def decrement (μ : ℝ) (x d : X) : ℝ := Real.sqrt (-P.gradPhi μ x d)
 def newtonDual (μ : ℝ) (x d : X) : P.Y :=
   fun k => -(μ * P.θ k) • (gradient (P.F k) (P.u x k) + hessOp (P.F k) (P.u x k) (P.G k d))
 
-/-! ### The stability constant (Definition `d:constants` and Section `s:continuation`)
-
-The speed `σ_∞(y)` below is an auxiliary quantity of the Lean, which the paper bounds by
-`√ϑ_max Λ_∞(y)` through Lemma `l:targetinf`.
--/
+/-! ### The stability constant (Definition `d:constants` and Section `s:continuation`) -/
 
 /-- The quadratic form `vᵀ Θ W v`. -/
 def wForm (W : P.Weight) (v : P.Y) : ℝ := ∑ k, P.θ k * inner ℝ (W k (v k)) (v k)
@@ -292,17 +282,14 @@ def stab (y : P.Y) : ℝ := P.stabW (P.H y)
 
 end ConicProgram
 
-/-- The bound `r̄ = 2√β / (1 + 2√β)` on the per-node size of a step of Algorithm `alg:main` (line
-1). -/
+/-- The bound `r̄ = 2√β / (1 + 2√β)` on the per-node size of a step of Algorithm `alg:main`. -/
 def rbar (β : ℝ) : ℝ := 2 * Real.sqrt β / (1 + 2 * Real.sqrt β)
 
-/-- The radius `β_i` of the level `i` of Algorithm `alg:start`: `β_c` on the coarser levels `i < J`,
-and `β` on the finest level `J`. -/
+/-- The radius `β_i` of the level `i` of Algorithm `alg:start`: `β_c` if `i < J`, else `β`. -/
 def levelRad (J : ℕ) (βc β : ℝ) (i : ℕ) : ℝ := if i < J then βc else β
 
-/-- Stages of Algorithm `alg:start` for the levels `1, …, J`: the stage `s = 1, …, S` works on the
-level `lev s` with the value `mu s > 0` of `μ`; the level does not decrease, `μ` does not increase,
-and the last stage is on the finest level `J`. -/
+/-- Stages of Algorithm `alg:start` for the levels `1, …, J`: stage `s ≤ S` is on level `lev s` with
+`μ = mu s > 0`; levels do not decrease, `μ` does not increase, the last level is `J`. -/
 def IsStages (lev : ℕ → ℕ) (mu : ℕ → ℝ) (S J : ℕ) : Prop :=
   1 ≤ S ∧ lev S = J ∧ (∀ s, 1 ≤ s → s ≤ S → 1 ≤ lev s ∧ lev s ≤ J ∧ 0 < mu s) ∧
     ∀ s, 1 ≤ s → s < S → lev s ≤ lev (s + 1) ∧ mu (s + 1) ≤ mu s
@@ -325,32 +312,28 @@ variable (P : ConicProgram X)
 /-! ### Algorithm `alg:main`: path following with one Newton step per reduction -/
 
 /-- The reduction `α` passes the test of line 7 of Algorithm `alg:main` at `(x, μ)` with the radius
-`β`, where `d` is the Newton step (e:newton) towards `(1 - α) μ` (lines 5 and 6): the step is at
-most `r̄` in the local norm at every node, and the new pair has nodal proximity at most `β` at `(1 -
-α) μ`. -/
+`β`, `d` being the Newton step (e:newton) towards `(1 - α) μ` (lines 5, 6): at every node the step
+is at most `r̄` in the local norm and the new pair has proximity at most `β` at `(1 - α) μ`. -/
 def Passes (β μ α : ℝ) (x d : X) : Prop :=
   P.IsNewtonStep ((1 - α) * μ) x d ∧
     ∀ k, localNorm (P.F k) (P.u x k) (P.G k d) ≤ rbar β ∧
       P.prox (x + d) (P.newtonDual ((1 - α) * μ) x d) ((1 - α) * μ) k ≤ β
 
-/-- One iteration of Algorithm `alg:main` from the state `s` (lines 3 to 10): the search of lines 4
-to 8 tries the reductions of `A` from the largest down and accepts the first that passes, that is
+/-- One iteration of Algorithm `alg:main` from `s` (lines 3 to 10): the search (lines 4 to 8) takes
 the largest `α ∈ A` that passes, and the state moves to the Newton pair towards `(1 - α) μ`. -/
 def Step (β : ℝ) (A : Set ℝ) (s s' : P.State) : Prop :=
   ∃ α ∈ A, ∃ d, P.Passes β s.μ α s.x d ∧
     (∀ α' ∈ A, ∀ d', P.Passes β s.μ α' s.x d' → α' ≤ α) ∧
     s' = ⟨s.x + d, P.newtonDual ((1 - α) * s.μ) s.x d, (1 - α) * s.μ⟩
 
-/-- `Reach j s`: Algorithm `alg:main`, started at the state `s₀` with the radius `β`, the reductions
-`A` and the tolerance `ε`, reaches the state `s` after `j` iterations; the loop continues while the
-duality gap exceeds `ε` (line 2), and returns `(x, λ)` once it does not. -/
+/-- `Reach j s`: Algorithm `alg:main`, from `s₀` with the radius `β`, the reductions `A` and the
+tolerance `ε`, reaches `s` after `j` iterations; it runs while the gap exceeds `ε` (line 2). -/
 inductive Reach (β ε : ℝ) (A : Set ℝ) (s₀ : P.State) : ℕ → P.State → Prop
   | start : Reach β ε A s₀ 0 s₀
   | step {j : ℕ} {s s' : P.State} :
       Reach β ε A s₀ j s → ε < P.gap s.x s.l → P.Step β A s s' → Reach β ε A s₀ (j + 1) s'
 
-/-- Algorithm `alg:main` fails at the state `s` (line 9): the duality gap exceeds `ε`, and no
-reduction of `A` passes the test. -/
+/-- Algorithm `alg:main` fails at `s` (line 9): the gap exceeds `ε`, no reduction of `A` passes. -/
 def Fails (β ε : ℝ) (A : Set ℝ) (s : P.State) : Prop :=
   ε < P.gap s.x s.l ∧ ¬ ∃ s', P.Step β A s s'
 
@@ -361,25 +344,22 @@ def Fails (β ε : ℝ) (A : Set ℝ) (s : P.State) : Prop :=
 def Armijo (μ : ℝ) (x d : X) (δ γ : ℝ) : Prop :=
   P.Interior (x + γ • d) ∧ P.φ μ (x + γ • d) ≤ P.φ μ x - γ * δ ^ 2 / 4
 
-/-- One damped Newton step of the loop on the level `V` of Algorithm `alg:start` (lines 5 to 10),
-from `x` to `x'`: the Newton step `Δx` on the level (lines 5 to 7), whose decrement exceeds
-`θ_min^{1/2} β_i` (line 8), and the largest step `γ` among `1, 1/2, 1/4, …` that satisfies the
-Armijo condition (line 9). -/
+/-- One damped Newton step on the level `V` in Algorithm `alg:start` (lines 5 to 10), from `x` to
+`x'`: the Newton step `Δx` on the level, with a decrement above `θ_min^{1/2} β_i` (line 8), times
+the largest `γ ∈ {1, 1/2, 1/4, …}` that satisfies the Armijo condition (line 9). -/
 def LevelStep (V : Submodule ℝ X) (μ βi : ℝ) (x x' : X) : Prop :=
   ∃ d, P.IsNewtonStepOn V μ x d ∧ Real.sqrt P.θmin * βi < P.decrement μ x d ∧
     ∃ m : ℕ, P.Armijo μ x d (P.decrement μ x d) ((1 / 2) ^ m) ∧
       (∀ m' < m, ¬ P.Armijo μ x d (P.decrement μ x d) ((1 / 2) ^ m')) ∧
       x' = x + ((1 : ℝ) / 2) ^ m • d
 
-/-- The loop on the level `V` stops at `x` (line 8): its Newton decrement is at most
-`θ_min^{1/2} β_i`. -/
+/-- The loop on the level `V` stops at `x` (line 8): its decrement is at most `θ_min^{1/2} β_i`. -/
 def LevelDone (V : Submodule ℝ X) (μ βi : ℝ) (x : X) : Prop :=
   ∃ d, P.IsNewtonStepOn V μ x d ∧ P.decrement μ x d ≤ Real.sqrt P.θmin * βi
 
-/-- `Alg2Reach m (i, mᵢ, x)`: Algorithm `alg:start` with the default stages, run from `x₀` with the
-levels `V 1 ⊆ ⋯ ⊆ V J`, the radii `β_c` (coarser levels) and `β` (finest level) and the parameter
-`μ₀`, reaches the point `x` on the level `i` after `m` Newton steps in all, `mᵢ` of them on the
-level `i` (lines 2 to 12). -/
+/-- `Alg2Reach m (i, mᵢ, x)`: Algorithm `alg:start` with the default stages, from `x₀`, the levels
+`V 1 ⊆ ⋯ ⊆ V J`, the radii `β_c` (coarser levels) and `β` (finest level) and `μ₀`, reaches `x` on
+the level `i` after `m` Newton steps, `mᵢ` of them on the level `i` (lines 2 to 12). -/
 inductive Alg2Reach (V : ℕ → Submodule ℝ X) (J : ℕ) (βc β μ₀ : ℝ) (x₀ : X) :
     ℕ → ℕ × ℕ × X → Prop
   | start : Alg2Reach V J βc β μ₀ x₀ 0 (1, 0, x₀)
@@ -390,10 +370,9 @@ inductive Alg2Reach (V : ℕ → Submodule ℝ X) (J : ℕ) (βc β μ₀ : ℝ)
       P.LevelDone (V i) μ₀ (levelRad J βc β i) x → i < J →
       Alg2Reach V J βc β μ₀ x₀ m (i + 1, 0, x)
 
-/-- `Alg2Out m s`: Algorithm `alg:start` returns the state `s = (x, λ, μ₀)` after `m` Newton steps
-in all: the loop on the finest level has stopped at `x`, with the decrement at most `θ_min^{1/2} β`,
-and `λ = -μ₀ Θ (∇F(u) + H(u) Δu)` with the Newton step `Δu = GΔx` of that level (lines 13 and 14).
--/
+/-- `Alg2Out m s`: Algorithm `alg:start` returns `s = (x, λ, μ₀)` after `m` Newton steps: the loop
+on the finest level has stopped at `x`, with the decrement at most `θ_min^{1/2} β`, and
+`λ = -μ₀ Θ (∇F(u) + H(u) GΔx)` with the Newton step `Δx` of that level (lines 13 and 14). -/
 def Alg2Out (V : ℕ → Submodule ℝ X) (J : ℕ) (βc β μ₀ : ℝ) (x₀ : X) (m : ℕ) (s : P.State) :
     Prop :=
   ∃ mi d, P.Alg2Reach V J βc β μ₀ x₀ m (J, mi, s.x) ∧ P.IsNewtonStepOn (V J) μ₀ s.x d ∧
@@ -401,13 +380,11 @@ def Alg2Out (V : ℕ → Submodule ℝ X) (J : ℕ) (βc β μ₀ : ℝ) (x₀ :
 
 /-! ### Algorithm `alg:start` along stages
 
-`Alg2Reach` and `Alg2Out` are Algorithm `alg:start` with the default stages `(1, μ₀), …, (J, μ₀)`;
-the following are Algorithm `alg:start` along any stages `(lev s, mu s)`, `s = 1, …, S`. -/
+`Alg2Reach`, `Alg2Out` have the default stages `(1, μ₀), …, (J, μ₀)`; the following, any stages. -/
 
-/-- `Alg2SReach m (s, mₛ, x)`: Algorithm `alg:start`, run from `x₀` with the levels `V`, along the
-stages `(lev s, mu s)`, `s = 1, …, S`, with the radius `β_c` in every stage but the last and `β` in
-the last, reaches the point `x` in the stage `s` after `m` Newton steps in all, `mₛ` of them in the
-stage `s` (lines 2 to 12). -/
+/-- `Alg2SReach m (s, mₛ, x)`: Algorithm `alg:start` from `x₀` with the levels `V`, along the stages
+`(lev s, mu s)`, `s ≤ S`, with the radius `β_c`, and `β` in the last stage, reaches `x` in the stage
+`s` after `m` Newton steps, `mₛ` of them in the stage `s` (lines 2 to 12). -/
 inductive Alg2SReach (V : ℕ → Submodule ℝ X) (lev : ℕ → ℕ) (mu : ℕ → ℝ) (S : ℕ) (βc β : ℝ)
     (x₀ : X) : ℕ → ℕ × ℕ × X → Prop
   | start : Alg2SReach V lev mu S βc β x₀ 0 (1, 0, x₀)
@@ -418,10 +395,9 @@ inductive Alg2SReach (V : ℕ → Submodule ℝ X) (lev : ℕ → ℕ) (mu : ℕ
       P.LevelDone (V (lev s)) (mu s) (levelRad S βc β s) x → s < S →
       Alg2SReach V lev mu S βc β x₀ m (s + 1, 0, x)
 
-/-- `Alg2SOut m s`: Algorithm `alg:start` along the stages returns the state `s = (x, λ, μ)` after
-`m` Newton steps in all: the loop of the last stage has stopped at `x`, with the decrement at most
-`θ_min^{1/2} β`, `λ = -μ Θ (∇F(u) + H(u) Δu)` with the Newton step `Δu = GΔx` of that stage, and `μ
-= mu S` (lines 13 and 14). -/
+/-- `Alg2SOut m s`: Algorithm `alg:start` along the stages returns `s = (x, λ, mu S)` after `m`
+Newton steps: the last stage has stopped at `x`, with a decrement at most `θ_min^{1/2} β`, and
+`λ = -(mu S) Θ (∇F(u) + H(u) GΔx)` with its Newton step `Δx` (lines 13 and 14). -/
 def Alg2SOut (V : ℕ → Submodule ℝ X) (lev : ℕ → ℕ) (mu : ℕ → ℝ) (S : ℕ) (βc β : ℝ) (x₀ : X)
     (m : ℕ) (s : P.State) : Prop :=
   ∃ ms d, P.Alg2SReach V lev mu S βc β x₀ m (S, ms, s.x) ∧
@@ -437,8 +413,7 @@ def Alg2AnyOut (V : ℕ → Submodule ℝ X) (J : ℕ) (βc β μ₀ : ℝ) (x�
 
 /-! ### Algorithm `alg:refine`: path following with radius refinement -/
 
-/-- The reductions `A_β = {α ∈ A : α > α_min} ∪ {α_min}`, `α_min = β / √ϑ_max`, of line 3 of
-Algorithm `alg:refine`. -/
+/-- `A_β = {α ∈ A : α > β/√ϑ_max} ∪ {β/√ϑ_max}`, line 3 of Algorithm `alg:refine`. -/
 def truncA (A : Set ℝ) (β : ℝ) : Set ℝ :=
   {α ∈ A | β / Real.sqrt P.ϑmax < α} ∪ {β / Real.sqrt P.ϑmax}
 
@@ -452,16 +427,14 @@ structure Alg3State where
   /-- The current state of the current call of Algorithm `alg:main`. -/
   cur : P.State
 
-/-- `Alg3Reach c i r t`: Algorithm `alg:refine`, run from `x₀` with the levels `V 1 ⊆ ⋯ ⊆ V J` and
-the radius `β_c` for Algorithm `alg:start`, the starting radius `β₀`, the parameter `μ₀`, the
-tolerance `ε` and the reductions `A`, reaches the state `t` after `c` calls of Algorithm `alg:main`,
-`i` iterations of Algorithm `alg:main` in all (an iteration whose search fails included), and `r`
-Newton steps in the re-centerings of line 7. Line 1 runs Algorithm `alg:start` from `x₀`, along any
+/-- `Alg3Reach c i r t`: Algorithm `alg:refine`, from `x₀` with the levels `V 1 ⊆ ⋯ ⊆ V J`, the
+radius `β_c` for Algorithm `alg:start`, the starting radius `β₀`, `μ₀`, `ε` and `A`, reaches `t`
+after `c` calls of Algorithm `alg:main`, `i` iterations of it (failed searches included) and `r`
+Newton steps in the re-centerings of line 7. Line 1 runs Algorithm `alg:start` from `x₀` along any
 stages that end at `(J, μ₀)`, with the radii `min(β_c, β₀)` and `β₀`; each call of Algorithm
-`alg:main` uses the current radius `β` and the reductions `A_β` (lines 3 and 4); when it fails, the
-radius is divided by `4` (line 6) and the starting pair is re-centered at the same `μ₀` by Algorithm
-`alg:start` on the single level `X` with the new radius (line 7). The algorithm returns the current
-pair once its duality gap is at most `ε`. -/
+`alg:main` uses the current radius `β` and `A_β` (lines 3, 4); when it fails, `β` is divided by `4`
+(line 6) and the starting pair is re-centered at `μ₀` by Algorithm `alg:start` on the single level
+`X` with the new radius (line 7). It returns once the gap is at most `ε`. -/
 inductive Alg3Reach (V : ℕ → Submodule ℝ X) (J : ℕ) (βc β₀ μ₀ ε : ℝ) (A : Set ℝ) (x₀ : X) :
     ℕ → ℕ → ℕ → P.Alg3State → Prop
   | start {m : ℕ} {s : P.State} : P.Alg2AnyOut V J (min βc β₀) β₀ μ₀ x₀ m s →
@@ -480,9 +453,8 @@ namespace ConicProgram
 
 variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
 
-/-- The data of the nondegeneracy assumption (Assumption `a:nondeg`): a primal solution `xs`, a dual
-solution `ls`, the set `act` of active nodes, and at each active node a regular-boundary chart
-`(U, ν, ρ, F̃)` and the multiplier `τ` with `λ*_k = τ_k ∇ρ_k(u*_k)`. -/
+/-- The data of Assumption `a:nondeg`: solutions `xs` of (P) and `ls` of (D), the active nodes
+`act`, and at each active node a chart `(U, ν, ρ, F̃)` and `τ` with `λ*_k = τ_k ∇ρ_k(u*_k)`. -/
 structure Nondeg (P : ConicProgram X) where
   /-- The primal solution `x*`. -/
   xs : X
@@ -516,8 +488,7 @@ def Nondeg.X0 (D : P.Nondeg) : Set X :=
 def Nondeg.Tangent (D : P.Nondeg) (w : P.Y) : Prop :=
   ∀ k ∈ D.act, fderiv ℝ (D.ρ k) (P.u D.xs k) (w k) = 0
 
-/-- `(G_k z)_k` is the `B`-orthogonal projection `𝒫_B w` of `w` onto the tangential fields
-`𝒯 = {(G_k x)_{k ∈ 𝒜} : x ∈ X₀}`. -/
+/-- `(G_k z)_k = 𝒫_B w`, `B`-orthogonal projection of `w` onto `𝒯 = {(G_k x)_{k∈𝒜} : x ∈ X₀}`. -/
 def Nondeg.IsProjB (D : P.Nondeg) (w : P.Y) (z : X) : Prop :=
   z ∈ D.X0 ∧ ∀ x ∈ D.X0,
     ∑ k ∈ D.act, D.B k (P.G k z - w k) ≤ ∑ k ∈ D.act, D.B k (P.G k x - w k)
@@ -526,15 +497,13 @@ def Nondeg.IsProjB (D : P.Nondeg) (w : P.Y) (z : X) : Prop :=
 def Nondeg.bNorm (D : P.Nondeg) (w : P.Y) : ℝ :=
   ⨆ k ∈ D.act, Real.sqrt (D.B k (w k) / P.θ k)
 
-/-- The tangential stability constant `Λ*` of Section `s:apriorigen`: the stability constant of
-`𝒫_B` in the norm `bNorm`. -/
+/-- The tangential stability constant `Λ*` (Section `s:apriorigen`): that of `𝒫_B` in `bNorm`. -/
 def Nondeg.lamStar (D : P.Nondeg) : ℝ :=
   sInf {L | 0 ≤ L ∧ ∀ w z, D.Tangent w → D.IsProjB w z →
     D.bNorm (fun k => P.G k z) ≤ L * D.bNorm w}
 
-/-- The stability constant `Λ₀` of Section `s:apriorigen`, the limit of `Λ_∞(u(μ))` along the
-central path (Theorem `t:layered`), as the paper's supremum over `(ζ, w)` with the normal components
-eliminated (`ζ_k² = θ_k - ‖w_k‖²_{B_k}`). -/
+/-- `Λ₀` (Section `s:apriorigen`), the limit of `Λ_∞(u(μ))` (Theorem `t:layered`), as the paper's
+supremum with the normal parts eliminated, `ζ_k² = θ_k - ‖w_k‖²_{B_k}`. -/
 def Nondeg.lamZero (D : P.Nondeg) : ℝ :=
   sSup {r | ∃ w z, D.Tangent w ∧ D.bNorm w ≤ 1 ∧ D.IsProjB w z ∧
     r = ⨆ k ∈ D.act,
@@ -542,11 +511,9 @@ def Nondeg.lamZero (D : P.Nondeg) : ℝ :=
 
 variable (P)
 
-/-- Assumption `a:nondeg`: `xs` and `ls` solve (P) and (D); the inactive nodes are interior; at the
-active nodes `u*_k` is a regular boundary point with the given chart and
-`λ*_k = τ_k ∇ρ_k(u*_k)`; and (a) strict complementarity, (b) linear independence of the
-active constraint gradients `G_kᵀ∇ρ_k(u*_k)`, (c) second-order sufficiency on the critical
-subspace. -/
+/-- Assumption `a:nondeg`: `xs`, `ls` solve (P), (D); inactive nodes are interior; at active nodes
+`u*_k` is a regular boundary point with the chart and `λ*_k = τ_k ∇ρ_k(u*_k)`; (a) strict
+complementarity, (b) independence of the active `G_kᵀ∇ρ_k(u*_k)`, (c) second-order sufficiency. -/
 def IsNondeg (D : P.Nondeg) : Prop :=
   P.IsSolution D.xs ∧ P.IsDualSolution D.ls ∧
   (∀ k, k ∉ D.act → P.u D.xs k ∈ interior (P.K k)) ∧
@@ -582,8 +549,7 @@ def smoothedEnergy (K0 : Set (EuclideanSpace ℝ (Fin (d + 2))))
   sInf ((fun s => s + μ * F0 (stq s 1 q)) '' {s | stq s 1 q ∈ interior K0})
 
 /-- `q` is a regular gradient (Section `s:varproblems`): `(ℰ(q), 1, q)` is a regular boundary point
-of `K₀` for `F₀` at which `∂_s ρ ≠ 0`, with `ρ` and `F̃₀` three times continuously differentiable,
-and `∇²ℰ(q)` is positive definite. -/
+of `K₀` for `F₀` with `∂_s ρ ≠ 0`, `ρ` and `F̃₀` of class `C³`, and `∇²ℰ(q)` positive definite. -/
 def IsRegularGradient (K0 : Set (EuclideanSpace ℝ (Fin (d + 2))))
     (F0 : EuclideanSpace ℝ (Fin (d + 2)) → ℝ) (q : EuclideanSpace ℝ (Fin d)) : Prop :=
   (∃ U ν ρ Ft, IsRegularChart K0 F0 (stq (energy K0 q) 1 q) U ν ρ Ft ∧
@@ -592,10 +558,8 @@ def IsRegularGradient (K0 : Set (EuclideanSpace ℝ (Fin (d + 2))))
   ∀ v : EuclideanSpace ℝ (Fin d), v ≠ 0 → 0 < hess (energy K0) q v
 
 /-- A finite element discretization of a convex variational problem (Section `s:varproblems`), in
-coordinates: the space `V_h⁰ ≅ ℝ^m` of the unknowns, the nodal gradients
-`z ↦ ∇z_h(ξ_k)`, the nodal gradients `∇y_h^∂(ξ_k)` of the boundary data, the linear part
-`z ↦ ∑_k ω_k f(ξ_k) z_h(ξ_k)` of the objective, the quadrature weights `ω_k`, and the
-averaging weights `θ_k`. -/
+coordinates: `V_h⁰ ≅ ℝ^m`, the nodal gradients `z ↦ ∇z_h(ξ_k)` and `∇y_h^∂(ξ_k)`, the load term
+`z ↦ ∑_k ω_k f(ξ_k) z_h(ξ_k)`, the quadrature weights `ω_k` and the averaging weights `θ_k`. -/
 structure Discretization (d : ℕ) where
   /-- The dimension of `V_h⁰`. -/
   m : ℕ
@@ -619,9 +583,8 @@ variable (D : Discretization d)
 /-- The free variables `x = (y_h - y_h^∂, s)`. -/
 abbrev Var : Type := EuclideanSpace ℝ (Fin D.m) × (Fin D.n → ℝ)
 
-/-- The conic program of the discretization, with the cone `K₀` and the barrier `F₀` at every
-node: `G_k x = (s_k, 0, ∇z_h(ξ_k))`, `a_k = (0, 1, ∇y_h^∂(ξ_k))`, and the objective
-`∑_k ω_k s_k + ∑_k ω_k f(ξ_k) z_h(ξ_k)`. -/
+/-- The conic program of the discretization, with `K₀`, `F₀` at every node, `G_k x = (s_k, 0,
+∇z_h(ξ_k))`, `a_k = (0, 1, ∇y_h^∂(ξ_k))` and the objective `∑_k ω_k s_k` plus the load term. -/
 @[reducible] def toConic (K0 : Set (EuclideanSpace ℝ (Fin (d + 2))))
     (F0 : EuclideanSpace ℝ (Fin (d + 2)) → ℝ) (ϑ0 : ℝ) : ConicProgram D.Var :=
   ConicProgram.uniform D.Var D.n (d + 2) K0 F0 ϑ0 D.θ
@@ -643,9 +606,8 @@ def ωθ : ℝ := ⨅ k, D.ω k / D.θ k
 /-- `r_θ = max_k (ω_k / θ_k) / ω_θ` (e:wtheta). -/
 def rθ : ℝ := (⨆ k, D.ω k / D.θ k) / D.ωθ
 
-/-- `Gz` with `G z = 𝒫_W q`: the nodal gradient field of `z` is the projection of `q` onto the
-nodal gradient fields `𝒬 = {(∇z_h(ξ_k))_k}`, orthogonal for `∑_k θ_k W_k(·)`; each `W k` is a
-quadratic form on `ℝ^d`. -/
+/-- `G z = 𝒫_W q`: the nodal gradient field of `z` is the projection of `q` onto
+`𝒬 = {(∇z_h(ξ_k))_k}`, orthogonal for `∑_k θ_k W_k(·)`, each `W k` a quadratic form on `ℝ^d`. -/
 def IsGradProj (W : Fin D.n → EuclideanSpace ℝ (Fin d) → ℝ) (q : Fin D.n → EuclideanSpace ℝ (Fin d))
     (z : EuclideanSpace ℝ (Fin D.m)) : Prop :=
   ∀ z', ∑ k, D.θ k * W k (D.grad k z - q k) ≤ ∑ k, D.θ k * W k (D.grad k z' - q k)
@@ -660,8 +622,7 @@ def GradStabBound (W : Fin D.n → EuclideanSpace ℝ (Fin d) → ℝ) (L : ℝ)
 def gradStab (W : Fin D.n → EuclideanSpace ℝ (Fin d) → ℝ) : ℝ :=
   sInf {L | 0 ≤ L ∧ D.GradStabBound W L}
 
-/-- The weights `W*_k = (ω_k / θ_k) ∇²ℰ(q*_k)` of Lemma `l:limitreg` at the solution `xs`, so that
-`Λ* = Λ_{∞,𝒬}(W*)`. -/
+/-- The weights `W*_k = (ω_k / θ_k) ∇²ℰ(q*_k)` at `xs` (Lemma `l:limitreg`): `Λ* = Λ_{∞,𝒬}(W*)`. -/
 def wStar (K0 : Set (EuclideanSpace ℝ (Fin (d + 2)))) (xs : D.Var) :
     Fin D.n → EuclideanSpace ℝ (Fin d) → ℝ :=
   fun k v => D.ω k / D.θ k * hess (energy K0) (D.nodalGrad xs k) v
@@ -689,20 +650,76 @@ structure EndConstants (K0 : Set (EuclideanSpace ℝ (Fin (d + 2))))
 
 end Variational
 
+/-! ### One dimension (Section `s:mesh1d`) -/
+
+/-- A partition of `[v 0, v (K + 1)]` into `K + 1` elements `(v e, v (e + 1))`, `v` increasing. -/
+structure Mesh1 where
+  /-- The number of interior vertices. -/
+  K : ℕ
+  /-- The vertices. -/
+  v : Fin (K + 2) → ℝ
+  /-- The vertices increase. -/
+  mono : StrictMono v
+
+namespace Mesh1
+
+variable (T : Mesh1)
+
+/-- The length `|e|` of the element `e`. -/
+def len (e : Fin (T.K + 1)) : ℝ := T.v e.succ - T.v e.castSucc
+
+/-- The element of the node `k`: the vertex rule puts two nodes on every element. -/
+def elemOf (k : Fin (2 * (T.K + 1))) : Fin (T.K + 1) := ⟨k / 2, Nat.div_lt_of_lt_mul k.2⟩
+
+/-- The vertex at the node `k`: the left end of its element for even `k`, the right end for odd. -/
+def vert (k : Fin (2 * (T.K + 1))) : Fin (T.K + 2) :=
+  if (k : ℕ) % 2 = 0 then (T.elemOf k).castSucc else (T.elemOf k).succ
+
+/-- The value at the vertex `i` of the function of `V_h⁰` with the interior vertex values `z`:
+the functions of `V_h⁰` vanish at both ends. -/
+def vval (i : Fin (T.K + 2)) : EuclideanSpace ℝ (Fin T.K) →L[ℝ] ℝ :=
+  if h : 1 ≤ (i : ℕ) ∧ (i : ℕ) ≤ T.K then
+    EuclideanSpace.proj (⟨i - 1, Nat.sub_one_lt_of_le h.1 h.2⟩ : Fin T.K)
+  else 0
+
+/-- The values of the boundary data `y_h^∂` at the vertices: `y₋`, `y₊` at the ends, `0` inside. -/
+def bval (yl yr : ℝ) (i : Fin (T.K + 2)) : ℝ :=
+  if (i : ℕ) = 0 then yl else if (i : ℕ) = T.K + 1 then yr else 0
+
+/-- The constant gradient on the element `e` of the function of `V_h⁰` with vertex values `z`. -/
+def slope (e : Fin (T.K + 1)) : EuclideanSpace ℝ (Fin T.K) →L[ℝ] ℝ :=
+  (T.len e)⁻¹ • (T.vval e.succ - T.vval e.castSucc)
+
+/-- The constant gradient of the boundary data on the element `e`. -/
+def bslope (yl yr : ℝ) (e : Fin (T.K + 1)) : ℝ :=
+  (T.bval yl yr e.succ - T.bval yl yr e.castSucc) / T.len e
+
+/-- The vertex-rule discretization of `min ∫ (ℰ(y') + f y)`, `y = y₋`, `y₊` at the ends (Section
+`s:mesh1d`): nodes of weight `|e| / 2` at both ends of each element `e`, with the weight `θ e`. -/
+@[reducible] def disc (f : ℝ → ℝ) (yl yr : ℝ) (θe : Fin (T.K + 1) → ℝ) : Discretization 1 where
+  m := T.K
+  n := 2 * (T.K + 1)
+  grad k := (T.slope (T.elemOf k)).smulRight (EuclideanSpace.single 0 1)
+  gradBd k := EuclideanSpace.single 0 (T.bslope yl yr (T.elemOf k))
+  load := ∑ k : Fin (2 * (T.K + 1)),
+    (T.len (T.elemOf k) / 2 * f (T.v (T.vert k))) • T.vval (T.vert k)
+  ω k := T.len (T.elemOf k) / 2
+  θ k := θe (T.elemOf k)
+
+end Mesh1
+
 /-! ### Higher dimensions (Section `s:mesh2d`) -/
 
 namespace Discretization
 
 variable {d : ℕ} (D : Discretization d)
 
-/-- The bilinear form `a_D(v, w) = ∑_k ω_k ∇v(ξ_k) · D_k ∇w(ξ_k)` for coefficients `D_k`, one per
-node. -/
+/-- The bilinear form `a_D(v, w) = ∑_k ω_k ∇v(ξ_k) · D_k ∇w(ξ_k)`, a coefficient `D_k` per node. -/
 def aForm (Dk : Fin D.n → EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d))
     (v w : EuclideanSpace ℝ (Fin D.m)) : ℝ :=
   ∑ k, D.ω k * inner ℝ (D.grad k v) (Dk k (D.grad k w))
 
-/-- `g` is the discrete Green's function `𝒢` of the node `k₀` and the direction `η`:
-`a_D(v, 𝒢) = η · ∇v(ξ_{k₀})` for all `v ∈ V_h⁰`. -/
+/-- `g` is the discrete Green's function `𝒢` of `k₀`, `η`: `a_D(v, 𝒢) = η · ∇v(ξ_{k₀})`, all `v`. -/
 def IsGreen (Dk : Fin D.n → EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d))
     (k₀ : Fin D.n) (η : EuclideanSpace ℝ (Fin d)) (g : EuclideanSpace ℝ (Fin D.m)) : Prop :=
   ∀ v, D.aForm Dk v g = inner ℝ η (D.grad k₀ v)
@@ -716,5 +733,26 @@ def GreenBound (Dk : Fin D.n → EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanS
   ∀ k₀ η, ‖η‖ = 1 → ∀ g, D.IsGreen Dk k₀ η g → (⨆ k, ‖Dk k‖) * D.gradL1 g ≤ CG * Real.log D.n
 
 end Discretization
+
+/-! ### The family of Section `s:sharp` -/
+
+namespace Sharp
+
+/-- The cone `K₂ = {(s, t, q) : s ≥ 0, t ≥ 0, st ≥ q²}` in `ℝ × ℝ × ℝ¹` (`s:problem`, `p = 2`). -/
+def K2 : Set (EuclideanSpace ℝ (Fin (1 + 2))) := {v | 0 ≤ v 0 ∧ 0 ≤ v 1 ∧ v 2 ^ 2 ≤ v 0 * v 1}
+
+/-- The barrier `F₀(s, t, q) = -log(st - q²) - ½ log s - ½ log t` of `K₂` (Section `s:problem`). -/
+def F2 (v : EuclideanSpace ℝ (Fin (1 + 2))) : ℝ :=
+  -Real.log (v 0 * v 1 - v 2 ^ 2) - Real.log (v 0) / 2 - Real.log (v 1) / 2
+
+/-- The meshes of Section `s:sharp`: the interval `(0, 1)` cut into a first element of length `ℓ`
+and `K ≥ 1` further elements of length `(1 - ℓ)/K`. -/
+structure IsSharpMesh (T : Mesh1) (ℓ : ℝ) : Prop where
+  one_le : 1 ≤ T.K
+  left : T.v 0 = 0
+  len_zero : T.len 0 = ℓ
+  len_ne_zero : ∀ e : Fin (T.K + 1), e ≠ 0 → T.len e = (1 - ℓ) / T.K
+
+end Sharp
 
 end IPM

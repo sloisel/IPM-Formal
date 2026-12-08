@@ -1,0 +1,811 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Regularity and the complexity of interior-point methods for convex variational problems"
+  description: >-
+    Machine-checked proofs of the main theorems of a manuscript that explains
+    why interior-point methods solve finite element discretizations of convex
+    variational problems, such as the p-Laplacian, in a number of Newton steps
+    that hardly depends on the mesh, whereas the classical complexity bound
+    O(sqrt(n) log(1/epsilon)) grows like the square root of the number n of
+    quadrature nodes.  The program is conic, with one small cone per node and
+    the average of the nodal self-concordant barriers.  The registered
+    theorems are: (i) a per-node complexity bound for a primal-dual
+    path-following method with per-node (maximum-norm) neighborhoods: if the
+    stability constant Lambda_infinity of the Newton projection, in the maximum
+    norm over the nodes, is at most Lambdabar along the central path below
+    mu_0, the method never fails, stays in its neighborhood, and reaches a
+    certified duality gap epsilon after at most
+    800 sqrt(theta_max) Lambdabar^2 log(5 thetabar mu_0 / (4 epsilon)) + Gamma
+    iterations, Gamma = max(1, ceil(log_4(600 Lambdabar^2 beta))), a number
+    with no dependence on n beyond that of Lambdabar; (ii) under the classical
+    nondegeneracy conditions (strict complementarity, linear independence,
+    second-order sufficiency, solution away from the singular points of the
+    cones) Lambda_infinity converges along the central path to an explicit
+    stability constant Lambda_0 of the problem linearized at its solution, with
+    max(1, Lambda*) <= Lambda_0 <= sqrt(1 + Lambda*^2); (iii) for discretized
+    variational problems, an explicit threshold mu_1 below which the stability
+    constant along the path is at most 1 + (3/2) Lambda*; (iv) in one
+    dimension, two-sided bounds on the stability constant of the relevant
+    projection by a reverse-Hoelder quantity of the mesh; (v) in dimension
+    d >= 2, under a weighted W^{1,1} bound on discrete Green's functions that
+    is known for the Laplacian in two and three dimensions, Lambda* = O(log n)
+    and the method takes O(log^2 n log(1/epsilon)) iterations; (vi) the square
+    in the per-node bound is attained: on an explicit one-dimensional family
+    of discretized Laplacians, the stability constant grows like any
+    prescribed Phi(n) between a constant and sqrt(n)/2, and the method needs
+    at least a constant times Phi(n)^2 iterations.  The registered
+    statements are self-contained over mathlib: barriers, cones, the central
+    path, the neighborhoods, the stability constants and the algorithms (as
+    transition relations, line by line) are all defined in Challenge.lean.
+  authors: ["Sébastien Loisel"]
+  responsible_maintainers: ["Sébastien Loisel"]
+  license: "Apache-2.0"
+
+# What was formalized: the main theorems of the author's own manuscript, which
+# is under journal review and has no public identifier yet.  The
+# self-contained mathematical context and the relation to prior work are in
+# literature_context below; the sources list is the bibliography.
+
+literature_context: >-
+  Interior-point methods, from Karmarkar (1984) and Renegar (1988) to the
+  self-concordance theory of Nesterov and Nemirovskii (1994), solve a convex
+  program with a self-concordant barrier of parameter vartheta in
+  O(sqrt(vartheta) log(1/epsilon)) Newton steps of a short-step path-following
+  method (Nesterov-Nemirovskii 1994; Renegar 2001; Nesterov 2004).  The bound
+  is a worst case and cannot be improved in general: on Klee-Minty cubes with
+  redundant constraints the central path visits every vertex, and path
+  following takes a number of iterations within a polylogarithmic factor of
+  it (Deza-Nematollahi-Terlaky 2008).  Practical primal-dual methods
+  (Mizuno-Todd-Ye 1993; Mehrotra 1992; Wright 1997), including the
+  nonsymmetric conic solvers of Nesterov-Todd-Ye (1999), Nesterov (2012),
+  Skajaa-Ye (2015) and Hypatia (Coey-Kapelevich-Vielma 2023), routinely do
+  much better than the bound.  Problem-dependent complexity bounds exist for
+  linear programming, in terms of condition numbers of the data (Renegar
+  1995) or of the constraint matrix alone (Vavasis-Ye 1996), but none, to our
+  knowledge, explains the behavior on the problems considered here.
+
+
+  Finite element discretizations of convex variational problems are large
+  conic programs of a special form.  For the p-Laplacian, minimizing
+  integral |grad y|^p + f y becomes, with a slack s >= |grad y|^p at each
+  quadrature node, a program with a linear objective and one small conic
+  constraint per node; minimal surfaces and gradient-constrained problems
+  are of the same kind.  Such problems were solved by augmented Lagrangian
+  methods (Glowinski-Marroco 1975), studied as finite element
+  approximations (Barrett-Liu 1993), and solved as second-order cone
+  programs by interior-point methods (Andersen-Christiansen-Conn-Overton 2000;
+  Lobo-Vandenberghe-Boyd-Lebret 1998; Alizadeh-Goldfarb 2003).  The barrier
+  parameter of such a program is proportional to the number n of nodes, so
+  the classical bound grows like sqrt(n) under mesh refinement, while
+  practical codes take a number of iterations that hardly depends on n.
+  Interior-point methods posed in function space (Weiser 2005; Ulbrich-Ulbrich
+  2009) suggest that the iteration counts of good discretizations should be
+  bounded, but their analysis does not give a bound for the discrete
+  problems.
+
+
+  The author's earlier work addressed this gap through multigrid.  Loisel
+  (Numer. Math. 2020) proved a polynomial-time bound for the p-Laplacian with
+  only the classical short-step rate, although long-step methods depended
+  very weakly on n in practice; the obstacle is that the barrier parameter
+  grows with n, which limits the progress of a long step, while on a coarse
+  subspace the parameter is small.  This led to the multigrid barrier method
+  (SIAM J. Optim., to appear), its algebraic variant (DD29 proceedings, 2026),
+  its spectral version (Numer. Math. 2026) and its extension to nonuniform
+  grids (SIAM J. Numer. Anal., to appear), which solve these problems in
+  O~(1) Newton steps.  Those analyses needed multigrid steps to make long
+  steps possible, yet the adaptive solvers rarely used them.
+
+
+  The manuscript formalized here shows that this need was an artifact of the
+  proofs, and identifies what governs the cost of path following: the
+  stability, in the maximum norm over the nodes, of the weighted
+  least-squares projection that the Newton step solves at each point of the
+  central path.  Measured in per-node norms instead of the l^2 mean, the
+  central path moves by at most sqrt(theta_max) Lambda_infinity per unit of
+  log mu, and the factor sqrt(n) of the classical bound disappears whenever
+  Lambda_infinity is bounded.  This gives the per-node bound (registered as
+  IPM.ConicProgram.per_node_bound_a, _b, _c): Lambda_infinity^2 replaces
+  vartheta in the iteration count.  At the end of the path, under the
+  classical nondegeneracy conditions of nonlinear programming (Fiacco-McCormick
+  1968), Lambda_infinity converges to a stability constant Lambda_0 of the
+  problem linearized at its solution, which refers neither to the central
+  path nor to the barrier (IPM.ConicProgram.limit_of_stability).  It plays
+  for interior-point methods on these problems the role that the condition
+  number plays for linear systems.  For discretized variational problems
+  whose solution has no critical points, the threshold below which the path
+  is in this regime is explicit (IPM.end_of_path); Lambda_0 is the discrete
+  W^{1,infinity} stability of a Ritz projection for the linearized energy, to
+  within a factor sqrt(2), and is bounded in one dimension (IPM.one_dimension
+  gives the two-sided estimate by a reverse-Hoelder quantity of the mesh)
+  and grows at most like log n in higher dimensions under a maximum-norm
+  finite element estimate known for the Laplacian in two and three dimensions
+  (Rannacher-Scott 1982; Frehse-Rannacher 1978; Guzman-Leykekhman-Rossmann-
+  Schatz 2009), so that the method takes O(log^2 n log(1/epsilon)) iterations
+  (IPM.higher_dimensions), against O(sqrt(n) log(1/epsilon)) classically.
+  The manuscript also proves that the square of the stability constant is
+  attained, on a one-dimensional family where Lambda_0(n) grows like any
+  prescribed function between 1 and sqrt(n), and reports experiments on the
+  p-Laplacian with p from 32 down to 1.0002.  The sharpness theorem is
+  registered (IPM.bound_attained); the experiments are not formalized.
+
+
+  We are not aware of a prior complexity bound for interior-point methods on
+  discretized convex variational problems that is independent of the mesh,
+  nor of a problem-dependent constant of this kind, intrinsic at a regular
+  solution, that bounds the cost of path following and is attained.
+
+sources:
+  - title: "Regularity and the complexity of interior-point methods for convex variational problems"
+    authors: ["Sébastien Loisel"]
+    id: "Submitted manuscript, December 2026; no public identifier yet"
+    type: "article"
+    location: "Theorem 4.10, Theorem 5.3, Theorem 6.5, Proposition 7.1, Theorem 7.5 and Theorem 7.9"
+    relationship: "formalizes"
+    author_endorsement: "participated"
+    note: >-
+      Manuscript by the same author, submitted for publication in December
+      2026; no public identifier yet.  The numbering refers to the submitted
+      version.  Because the manuscript is not publicly readable, the accounts
+      under status.main_results below are written to be understood without
+      it.  The background entries below mirror the manuscript's reference
+      list, with a few additions on condition-number complexity and on
+      interior-point methods for discretized PDE problems.
+
+  - title: "Efficient algorithms for solving the p-Laplacian in polynomial time"
+    authors: ["S. Loisel"]
+    id: "Numer. Math. 146 (2020) 369-400"
+    type: "article"
+    relationship: "background"
+    note: >-
+      The author's barrier method for the p-Laplacian, with the classical
+      short-step bound only; the observation that long steps depended weakly
+      on n in practice is the starting point of this line of work.
+
+  - title: "Algorithm MGB to solve highly nonlinear elliptic PDEs in O~(1) Newton steps"
+    authors: ["S. Loisel"]
+    id: "SIAM J. Optim., to appear"
+    type: "article"
+    relationship: "background"
+    note: >-
+      The multigrid barrier method: mesh-independent Newton counts, proved
+      with multigrid steps.  The registered theorems obtain long steps on the
+      fine grid alone; multigrid is needed only to find a starting point.
+
+  - title: "The Algebraic Multi-Grid-Barrier method for solving p-Laplace and other convex optimization problems"
+    authors: ["S. Loisel"]
+    id: "Proceedings of the 29th International Conference on Domain Decomposition Methods, 2026, 577-584"
+    type: "article"
+    relationship: "background"
+    note: "The algebraic variant of the multigrid barrier method."
+
+  - title: "The Multi-Grid-Barrier method on nonuniform grids"
+    authors: ["S. Loisel"]
+    id: "SIAM J. Numer. Anal., to appear"
+    type: "article"
+    relationship: "background"
+    note: "The multigrid barrier analysis on nonuniform grids."
+
+  - title: "The spectral barrier method to solve analytic convex optimization problems in function spaces"
+    authors: ["S. Loisel"]
+    id: "Numer. Math. 158 (2026) 281-302"
+    type: "article"
+    relationship: "background"
+    note: "The spectral version of the multigrid barrier method."
+
+  - title: "Interior-Point Polynomial Algorithms in Convex Programming"
+    authors: ["Y. Nesterov", "A. Nemirovskii"]
+    id: "SIAM, Philadelphia, 1994"
+    type: "book"
+    relationship: "background"
+    note: >-
+      Self-concordant barriers and the classical O(sqrt(vartheta) log(1/eps))
+      bound, which the registered per-node bound replaces by
+      Lambda_infinity^2 in place of vartheta.
+
+  - title: "Introductory Lectures on Convex Optimization: A Basic Course"
+    authors: ["Y. Nesterov"]
+    id: "Kluwer, Boston, 2004"
+    type: "book"
+    relationship: "background"
+    note: "The classical theory of path following used for the l^2 bound."
+
+  - title: "A Mathematical View of Interior-Point Methods in Convex Optimization"
+    authors: ["J. Renegar"]
+    id: "SIAM, Philadelphia, 2001"
+    type: "book"
+    relationship: "background"
+    note: "The classical theory, in the form the manuscript recalls."
+
+  - title: "A new polynomial-time algorithm for linear programming"
+    authors: ["N. Karmarkar"]
+    id: "Combinatorica 4 (1984) 373-395"
+    type: "article"
+    relationship: "background"
+    note: "The origin of modern interior-point methods."
+
+  - title: "A polynomial-time algorithm, based on Newton's method, for linear programming"
+    authors: ["J. Renegar"]
+    id: "Math. Program. 40 (1988) 59-93"
+    type: "article"
+    relationship: "background"
+    note: "The first path-following method with the O(sqrt(n) log(1/eps)) bound."
+
+  - title: "How good are interior point methods? Klee-Minty cubes tighten iteration-complexity bounds"
+    authors: ["A. Deza", "E. Nematollahi", "T. Terlaky"]
+    id: "Math. Program. 113 (2008) 1-14"
+    type: "article"
+    relationship: "background"
+    note: >-
+      The classical bound is attained up to a polylogarithmic factor in
+      general, so any improvement must depend on the problem; the registered
+      bound depends on the problem through Lambda_infinity.
+
+  - title: "Linear programming, complexity theory and elementary functional analysis"
+    authors: ["J. Renegar"]
+    id: "Math. Program. 70 (1995) 279-351"
+    type: "article"
+    relationship: "background"
+    note: >-
+      Complexity of interior-point methods in terms of a condition number of
+      the data; the stability constant Lambda_0 is a condition number of a
+      different kind, computed at the solution from the active constraints
+      and the curvature of their cones.
+
+  - title: "A primal-dual interior point method whose running time depends only on the constraint matrix"
+    authors: ["S. A. Vavasis", "Y. Ye"]
+    id: "Math. Program. 74 (1996) 79-120"
+    type: "article"
+    relationship: "background"
+    note: "Problem-dependent complexity for linear programming, through a condition measure of the matrix."
+
+  - title: "On adaptive-step primal-dual interior-point algorithms for linear programming"
+    authors: ["S. Mizuno", "M. J. Todd", "Y. Ye"]
+    id: "Math. Oper. Res. 18 (1993) 964-981"
+    type: "article"
+    relationship: "background"
+    note: "Primal-dual predictor-corrector path following."
+
+  - title: "On the implementation of a primal-dual interior point method"
+    authors: ["S. Mehrotra"]
+    id: "SIAM J. Optim. 2 (1992) 575-601"
+    type: "article"
+    relationship: "background"
+    note: "The practical primal-dual method whose iteration counts are far below the classical bound."
+
+  - title: "Primal-Dual Interior-Point Methods"
+    authors: ["S. J. Wright"]
+    id: "SIAM, Philadelphia, 1997"
+    type: "book"
+    relationship: "background"
+    note: "The standard monograph on primal-dual path following and its neighborhoods."
+
+  - title: "Self-scaled barriers and interior-point methods for convex programming"
+    authors: ["Y. Nesterov", "M. J. Todd"]
+    id: "Math. Oper. Res. 22 (1997) 1-42"
+    type: "article"
+    relationship: "background"
+    note: "Primal-dual methods for symmetric cones."
+
+  - title: "Infeasible-start primal-dual methods and infeasibility detectors for nonlinear programming problems"
+    authors: ["Y. Nesterov", "M. J. Todd", "Y. Ye"]
+    id: "Math. Program. 84 (1999) 227-267"
+    type: "article"
+    relationship: "background"
+    note: "Primal-dual methods for nonsymmetric cones, such as the power cones of the p-Laplacian."
+
+  - title: "Towards non-symmetric conic optimization"
+    authors: ["Y. Nesterov"]
+    id: "Optim. Methods Softw. 27 (2012) 893-917"
+    type: "article"
+    relationship: "background"
+    note: "Nonsymmetric primal-dual path following."
+
+  - title: "A homogeneous interior-point algorithm for nonsymmetric convex conic optimization"
+    authors: ["A. Skajaa", "Y. Ye"]
+    id: "Math. Program. 150 (2015) 391-422"
+    type: "article"
+    relationship: "background"
+    note: "Nonsymmetric conic interior-point methods."
+
+  - title: "Performance enhancements for a generic conic interior point algorithm"
+    authors: ["C. Coey", "L. Kapelevich", "J. P. Vielma"]
+    id: "Math. Program. Comput. 15 (2023)"
+    type: "article"
+    relationship: "background"
+    note: >-
+      The Hypatia solver; its combined predictor-corrector stepper is the
+      variant used in the manuscript's experiments (not covered by the
+      registered theorems).
+
+  - title: "On self-concordant barriers for generalized power cones"
+    authors: ["S. Roy", "L. Xiao"]
+    id: "Optim. Lett. 16 (2022)"
+    type: "article"
+    relationship: "background"
+    note: "The barriers of the power cones that the p-Laplacian discretizations use."
+
+  - title: "Second-order cone programming"
+    authors: ["F. Alizadeh", "D. Goldfarb"]
+    id: "Math. Program. 95 (2003) 3-51"
+    type: "article"
+    relationship: "background"
+    note: "Survey of second-order cone programs and their interior-point methods."
+
+  - title: "Applications of second-order cone programming"
+    authors: ["M. S. Lobo", "L. Vandenberghe", "S. Boyd", "H. Lebret"]
+    id: "Linear Algebra Appl. 284 (1998) 193-228"
+    type: "article"
+    relationship: "background"
+    note: "Conic formulations of problems with Euclidean norms."
+
+  - title: "An efficient primal-dual interior-point method for minimizing a sum of Euclidean norms"
+    authors: ["K. D. Andersen", "E. Christiansen", "A. R. Conn", "M. L. Overton"]
+    id: "SIAM J. Sci. Comput. 22 (2000) 243-262"
+    type: "article"
+    relationship: "background"
+    note: "Primal-dual interior-point methods for sums of Euclidean norms, the structure of these discretizations."
+
+  - title: "Convex Optimization"
+    authors: ["S. Boyd", "L. Vandenberghe"]
+    id: "Cambridge University Press, Cambridge, 2004"
+    type: "book"
+    relationship: "background"
+    note: "Background on conic programs and barrier methods."
+
+  - title: "Nonlinear Programming: Sequential Unconstrained Minimization Techniques"
+    authors: ["A. V. Fiacco", "G. P. McCormick"]
+    id: "Wiley, New York, 1968"
+    type: "book"
+    relationship: "background"
+    note: >-
+      The barrier method and the nondegeneracy conditions (strict
+      complementarity, linear independence, second-order sufficiency) under
+      which the registered limit theorem identifies Lambda_0.
+
+  - title: "Interior point methods in function space"
+    authors: ["M. Weiser"]
+    id: "SIAM J. Control Optim. 44 (2005) 1766-1786"
+    type: "article"
+    relationship: "background"
+    note: >-
+      Interior-point methods posed in function space, suggesting bounded
+      iteration counts for good discretizations.
+
+  - title: "Primal-dual interior-point methods for PDE-constrained optimization"
+    authors: ["M. Ulbrich", "S. Ulbrich"]
+    id: "Math. Program. 117 (2009) 435-485"
+    type: "article"
+    relationship: "background"
+    note: "Function-space primal-dual interior-point analysis for PDE-constrained problems."
+
+  - title: "Sur l'approximation, par elements finis d'ordre un, et la resolution, par penalisation-dualite, d'une classe de problemes de Dirichlet non lineaires"
+    authors: ["R. Glowinski", "A. Marroco"]
+    id: "RAIRO Anal. Numer. 9 (1975) 41-76"
+    type: "article"
+    relationship: "background"
+    note: "The classical augmented-Lagrangian approach to the discrete p-Laplacian."
+
+  - title: "Finite element approximation of the p-Laplacian"
+    authors: ["J. W. Barrett", "W. B. Liu"]
+    id: "Math. Comp. 61 (1993) 523-537"
+    type: "article"
+    relationship: "background"
+    note: "Finite element theory for the p-Laplacian."
+
+  - title: "The Mathematical Theory of Finite Element Methods"
+    authors: ["S. C. Brenner", "L. R. Scott"]
+    id: "Springer, New York, 3rd ed., 2008"
+    type: "book"
+    relationship: "background"
+    note: "Finite element background for the discretizations of the registered theorems."
+
+  - title: "Some optimal error estimates for piecewise linear finite element approximations"
+    authors: ["R. Rannacher", "R. Scott"]
+    id: "Math. Comp. 38 (1982) 437-445"
+    type: "article"
+    relationship: "background"
+    note: >-
+      Maximum-norm finite element estimates with the logarithmic factor;
+      with the two entries below, the source of the Green's function bound
+      that IPM.higher_dimensions takes as its hypothesis.
+
+  - title: "Asymptotic L-infinity-error estimates for linear finite element approximations of quasilinear boundary value problems"
+    authors: ["J. Frehse", "R. Rannacher"]
+    id: "SIAM J. Numer. Anal. 15 (1978) 418-431"
+    type: "article"
+    relationship: "background"
+    note: "Maximum-norm estimates for quasilinear problems."
+
+  - title: "Hoelder estimates for Green's functions on convex polyhedral domains and their applications to finite element methods"
+    authors: ["J. Guzman", "D. Leykekhman", "J. Rossmann", "A. H. Schatz"]
+    id: "Numer. Math. 112 (2009) 221-243"
+    type: "article"
+    relationship: "background"
+    note: "The Green's function estimates in three dimensions."
+
+  - title: "Singular Integrals and Differentiability Properties of Functions"
+    authors: ["E. M. Stein"]
+    id: "Princeton University Press, Princeton, 1970"
+    type: "book"
+    relationship: "background"
+    note: "Harmonic analysis background cited by the manuscript."
+
+  - title: "Spacelike hypersurfaces with prescribed boundary values and mean curvature"
+    authors: ["R. Bartnik", "L. Simon"]
+    id: "Comm. Math. Phys. 87 (1982) 131-152"
+    type: "article"
+    relationship: "background"
+    note: "A gradient-constrained variational problem of the class covered."
+
+related_formalizations: []
+
+classification:
+  arxiv: [math.OC, math.NA]
+  msc2020: ["90C51", "65K10", "65Y20", "90C25", "65N30", "65N55", "68V20"]
+
+status:
+  # The manuscript is not yet publicly available, so the accounts below are
+  # written to stand alone: together with the docstrings of Challenge.lean
+  # they are the operative informal statements of what is claimed.
+  scope: >-
+    The setting: a conic program min c^T x subject to G_k x + a_k in K_k for
+    nodes k = 1..n, on a finite-dimensional real space X, where every K_k is a
+    regular cone (closed, convex, pointed, with nonempty interior) with a
+    logarithmically homogeneous self-concordant barrier F_k of parameter
+    theta_k >= 1, the barrier of the program is the weighted average
+    sum_k nu_k F_k (nu_k > 0, sum nu_k = 1), G is injective, and the primal and
+    dual programs are strictly feasible.  The algorithms are a primal-dual
+    path-following method with per-node neighborhoods (one Newton step per
+    reduction of mu, the reduction chosen by backtracking from a set A), an
+    initial phase that centers along a hierarchy of subspaces, and a driver
+    that shrinks the neighborhood radius until the method succeeds; they are
+    formalized as transition relations following the pseudocode line by line,
+    in exact arithmetic, and the statements quantify over all runs.  The
+    discretized variational problems are a structure Discretization d of
+    nodes, weights and nodal gradient maps with the cone of the epigraph of a
+    convex energy, so that the elements, their degree, the quadrature rule
+    and the mesh enter only through hypotheses.
+
+    Registered: the per-node bound in three parts, the limit of the stability
+    constant, the end of the path for variational problems, the one-dimensional
+    projection estimate, the higher-dimensional theorem, and the theorem that
+    the bound is attained (see main_results).  Also proved in this repository, with no sorry and the
+    same three axioms, but not registered: the classical l^2 bound
+    (IPM.ConicProgram.classical_bound), the multigrid initial phase
+    (IPM.ConicProgram.multigrid_initial_phase_a, _b, _c), the one-dimensional mesh theorem
+    (IPM.one_dimension_mesh, Lambda bounded independently of the number of
+    elements), the matching upper bounds on the family of the sharpness
+    theorem (IPM.Sharp.alg1_upper, IPM.Sharp.alg3_upper), and every lemma of the manuscript; statements.tex compares each of them
+    with the manuscript.  Not formalized: the numerical experiments and the
+    predictor-corrector variant used in them, which the manuscript says its
+    analysis does not cover; the maximum-norm finite element estimate for the
+    Laplacian, which IPM.higher_dimensions takes as a hypothesis (GreenBound),
+    as the manuscript does.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "IPM.ConicProgram.per_node_bound_a"
+      file: "Formal/PerNode.lean"
+      account: >-
+        Theorem 4.10(a), the per-node invariant.  Suppose Lambdabar >= 1 is an
+        admissible bound for the stability constant Lambda_infinity(u(mu)) at
+        every central point with 0 < mu <= mu_0 (Lambda_infinity(u) is the
+        norm, in the maximum over the nodes of the local barrier norms, of the
+        weighted least-squares projection that the Newton step solves; the
+        statement uses it in bound form: ||Q_u v||_{u,inf} <= Lambdabar
+        ||v||_{u,inf} for all v).  Run the path-following algorithm with a
+        radius 0 < beta <= 1/(150 Lambdabar^2) and a finite set A in (0,1) of
+        reductions containing an element at most beta/sqrt(theta_max), from a
+        pair (x_0, lambda_0) in the per-node neighborhood N_inf(beta; mu_0)
+        whose slack u_0 is within 1/(20 Lambdabar) of the central point
+        u(mu_0) in the local maximum norm.  Then every state the algorithm
+        reaches has a successor while its duality gap exceeds epsilon (the
+        algorithm never fails), lies in N_inf(beta; mu_j), is within
+        1/(20 Lambdabar) of u(mu_j), and has (3/2) Lambdabar admissible for
+        Lambda_infinity(u_j).
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "IPM.ConicProgram.per_node_bound_b"
+      file: "Formal/PerNode.lean"
+      account: >-
+        Theorem 4.10(b), the gap and the count.  For any radius
+        0 < beta <= 1/4, a finite set A in (0,1) of reductions all at least
+        alpha_0 in (0,1), and a start in N_inf(beta; mu_0): every state
+        reached after j iterations has a certified gap, c^T x_j - c^T x' <=
+        c^T x_j + <a, lambda_j> = <lambda_j, u_j> for every feasible x', with
+        <lambda_j, u_j> <= (1 + beta) thetabar mu_0 (1 - alpha_0)^j, and
+        j <= L/alpha_0 + 1 where L = log(5 thetabar mu_0 / (4 epsilon)), and
+        j + 1 <= L/alpha_0 + 1 if the run continues from it (assuming
+        4 epsilon <= 5 thetabar mu_0, that is L >= 0).  Here thetabar is the
+        weighted mean of the theta_k.
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "IPM.ConicProgram.per_node_bound_c"
+      file: "Formal/PerNode.lean"
+      account: >-
+        Theorem 4.10(c), the complete method.  Under the hypothesis of (a) on
+        Lambdabar >= 1 along the path below mu_0, the driver that starts from
+        a strictly feasible x_0 with a radius 1/600 <= beta_0 <= 1/4, runs the
+        initial phase along any stages ending at mu_0 and calls the
+        path-following algorithm with radii divided by 4 until it succeeds,
+        satisfies on every run: at most Gamma = max(1, ceil(log_4(600
+        Lambdabar^2 beta_0))) calls, at most
+        800 sqrt(theta_max) Lambdabar^2 L + Gamma path-following iterations in
+        all (failed searches included), and at most Gamma re-centering Newton
+        steps, with L = log(5 thetabar mu_0 / (4 epsilon)); and some run
+        returns a strictly feasible pair with duality gap at most epsilon,
+        which bounds the suboptimality of x.  The count does not involve n
+        except through Lambdabar; the classical count has sqrt(thetabar /
+        nu_min), which is of order sqrt(n) for the uniform weights.
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "IPM.ConicProgram.limit_of_stability"
+      file: "Formal/GeneralCones.lean"
+      account: >-
+        Theorem 5.3, the limit of the stability constant.  Under the
+        nondegeneracy assumption at the solution x* (every u*_k is either
+        interior or a regular point of the boundary of K_k described by a
+        chart, multipliers of active nodes are nonzero, the active
+        constraints are linearly independent, and the second-order
+        sufficient condition holds on the critical subspace), and X nonzero,
+        for any selection x(mu) of central points the stability constant
+        Lambda_infinity(u(mu)) converges as mu -> 0+ to an explicit value
+        Lambda_0 (lamZero): the norm, in the maximum of the nodal norms, of
+        the map that keeps the normal components of a field at the active
+        nodes and fits the tangential components by least squares in the
+        metric of the multiplier-weighted curvature of the cones.  Moreover
+        max(1, Lambda*) <= Lambda_0 <= sqrt(1 + Lambda*^2), where Lambda* is
+        the stability constant of the tangential fit alone.  Lambda_0 depends
+        only on the problem linearized at its solution, not on the barrier
+        or the central path.  With (c), for every eta > 0 the method from a
+        small enough mu_0 takes at most 800 sqrt(theta_max) (Lambda_0 + eta)^2
+        L + Gamma iterations; that combination is not a separate statement.
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "IPM.end_of_path"
+      file: "Formal/Variational.lean"
+      account: >-
+        Theorem 6.5, the end of the path for discretized variational
+        problems.  The problems minimize sum_k omega_k (s_k + f(xi_k) z(xi_k))
+        with (s_k, 1, grad z(xi_k) + grad y_boundary(xi_k)) in a cone K_0 at
+        every node, where the slice t = 1 of K_0 is the epigraph of the
+        energy density E(q) = inf {s : (s, 1, q) in K_0} (for the p-Laplacian,
+        E(q) = |q|^p).  Given constants
+        (delta, mubar, L_1, L_2, lambda_-, L_3) there is c_0 > 0, depending only
+        on them, such that: for every such problem whose solution has all its
+        nodal gradients in a compact set R of regular gradients with these
+        constants (EndConstants: smoothing bounds, a lower bound lambda_- on
+        the Hessian of the energy near R, a comparison constant), and every
+        selection of central points, at every mu <= mu_1 = c_0 omega_theta /
+        (Lambda* (1 + Lambda*)) the nodal gradients are within
+        3 Lambda* L_1 mu / (2 lambda_- omega_theta) of those of the solution
+        and 1 + (3/2) Lambda* is admissible for Lambda_infinity(u(mu)); and
+        for every mu_0 <= mu_1 the supremum of Lambda_infinity(u(mu)) over
+        0 < mu <= mu_0 lies between max(1, Lambda*) and 1 + (3/2) Lambda*.
+        So the hypothesis of the per-node bound holds below an explicit
+        threshold with Lambdabar = 1 + (3/2) Lambda*.  Here Lambda* is the
+        maximum-norm stability of the projection onto nodal gradient fields
+        weighted by the Hessian of the energy at the solution.
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "IPM.one_dimension"
+      file: "Formal/Mesh.lean"
+      account: >-
+        Proposition 7.1, the projection estimate in one dimension.  On a
+        partition of an interval into m elements of lengths |e|, with between
+        1 and n_0 nodes per element, positive element weights theta_e and
+        positive nodal numbers S_k, consider the projection onto element-wise
+        constant gradients zeta with sum_e |e| zeta_e = 0 (gradients of
+        functions vanishing at both ends), orthogonal for sum_k theta_e(k) S_k
+        (.)^2, and its stability constant Lambda in the norm max_k S_k^{1/2}
+        |.|.  Then RH/sqrt(n_0) - sqrt(n_0) <= Lambda <= sqrt(n_0) (1 + RH),
+        where A_e = sum_{k in e} S_k, b_e = |e| / A_e^{1/2} and RH = (max_e
+        b_e/theta_e) (sum_e b_e) / (sum_e b_e^2/theta_e) is a reverse-Hoelder
+        quantity of the mesh.  This is what makes Lambda* bounded in one
+        dimension (the mesh theorem itself, IPM.one_dimension_mesh, is proved
+        here but not registered).
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "IPM.higher_dimensions"
+      file: "Formal/Mesh.lean"
+      account: >-
+        Theorem 7.5, higher dimensions.  For d >= 2 and constants r, C_G,
+        theta_0 there is C such that, for the constants of IPM.end_of_path,
+        there is c_0 > 0 with the following property.  For every discretized
+        variational problem with positive weights, nonzero discrete space,
+        weight ratio r_theta <= r, solution gradients in R, and the discrete
+        Green's function bound (GreenBound): max_k ||D_k|| times the weighted
+        l^1 norm of the gradient of the discrete Green's function of any node
+        and unit direction is at most C_G log n, for D_k the Hessian of the
+        energy at the solution, it holds that: r_theta^{1/2} C_G log n is
+        admissible for Lambda*; the threshold mu_1 of IPM.end_of_path is at
+        least c_0 omega_theta / (2 r_theta C_G^2 log^2 n); and for every
+        strictly feasible start, every mu_0 <= mu_1 and every tolerance
+        epsilon with 4 epsilon <= 5 thetabar mu_0, every run of the driver
+        with starting radius 1/4 makes at most C log^2 n L + Gamma
+        path-following iterations, some run returns a pair with gap at most
+        epsilon, and L <= log(c_0 theta_0 |Omega| / epsilon).  The elements,
+        their degree, the quadrature and the mesh enter only through the
+        Green's function bound, which is a hypothesis, as in the manuscript;
+        for the Laplacian on quasi-uniform meshes it is a known finite element
+        estimate in two and three dimensions.
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+
+    - declaration: "IPM.bound_attained"
+      file: "Formal/Mesh.lean"
+      account: >-
+        Theorem 7.9, the bound is attained.  The Laplacian E(q) = q^2 on
+        (0, 1) with f = 0, y(0) = 0, y(1) = 1, the cone K_2 = {s, t >= 0,
+        q^2 <= st} with the barrier -log(st - q^2) - (1/2) log s - (1/2) log t
+        (theta_0 = 3), discretized with the vertex rule and uniform weights on
+        the mesh whose first element has length 0 < l <= 1/2 and whose K
+        other elements have length (1 - l)/K.  Let mu_0 > 0 with
+        K l >= 8 + 5 mu_0, delta = mu_0/(19 + 12 mu_0) and
+        Lambda* = 1 - l + sqrt(K l (1 - l)).  (a) The program satisfies the
+        standing assumptions and has a solution, its tangential stability
+        constant is exactly Lambda*, (8/15) Lambda* <= Lambda_infinity(u(mu))
+        <= 1 + (15/8) Lambda* at every central point, and for K l = Phi^2,
+        Phi/sqrt(2) <= Lambda* <= 1 + Phi, so Lambda* (and Lambda_0) is of the
+        order of Phi, which may be any function of n = 2(K + 1) between a
+        constant and of order sqrt(n).  (b) With
+        eta = delta (Lambda* - 1)/sqrt(mu_0) - 1 >= 0 and
+        L = log(15 mu_0/(4 epsilon)): if epsilon <= delta/4, the
+        path-following algorithm run from any output of the initial phase at
+        mu_0, with the radius beta = 1/(150 (1 + (15/8) Lambda*)^2) of the
+        per-node bound and any finite set A in (0,1) with an element at most
+        beta/sqrt(3), reaches a gap <= epsilon only after at least
+        (eta/56) max(eta, L - 3/2) iterations; if epsilon <= l delta^2/4, the
+        same lower bound holds for the driver with any starting radius
+        <= 1/4 and any set A, counting all its iterations.  The lower bound
+        equals delta^2 Lambda*^2/(56 mu_0) + O(Lambda*) as a function of
+        Lambda* (stated with Asymptotics.IsBigO), and equals
+        delta^2 (1 - l) Phi^2/(56 mu_0) + O(Phi) uniformly in l (stated as an
+        explicit bound).  So at a fixed tolerance the number of iterations is
+        of the order of Lambda_0^2, which matches the per-node upper bound
+        (proved for this family as IPM.Sharp.alg1_upper and alg3_upper, not
+        registered): the square is not an artifact of the proof.
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5-5", "claude-fable-5-1", "claude-fable-5-2"]
+      framework: "Claude Code"
+      tool_setup: >-
+        Interactive Claude Code sessions on the author's machine; no
+        orchestration beyond the stock harness.  The agent wrote essentially
+        all of the Lean source in this repository, choosing the Lean
+        formulations, finding and repairing the proofs, and building the
+        checks (axiom audit, challenge generation, comparator CI), under the
+        direction and review of the author.
+      cost:
+        wall_time: "interactive sessions from October to December 2026"
+        spend_usd: "subscription-based usage"
+        hardware: "API-only"
+      prompting_notes: >-
+        The author supplied the manuscript and its proofs, set the targets,
+        made the mathematical decisions, and reviewed the statements; the
+        agent worked from the manuscript's proofs.  Discrepancies found while
+        formalizing were corrected in the manuscript, and statements.tex
+        records the remaining differences.
+    - method: "manual"
+      models: []
+      framework: "n/a"
+      tool_setup: >-
+        Author direction and review throughout: choice of results, approval
+        of every statement's phrasing, and audit of the statements against
+        the manuscript.
+  spend_usd: "subscription-based usage"
+  notes: >-
+    The method and its main ideas come from the author's earlier,
+    human-written papers cited above.  The manuscript discloses that it, the
+    implementation and this formalization were developed in conversation with
+    Claude Code.
+
+fidelity:
+  divergences: >-
+    (1) Stability constants are used in bound form: the statements say that
+    a number L is an admissible bound (||Q v|| <= L ||v|| for all v) rather
+    than writing Lambda_infinity <= L; since Lambda_infinity (IPM stab) is
+    the least admissible bound, the two are equivalent for L >= 0.  (2)
+    Algorithms are transition relations in exact arithmetic; "stops after at
+    most N iterations" reads "every reachable state has j <= N" and "returns
+    a pair with ..." reads "some run reaches a state with ...".  (3) The
+    paper's statements in terms of Lambda_0 alone (in Theorems 6.5, 7.5 and 7.9)
+    are stated in the Lean in terms of the tangential constant Lambda*, from
+    which they follow by max(1, Lambda*) <= Lambda_0 <= sqrt(1 + Lambda*^2)
+    (proved, Lemma 6.2); the paper's bound Lambda_0 <= sqrt(2) r^{1/2} C_G
+    log n is therefore not separately stated.  (4) Hypotheses that exclude
+    degenerate cases, all now written in the manuscript: epsilon <= (5/4)
+    thetabar mu_0, X nonzero.  (5) In 4.10(b) the Lean proves more than the
+    manuscript: the bound holds for any radius beta <= 1/4 and any lower
+    bound alpha_0 of A, without the stability hypothesis.  (6) The Lean
+    names the averaging weights theta_k where the manuscript writes nu_k.
+    statements.tex gives the full side-by-side comparison for every result.
+
+review:
+  status: "self-assessed"
+  reviewers: ["Sébastien Loisel"]
+  notes: >-
+    The author directed the development and audited the registered
+    statements against the manuscript, hypothesis by hypothesis
+    (statements.tex, a side-by-side transcription of every Lean statement in
+    the manuscript's notation).  Continuous integration builds the whole
+    development, audits the axioms of every declaration of the project, and
+    runs lake comparator with the toolchain's con-ron and NanoDa kernels.
+    The manuscript is under journal peer review; that review concerns the
+    informal proofs and does not certify this repository.
+
+alignment:
+  namespace: "IPM"
+  statements:
+    - source: "Theorem 4.10(a) (the per-node bound: invariant)"
+      lean: "IPM.ConicProgram.per_node_bound_a"
+      module: "Formal/PerNode.lean"
+      status: "proved"
+      note: "Stability hypothesis in bound form; see fidelity (1)."
+    - source: "Theorem 4.10(b) (the per-node bound: gap and count)"
+      lean: "IPM.ConicProgram.per_node_bound_b"
+      module: "Formal/PerNode.lean"
+      status: "proved"
+      note: "Proved without the radius and stability hypotheses; see fidelity (5)."
+    - source: "Theorem 4.10(c) (the per-node bound: radius refinement)"
+      lean: "IPM.ConicProgram.per_node_bound_c"
+      module: "Formal/PerNode.lean"
+      status: "proved"
+      note: "Counts as bounds over all runs; see fidelity (2)."
+    - source: "Theorem 5.3 (the limit)"
+      lean: "IPM.ConicProgram.limit_of_stability"
+      module: "Formal/GeneralCones.lean"
+      status: "proved"
+      note: "Convergence to the explicit value, which identifies the limit superior Lambda_0."
+    - source: "Theorem 6.5 (the end of the path)"
+      lean: "IPM.end_of_path"
+      module: "Formal/Variational.lean"
+      status: "proved"
+      note: "Stated in Lambda*; the forms in Lambda_0 follow, see fidelity (3)."
+    - source: "Proposition 7.1 (one dimension)"
+      lean: "IPM.one_dimension"
+      module: "Formal/Mesh.lean"
+      status: "proved"
+      note: "For any positive S_k, as the proof uses only their positivity."
+    - source: "Theorem 7.5 (higher dimensions)"
+      lean: "IPM.higher_dimensions"
+      module: "Formal/Mesh.lean"
+      status: "proved"
+      note: "The Green's function bound is a hypothesis, as in the manuscript."
+    - source: "Theorem 7.9 (the bound is attained)"
+      lean: "IPM.bound_attained"
+      module: "Formal/Mesh.lean"
+      status: "proved"
+      note: >-
+        Stated in Lambda* rather than Lambda_0 (Lambda* <= Lambda_0 <=
+        1 + Lambda*); the remark's upper bounds are IPM.Sharp.alg1_upper and
+        IPM.Sharp.alg3_upper.
+
+acknowledgements: >-
+  Built on mathlib (Apache 2.0), pinned by commit in lake-manifest.json.  The
+  repository layout follows the Palomar starter template.

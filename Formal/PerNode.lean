@@ -405,10 +405,9 @@ end MainHelpers
 
 /-- **Theorem `t:main` (a): the per-node bound.** Suppose `Λ_∞(u(μ)) ≤ Λ̄` for `0 < μ ≤ μ₀` (e:hyp),
 `Λ̄ ≥ 1`, and run Algorithm `alg:main` with a radius `β ≤ 1/(150 Λ̄²)` and a finite set `A ⊆ (0, 1)`
-of reductions containing an element at most `β/√ϑ_max`, from a pair `(x₀, λ₀) ∈ N_∞(β; μ₀)` within
-`1/(20 Λ̄)` of the central point `u(μ₀)` in the local maximum norm. Then Algorithm `alg:main` never
-fails, and every pair `(x_j, λ_j)` it produces lies in `N_∞(β; μ_j)`, within `1/(20 Λ̄)` of the
-central point `u(μ_j)` in the local maximum norm, and has `Λ_∞(u_j) ≤ (3/2) Λ̄`. The output of
+of reductions with an element at most `β/√ϑ_max`, from `(x₀, λ₀) ∈ N_∞(β; μ₀)` within `1/(20 Λ̄)` of
+`u(μ₀)` in the local maximum norm. Then it never fails, and every pair `(x_j, λ_j)` it produces lies
+in `N_∞(β; μ_j)`, within `1/(20 Λ̄)` of `u(μ_j)`, with `Λ_∞(u_j) ≤ (3/2) Λ̄`. The output of
 Algorithm `alg:start` with the radius `β` is such a pair (`per_node_bound_a_alg2`). -/
 theorem per_node_bound_a (P : ConicProgram X) (hP : P.Standing)
     {μ₀ Λbar β ε : ℝ} (hμ₀ : 0 < μ₀) (hΛ : 1 ≤ Λbar)
@@ -464,15 +463,14 @@ theorem per_node_bound_a_alg2 (P : ConicProgram X) (hP : P.Standing) {x₀ : X}
   obtain ⟨hμs, hN, hD⟩ := alg2_start_pair hP hx₀ hμ₀ hβc hβcβ hβ4 hV hs₀
   exact per_node_bound_a P hP hμ₀ hΛ hpath hβ hβΛ hμs hN (hD Λbar hΛ hβΛ) hA hA01 hAsmall
 
-/-- **Theorem `t:main` (b): the per-node bound.** Run Algorithm `alg:main` with a radius `0 < β ≤
-1/4` and a finite set `A ⊆ (0, 1)` of reductions that are all at least `α₀ ∈ (0, 1)`, from a pair
+/-- **Theorem `t:main` (b): the per-node bound.** Run Algorithm `alg:main` with a radius
+`0 < β ≤ 1/4` and a finite set `A ⊆ (0, 1)` of reductions all at least `α₀ ∈ (0, 1)`, from
 `(x₀, λ₀) ∈ N_∞(β; μ₀)`, such as the output of Algorithm `alg:start` with the radius `β`
-(`per_node_bound_b_alg2`). Then `cᵀx_j - c_opt ≤ cᵀx_j + ⟨a, λ_j⟩ = ⟨λ_j,
-u_j⟩ ≤ (1 + β) ϑ̄ μ₀ (1 - α₀)^j` for every `j`, and Algorithm `alg:main` returns or fails after at
-most `L/α₀ + 1` iterations, a failed search included, where `L = log(5 ϑ̄ μ₀ / (4 ε))`: a state
-reached after `j` iterations from which another iteration starts has `j + 1` below the bound. (The
-hypothesis `4ε ≤ 5 ϑ̄ μ₀`, that is `L ≥ 0`, excludes the case in which the algorithm returns at
-once.) For `α₀ = β/√ϑ_max` the bound is `√ϑ_max β⁻¹ L + 1` (`per_node_bound_b_min`). -/
+(`per_node_bound_b_alg2`). Then
+`cᵀx_j - c_opt ≤ cᵀx_j + ⟨a, λ_j⟩ = ⟨λ_j, u_j⟩ ≤ (1 + β) ϑ̄ μ₀ (1 - α₀)^j`, and Algorithm `alg:main`
+returns or fails after at most `L/α₀ + 1` iterations, a failed search included,
+`L = log(5 ϑ̄ μ₀ / (4 ε)) ≥ 0`: a state after `j` iterations from which another starts has `j + 1`
+below the bound. For `α₀ = β/√ϑ_max` the bound is `√ϑ_max β⁻¹ L + 1` (`per_node_bound_b_min`). -/
 theorem per_node_bound_b (P : ConicProgram X) (hP : P.Standing)
     {μ₀ β ε : ℝ} (hμ₀ : 0 < μ₀) (hβ : 0 < β) (hβ4 : β ≤ 1 / 4)
     (hε : 0 < ε) (hεμ : 4 * ε ≤ 5 * P.ϑbar * μ₀) {s₀ : P.State} (hs₀μ : s₀.μ = μ₀)
@@ -977,12 +975,11 @@ theorem per_node_bound_c_output (P : ConicProgram X) (hP : P.Standing) {x₀ : X
   obtain ⟨-, -, hsub, heq⟩ := duality_gap P hP hβpos (by linarith) hμpos hN
   exact ⟨c, i, r, t, ht, hgap, hN.1, fun x'' hx'' => (hsub x'' hx'').trans_eq heq⟩
 
-/-- **Theorem `t:main` (c): radius refinement.** Under (e:hyp) with `Λ̄ ≥ 1`, Algorithm
-`alg:refine`, run from `x₀` with a starting radius `1/600 ≤ β ≤ 1/4` and any levels, `β_c` and `A`,
-calls Algorithm `alg:main` at most `Γ = max(1, ⌈log₄(600 Λ̄² β)⌉)` times, makes at most `800 √ϑ_max
-Λ̄² L + Γ` iterations of Algorithm `alg:main` in all (e:count), failed searches included, and at
-most `Γ` Newton steps in the re-centerings of line 7, and returns a pair whose duality gap, an upper
-bound for the suboptimality of `x`, is at most `ε`. -/
+/-- **Theorem `t:main` (c): radius refinement.** Under (e:hyp), `Λ̄ ≥ 1`, Algorithm `alg:refine`
+with a starting radius `1/600 ≤ β ≤ 1/4` (interior `x₀`, any levels, `β_c`, `A`) calls Algorithm
+`alg:main` at most `Γ = max(1, ⌈log₄(600 Λ̄² β)⌉)` times, makes at most `800 √ϑ_max Λ̄² L + Γ`
+iterations of it (e:count), failed searches included, and at most `Γ` Newton steps in the
+re-centerings, and returns a pair whose duality gap, which bounds `cᵀx - c_opt`, is at most `ε`. -/
 theorem per_node_bound_c (P : ConicProgram X) (hP : P.Standing) {x₀ : X} (hx₀ : P.Interior x₀)
     {μ₀ Λbar β₀ βc ε : ℝ} (hμ₀ : 0 < μ₀) (hΛ : 1 ≤ Λbar)
     (hpath : ∀ μ, 0 < μ → μ ≤ μ₀ → ∀ x, P.IsCentral μ x → P.StabBound (P.u x) Λbar)

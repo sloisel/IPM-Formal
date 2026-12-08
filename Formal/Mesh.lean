@@ -26,15 +26,13 @@ namespace IPM
 
 /-! ### One dimension (Section `s:mesh1d`) -/
 
-/-- **Proposition `p:1d`: one dimension.**  On a partition of an interval into `m` elements of
-lengths `len e`, with every node in exactly one element `elem k`, between `1` and `n₀` nodes per
-element, the averaging weight `θ e` at the nodes of the element `e` and positive weights `S k`
-(the `S_k(u_k)` at any `u ∈ int K`; the proof uses only their positivity), the projection onto
-the element-wise constant gradients `ζ` of the functions that vanish at both ends
-(`∑_e |e| ζ_e = 0`), orthogonal for `∑_k θ_k S_k (·)²`, has its stability constant `Λ` in the
-norm `max_k S_k^{1/2} |·|` between `RH_θ(b)/√n₀ - √n₀` and `√n₀ (1 + RH_θ(b))`, where
-`A_e = ∑_{k ∈ e} S_k`, `b_e = |e| / A_e^{1/2}` and
-`RH_θ(b) = max_e (b_e / θ_e) ∑_e b_e / ∑_e (b_e² / θ_e)`. -/
+/-- **Proposition `p:1d`: one dimension.** On a partition of an interval into `m` elements of
+lengths `len e`, every node in exactly one element `elem k`, between `1` and `n₀` nodes per element,
+with the averaging weight `θ e` at the nodes of `e` and weights `S k > 0` (the `S_k(u_k)` at any
+`u ∈ int K`), the projection onto the element-wise constant gradients `ζ` with `∑_e |e| ζ_e = 0`,
+orthogonal for `∑_k θ_k S_k (·)²`, has its stability constant `Λ` in `max_k S_k^{1/2} |·|` between
+`RH_θ(b)/√n₀ - √n₀` and `√n₀ (1 + RH_θ(b))`, where `A_e = ∑_{k ∈ e} S_k`, `b_e = |e| / A_e^{1/2}`
+and `RH_θ(b) = max_e (b_e / θ_e) ∑_e b_e / ∑_e (b_e² / θ_e)`. -/
 theorem one_dimension {m n n₀ : ℕ} (len : Fin m → ℝ) (elem : Fin n → Fin m) (θ : Fin m → ℝ)
     (S : Fin n → ℝ) (hlen : ∀ e, 0 < len e) (hθ : ∀ e, 0 < θ e) (hS : ∀ k, 0 < S k)
     (hcard : ∀ e, 1 ≤ (Finset.univ.filter fun k => elem k = e).card ∧
@@ -132,21 +130,17 @@ theorem green_stability {d : ℕ} (D : Discretization d) (hω : ∀ k, 0 < D.ω 
       (Real.sqrt D.rθ * (⨆ k, ‖Dk k‖) * Γ) :=
   Discretization.green_stability_main hω hθ Dk hD hG
 
-/-- **Theorem `t:mesh2d`: higher dimensions.** Let `d ≥ 2`, let `V_h⁰ ≠ {0}` (`m ≥ 1`), let every
-`q*_k` lie in a compact set `R` of regular gradients with the constants of Theorem `t:endpath`, let
-`r_θ ≤ r`, and let (e:green) hold with `C_G` for `D*_k = ∇²ℰ(q*_k)`. Then the constants `Λ*` and
-`Λ₀` and the threshold `μ₁` of Theorem `t:endpath` satisfy `Λ* ≤ r_θ^{1/2} C_G log n`,
-`Λ₀ ≤ √2 r_θ^{1/2} C_G log n` and `μ₁ ≥ c₀ ω_θ / (2 r_θ C_G² log² n)` (the Lean states the first and
-the third; the second follows from Lemma `l:limitreg` and `Λ* ≥ 1`). Algorithm `alg:refine`, started
-with the radius `1/4` from a strictly feasible point with a prescribed value `μ₀ ≤ μ₁` and a
-tolerance `ε ≤ 5 ϑ̄ μ₀ / 4`, returns a pair with a duality gap of at most `ε` after at most
-`C log² n · L + Γ` iterations of Algorithm `alg:main`, where `L = log(5 ϑ̄ μ₀ / (4ε)) ≤
-log(c₀ ϑ₀ |Ω| / ε)`, `Γ = max(1, ⌈log₄(150 Λ̄²)⌉)` with `Λ̄ = 1 + (3/2) Λ*` is the number of calls of
-Algorithm `alg:main` in Theorem `t:main` (c), and `C` depends only on `r`, `C_G` and `ϑ₀` (it is
-chosen before the constants of Theorem `t:endpath`, which enter only `c₀`, hence `μ₁`). Here
-`|Ω| = ∑_k ω_k`. The discretization is any one with positive weights: the elements, their degree,
-the quadrature rule and the geometry of the mesh (a convex polytope, a shape regular quasi-uniform
-simplicial mesh) enter only through (e:green), which is a hypothesis. -/
+/-- **Theorem `t:mesh2d`: higher dimensions.** Let `d ≥ 2`, `m ≥ 1`, let every `q*_k` lie in a
+compact set `R` of regular gradients with the constants of Theorem `t:endpath`, let `r_θ ≤ r`, and
+let (e:green) hold with `C_G` for `D*_k = ∇²ℰ(q*_k)`. Then `Λ*` and `μ₁` of Theorem `t:endpath`
+satisfy `Λ* ≤ r_θ^{1/2} C_G log n` and `μ₁ ≥ c₀ ω_θ / (2 r_θ C_G² log² n)` (the paper's
+`Λ₀ ≤ √2 r_θ^{1/2} C_G log n` follows by Lemma `l:limitreg` and `Λ* ≥ 1`). Algorithm `alg:refine`,
+started with the radius `1/4` from a strictly feasible point, with `μ₀ ≤ μ₁` and `ε ≤ 5 ϑ̄ μ₀ / 4`,
+returns a pair with a duality gap at most `ε` after at most `C log² n · L + Γ` iterations of
+Algorithm `alg:main`, where `L = log(5 ϑ̄ μ₀ / (4ε)) ≤ log(c₀ ϑ₀ |Ω| / ε)`, `|Ω| = ∑_k ω_k`,
+`Γ = max(1, ⌈log₄(150 Λ̄²)⌉)`, `Λ̄ = 1 + (3/2) Λ*` (Theorem `t:main` (c)), and `C` depends only on
+`r`, `C_G` and `ϑ₀` (it precedes the constants of Theorem `t:endpath`, which enter only `c₀`). The
+elements, quadrature and mesh enter only through the hypothesis (e:green). -/
 theorem higher_dimensions {d : ℕ} (hd : 2 ≤ d) (r CG ϑ0 : ℝ) :
     ∃ C : ℝ, ∀ δ μbar L1 L2 lam L3 : ℝ, ∃ c₀ > 0, ∀ (K0 : Set (EuclideanSpace ℝ (Fin (d + 2))))
       (F0 : EuclideanSpace ℝ (Fin (d + 2)) → ℝ) (R : Set (EuclideanSpace ℝ (Fin d))),
@@ -174,26 +168,18 @@ theorem higher_dimensions {d : ℕ} (hd : 2 ≤ d) (r CG ϑ0 : ℝ) :
 
 /-! ### The bound is attained (Section `s:sharp`) -/
 
-/-- **Theorem `t:sharp`: the bound is attained.** The Laplacian `ℰ(q) = q²` on `Ω = (0, 1)` with `f
-= 0`, `y₋ = 0` and `y₊ = 1`, with the cone `K₂` and the barrier `F₀(s, t, q) = -log(st - q²) - ½ log
-s - ½ log t`, `ϑ₀ = 3`, discretized with the vertex rule and the uniform weights `θ_k = 1/n` on the
-mesh whose first element has the length `0 < ℓ ≤ ½` and whose other `K = m - 1` elements have the
-length `(1 - ℓ)/K`. Let `μ₀ > 0`, `Kℓ ≥ 8 + 5μ₀`, `δ = μ₀/(19 + 12 μ₀)` and `L = log(15 μ₀/(4ε))`.
-(a) Assumption `a:standing` holds, (P) has a solution, `Λ* = 1 - ℓ + (Kℓ(1 - ℓ))^{1/2}`, and
-`(8/15) Λ* ≤ Λ_∞(u(μ)) ≤ 1 + (15/8) Λ*` for every `μ > 0`.  For `ℓ = Φ²/K`, `Φ ≥ 0`,
-`Φ/√2 ≤ Λ* ≤ 1 + Φ`, so that `Λ*`, and with it `Λ₀ ∈ [Λ*, 1 + Λ*]`, is of the order of `Φ`.
-(b) Let `η = δ(Λ* - 1)/√μ₀ - 1 ≥ 0`. Algorithm `alg:main`, run from the output of Algorithm
-`alg:start` at `μ₀` (along any stages that end at `μ₀`) with the radius `β = 1/(150 Λ̄²)` of Theorem
-`t:main`, where `Λ̄ = 1 + (15/8) Λ*`, and a finite set `A ⊆ (0, 1)` with an element at most `β/√3`,
-as in Theorem `t:main` (a), makes at least `(η/56) max(η, L - 3/2) = δ²Λ*²/(56 μ₀) + O(Λ*) = δ²(1 -
-ℓ) Φ²/(56 μ₀) + O(Φ)` (the paper writes the first expansion in `Λ₀`, as `δ²Λ₀²/(56 μ₀) + O(Λ₀)`,
-with `Λ*² = Λ₀² + O(1)`; the Lean states it in `Λ*`) iterations before it returns if `ε ≤ δ/4`, and
-so does Algorithm `alg:refine`, started with any radius `0 < β₀ ≤ 1/4` and any set `A ⊆ (0, 1)`,
-counting the iterations of all its calls of Algorithm `alg:main`, if `ε ≤ ℓδ²/4`. For fixed `μ₀` and
-`ε`, the term `O(Λ*)` is for `Λ* → ∞` (the bound, as a function of `Λ*`, minus `δ²Λ*²/(56 μ₀)` is
-`O(Λ*)` at infinity), and the last equality holds for `ℓ = Φ²/K`, as in (a), as `Φ → ∞`, uniformly
-in `ℓ`. The upper bounds of the remark after the theorem, Theorem `t:main` applied with (a), are
-`Sharp.alg1_upper` and `Sharp.alg3_upper`. -/
+/-- **Theorem `t:sharp`: the bound is attained.** The Laplacian `ℰ(q) = q²` on `(0, 1)` with
+`f = 0`, `y₋ = 0`, `y₊ = 1`, the cone `K₂`, its barrier `F₀` (`ϑ₀ = 3`), the vertex rule and
+`θ_k = 1/n`, on the mesh with a first element of length `0 < ℓ ≤ ½` and `K` others of length
+`(1 - ℓ)/K`. Let `μ₀ > 0`, `Kℓ ≥ 8 + 5μ₀`, `δ = μ₀/(19 + 12μ₀)`, `L = log(15μ₀/(4ε))`. (a)
+Assumption `a:standing` holds, (P) has a solution, `Λ* = 1 - ℓ + (Kℓ(1 - ℓ))^{1/2}`,
+`(8/15) Λ* ≤ Λ_∞(u(μ)) ≤ 1 + (15/8) Λ*` for `μ > 0`, and `Φ/√2 ≤ Λ* ≤ 1 + Φ` if `Kℓ = Φ²`. (b) Let
+`η = δ(Λ* - 1)/√μ₀ - 1 ≥ 0`. If `ε ≤ δ/4`, Algorithm `alg:main` with `β = 1/(150 Λ̄²)`,
+`Λ̄ = 1 + (15/8) Λ*`, from an output of Algorithm `alg:start` at `μ₀` and with a finite `A ⊆ (0, 1)`
+that has an element at most `β/√3`, makes at least `(η/56) max(η, L - 3/2)` iterations before it
+returns; if `ε ≤ ℓδ²/4`, so does Algorithm `alg:refine` in all its calls, for any `0 < β₀ ≤ 1/4` and
+`A ⊆ (0, 1)`. This bound is `δ²Λ*²/(56 μ₀) + O(Λ*)` as `Λ* → ∞` (the paper writes it in `Λ₀`,
+`Λ*² = Λ₀² + O(1)`), and `δ²(1 - ℓ)Φ²/(56 μ₀) + O(Φ)` for `Kℓ = Φ²` as `Φ → ∞`, uniformly in `ℓ`. -/
 theorem bound_attained (T : Mesh1) (ℓ : ℝ) (hT : Sharp.IsSharpMesh T ℓ) (hℓ : ℓ ≤ 1 / 2)
     (μ₀ : ℝ) (hμ₀ : 0 < μ₀) (hKℓ : 8 + 5 * μ₀ ≤ T.K * ℓ) :
     let D := T.disc (fun _ => 0) 0 1 (fun _ => 1 / (2 * ((T.K : ℝ) + 1)))

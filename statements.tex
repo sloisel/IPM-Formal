@@ -628,7 +628,7 @@ $\varepsilon\le15\mu_0/4$, Algorithm~\pref{alg:main}, run as in (b) with $\inf A
 $2150\Lambda_0^2L+1$ iterations, and Algorithm~\pref{alg:refine} from the radius $\frac14$ after at most $11500\Lambda_0^2L+\Gamma$.
 \leanp \lean{bound\_attained}, \lean{Formal/Mesh.lean}; the remark is \lean{Sharp.alg1\_upper} and
 \lean{Sharp.alg3\_upper}, \lean{Formal/SharpBounds.lean}; the definitions \lean{Sharp.K2}, \lean{Sharp.F2},
-\lean{Sharp.IsSharpMesh} in \lean{Formal/Defs/Mesh.lean}; the proofs in \lean{Formal/SharpCone.lean},
+\lean{Sharp.IsSharpMesh} in \lean{Formal/Defs/Core.lean}; the proofs in \lean{Formal/SharpCone.lean},
 \lean{SharpMesh.lean}, \lean{SharpPath.lean} and \lean{SharpBounds.lean}.
 \transc A mesh with \lean{IsSharpMesh}$(T,\ell)$: $K\ge1$, first vertex $0$, first element of length $\ell$, the $K$ others of
 length $(1-\ell)/K$; $\ell\le\frac12$; $\mu_0>0$; $K\ell\ge8+5\mu_0$. $D$ is the one-dimensional discretization of Section~\pref{s:mesh1d} with

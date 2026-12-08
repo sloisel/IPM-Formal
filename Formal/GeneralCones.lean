@@ -36,11 +36,11 @@ theorem solution_and_path (P : ConicProgram X) (hP : P.Standing) (D : P.Nondeg)
   have hl := central_tendsto_dual hP hD.1 hD.2.1 hdu xc hxc
   exact ⟨hpu, hdu, hx, hl, fun k hk => tau_tendsto hP hD xc hxc hx hl hk⟩
 
-/-- **Theorem `t:layered`: the limit.**  Under the nondegeneracy assumption, the stability constant
-`Λ_∞(u(μ))` of the central path converges as `μ → 0`, so that its limit, the stability constant
-`Λ₀` of (e:lzero), is the value `lamZero`, which lies between `max(1, Λ*)` and `(1 + Λ*²)^{1/2}`.
-(The space `X` is nontrivial: for `X = 0` there is no active node, the maxima over the active
-nodes defining `Λ*` and `Λ₀` are empty, and `Λ₀ ≥ 1` fails.) -/
+/-! ### The limit of the stability constant (Theorem `t:layered`) -/
+
+/-- **Theorem `t:layered`: the limit.** Under the nondegeneracy assumption, `Λ_∞(u(μ))` converges as
+`μ → 0` to `Λ₀` of (e:lzero), the value `lamZero`, which lies between `max(1, Λ*)` and
+`(1 + Λ*²)^{1/2}`. (`X` is nontrivial: for `X = 0` there is no active node and `Λ₀ ≥ 1` fails.) -/
 theorem limit_of_stability [Nontrivial X] (P : ConicProgram X) (hP : P.Standing) (D : P.Nondeg)
     (hD : P.IsNondeg D) (xc : ℝ → X) (hxc : ∀ μ, 0 < μ → P.IsCentral μ (xc μ)) :
     Tendsto (fun μ => P.stab (P.u (xc μ))) (𝓝[>] 0) (𝓝 D.lamZero) ∧
